@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rovai-prototype",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "rovai/prototype", "run", "dev", "--", "--port", "3100"],
+      "port": 3100
+    }
+  ]
+}
