@@ -108,6 +108,7 @@ export function A1SignIn({ welcome = false }: { welcome?: boolean }) {
         </Button>
       </form>
 
+      {/* Temporary skip button for testing without credentials */}
       <Button
         variant="secondary"
         block
