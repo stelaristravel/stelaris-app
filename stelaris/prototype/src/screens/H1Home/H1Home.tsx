@@ -12,6 +12,7 @@ import { AdvisoryStamp, Stamp, StatusStamp } from "@/components/Stamp";
 import { NotificationRow } from "@/components/NotificationRow";
 import { PageTop } from "@/components/shell/Headers";
 import { daysBetween, formatDate, formatRange } from "@/lib/format";
+import { lastWritten } from "@/lib/handoff";
 import { travelersLabel } from "@/lib/labels";
 import { useCurrentUser } from "@/services/session";
 import { tripsService, tripBucket, type TripWithDestination } from "@/services/trips";
@@ -284,7 +285,7 @@ function AlertsList({ items }: { items: AppNotification[] }) {
 function AgentTile() {
   const branded = useBranded();
   const thread = useQuery("agentThread", memberService.agentThread);
-  const last = thread.status === "success" ? thread.data.at(-1) : undefined;
+  const last = thread.status === "success" ? lastWritten(thread.data) : undefined;
   return (
     <BentoTile wash="mist" className="col-span-4 flex flex-col gap-4 lg:col-span-7">
       <div className="flex items-center gap-4">

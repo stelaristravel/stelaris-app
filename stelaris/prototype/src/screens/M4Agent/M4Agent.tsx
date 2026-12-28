@@ -9,13 +9,14 @@ import { Button, ButtonLink } from "@/components/Button";
 import { EmptyState, ErrorState, LoadingBlock, Skeleton } from "@/components/Feedback";
 import { BentoTile } from "@/components/Layout";
 import { InnerHeader } from "@/components/shell/Headers";
+import { withPerson } from "@/lib/handoff";
 import { AGENT } from "@/mocks/people";
 import { memberService } from "@/services/member";
 import { useCurrentUser } from "@/services/session";
 import { walletService } from "@/services/wallet";
 import { useAction, useQuery } from "@/services/useQuery";
 import { useToday } from "../_shared/hooks";
-import { Composer, DemoChatNote, Thread } from "../_shared/Thread";
+import { ChatHands, Composer, Thread } from "../_shared/Thread";
 import { useBranded } from "@/store/brand";
 
 export function M4Agent() {
@@ -56,13 +57,14 @@ function Agent() {
   const thread = useQuery("agentThread", memberService.agentThread);
   const docs = useQuery("wallet", walletService.list);
   const send = useAction(memberService.sendToAgent);
+  const pass = useAction(memberService.passAgent);
   const call = useAction(memberService.requestCall);
   const [sentId, setSentId] = useState<string | null>(null);
 
   if (thread.status === "loading") return <AgentSkeleton />;
   if (thread.status === "error") return <ErrorState body={thread.error} onRetry={thread.retry} />;
   const messages = thread.data;
-  const typing = !!sentId && messages.at(-1)?.id === sentId;
+  const typing = !!sentId && messages.at(-1)?.id === sentId && !withPerson(messages);
 
   const onCall = async () => {
     if (await call.run()) toast("Call requested. This is a demo, so nobody will call you.");
@@ -98,10 +100,10 @@ function Agent() {
           />
         </div>
         <div className="sticky bottom-0 z-sticky -mx-4 border-t border-line bg-paper/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm lg:bottom-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-          <DemoChatNote name={AGENT.name} />
+          <ChatHands name={AGENT.name} messages={messages} pending={pass.pending} onPass={(person) => pass.run(person)} />
           <Composer
-            label={`Message ${AGENT.name}`}
-            placeholder={`Message ${AGENT.name}…`}
+            label={withPerson(messages) ? `Message ${AGENT.name}` : "Message"}
+            placeholder={withPerson(messages) ? `Message ${AGENT.name}…` : "Write a message…"}
             pending={send.pending}
             submitLabel="Send message"
             onSend={async (body) => {

@@ -46,11 +46,16 @@ Falta: para que llegue solo, con la app cerrada: Web Push (claves VAPID y un ser
      (Live Activities en iPhone, avisos permanentes en Android).
      El codigo de barras de la demo es un dibujo: NO sirve en un aeropuerto. El real lo da la aerolinea.
 
-6. CHAT CON EL ASESOR Y LA AGENTE        (src/services/member.ts, src/lib/autoReply.ts)
-Hoy: nadie lee los mensajes. Contesta una respuesta automatica a los 2 segundos, marcada como tal, que se elige
-     por palabras. No entiende el mensaje.
-Falta: decidir quien contesta (persona, IA o las dos), mensajes en tiempo real, panel para el equipo, avisos y
-     tiempos de respuesta que se puedan cumplir. Si contesta una IA, decirlo y poder pasar a una persona.
+6. CHAT CON EL ASESOR Y LA AGENTE        (src/services/member.ts, src/lib/autoReply.ts, src/lib/handoff.ts)
+Decidido: contestan las dos. Primero un asistente automatico; si la persona escribe "agente" o "agent" (o pide
+     hablar con alguien), o toca el boton "Talk to ...", la conversacion pasa a un agente real.
+Hoy: el paso funciona en la pantalla: queda escrito en la conversacion, se apagan las respuestas automaticas y se
+     puede volver al asistente. Pero NO hay una IA ni una persona conectada. El asistente elige frases por palabras,
+     sin entender el mensaje, y despues de pasar al agente nadie contesta. La app lo dice.
+Falta: la IA del asistente (en el servidor, con la clave fuera del navegador), mensajes en tiempo real, un panel
+     donde el equipo reciba y conteste las conversaciones, avisos al agente cuando le toca una, un horario o turno,
+     y que hacer si nadie esta disponible. No prometer un tiempo de respuesta hasta poder cumplirlo.
+     El servidor debe guardar quien tiene cada conversacion y pasarle al agente lo que ya se escribio.
      Las llamadas ("Request a call") tampoco estan conectadas.
 
 7. ITINERARIO Y RECOMENDACIONES          (src/lib/itinerary.ts, src/lib/feedback.ts)
@@ -65,10 +70,15 @@ Hoy: el mapa es un dibujo. No hay calles ni numeros en los datos: se usa el nomb
 Falta: geocodificacion y lugares (Google Places, Mapbox o Foursquare) para la direccion exacta y las
      coordenadas, y un mapa real. Con coordenadas se puede abrir Uber con el destino puesto.
 
-9. HOTELES                               (src/mocks/options.ts HOTEL_PAGES)
-Hoy: solo un hotel de la demo existe con una pagina oficial comprobada (Canaves, en Santorini). Los demas son
-     inventados y la app dice que no hay pagina.
-Falta: que el proveedor de hoteles, o el asesor al cargar la propuesta, envie el enlace en el campo "url".
+9. HOTELES                               (src/mocks/hotels.ts, src/lib/hotels.ts, src/mocks/options.ts HOTEL_PAGES)
+Hoy: "Hotels by country" muestra 5 hoteles reales por pais, en 35 paises (175 enlaces), cada uno a su propia pagina.
+     Todas abrieron el 28 de diciembre de 2026. Son hoteles conocidos elegidos a mano, NO un ranking: varios sitios
+     bloquean la comprobacion automatica y se prefirieron los que si se pudieron abrir. Sin precios.
+     Para cambiarlos: editar src/mocks/hotels.ts, una linea por hotel (nombre, ciudad, enlace). El orden es el de la
+     pantalla, con los de la ciudad del viaje primero. "npm test" pide 5 por pais y enlaces https sin repetir.
+     En las propuestas, solo un hotel existe de verdad (Canaves, en Santorini); los demas son inventados y la app
+     dice que no hay pagina.
+Falta: los hoteles y enlaces definitivos, que cargara el equipo. Mas adelante, un panel para editarlos y que el proveedor de hoteles, o el asesor al cargar la propuesta, envie el enlace en el campo "url".
      Para precios y reservas reales: Expedia Rapid, Booking.com Demand API, Amadeus u otro.
 
 10. AEROPUERTOS                          (src/mocks/airports.ts, src/lib/airportSearch.ts)
@@ -88,9 +98,12 @@ Falta: estado del vuelo y puerta (por ejemplo FlightAware o Cirium), pagos (por 
 - Registro de errores, copias de seguridad y limites de uso en la API.
 
 
+DECISIONES TOMADAS (28 de diciembre de 2026)
+- El chat lo contestan las dos: asistente automatico primero, agente real cuando la persona lo pide.
+- Bastan los aeropuertos principales por ahora.
+- Los enlaces definitivos de los hoteles los carga el equipo despues; mientras, 5 por pais importante.
+
 DECISIONES PENDIENTES (Paz / equipo)
-a) El chat, lo contesta una persona, una IA o las dos? En cuanto tiempo?
+a) En cuanto tiempo contesta el agente real, y que pasa fuera de ese horario?
 b) El punto en Trips avisa al MIEMBRO de que tiene algo que leer o responder. Era esa la idea, o es para el asesor?
-c) Bastan los aeropuertos principales por ahora?
-d) Quien carga los enlaces de los hoteles?
-e) El boarding pass: aviso web, Apple/Google Wallet o app nativa?
+c) El boarding pass: aviso web, Apple/Google Wallet o app nativa?

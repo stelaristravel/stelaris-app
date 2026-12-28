@@ -4,9 +4,12 @@ import { searchAirports } from "@/lib/airportSearch";
 import { needsMember, unreadFromTeam } from "@/lib/attention";
 import { autoReply, topicOf } from "@/lib/autoReply";
 import { typeFromName } from "@/lib/docType";
+import { asksForPerson, lastWritten, withPerson } from "@/lib/handoff";
+import { hotelCountries, hotelsIn } from "@/lib/hotels";
 import { docNameFor, foldersOf, personKey, travelsOn, type People } from "@/lib/people";
 import type { Message, Trip, WalletDoc } from "@/lib/types";
 import { AIRPORTS, SUGGESTED_AIRPORTS } from "@/mocks/airports";
+import { DESTINATIONS } from "@/mocks/destinations";
 
 test("automatic replies fit the message, vary, and promise nothing", () => {
   assert.equal(topicOf("Can we get a quieter hotel?"), "hotel");
@@ -31,6 +34,40 @@ test("Trips dot: a message until read or answered, a proposal until decided", ()
   assert.equal(needsMember(team({ messages: [], status: "ready_for_review" })), "proposal");
   assert.equal(needsMember(team({ messages, status: "completed" })), null);
   assert.equal(needsMember(team({ messages, mode: "self" as Trip["mode"] })), null);
+});
+
+test("asking for an agent, in English or Spanish", () => {
+  for (const yes of ["agente", "Agent", "AGENTE!", "quiero un agente real", "Can I talk to a person?", "hablar con alguien por favor", "quiero hablar con mi asesora", "a human please", "No, agente", "No me sirve, quiero un agente"])
+    assert.ok(asksForPerson(yes), yes);
+  for (const no of ["", "Is the hotel ok?", "somos 2 personas", "a table for one person", "My advisor sent two hotels", "I don't need an agent", "no quiero hablar con un agente", "sin agente", "la agencia", "urgente"])
+    assert.ok(!asksForPerson(no), no);
+});
+
+test("the last hand-off says who has the conversation, and it isn't news or a preview", () => {
+  const m = (at: string, auto?: string) => msg("advisor", at, auto);
+  const asked = [msg("user", "2026-12-01"), m("2026-12-02", "to_person")];
+  assert.equal(withPerson([]), false);
+  assert.equal(withPerson(asked), true);
+  assert.equal(withPerson([...asked, m("2026-12-03", "to_assistant")]), false);
+  assert.equal(lastWritten(asked)?.at, "2026-12-01");
+  assert.equal(lastWritten([]), undefined);
+  assert.equal(unreadFromTeam(team({ messages: asked })), 0);
+});
+
+test("hotels by country: five each, own https pages, every destination covered", () => {
+  const all = hotelCountries().flatMap((c) => {
+    assert.equal(hotelsIn(c).length, 5, c);
+    assert.ok(AIRPORTS.some((a) => a.country === c), c);
+    return hotelsIn(c);
+  });
+  assert.equal(new Set(all.map((h) => h.url)).size, all.length);
+  for (const h of all) {
+    const u = new URL(h.url);
+    assert.ok(u.protocol === "https:" && !u.search, h.url);
+    assert.ok(!/(^|\.)(google|booking|expedia|tripadvisor|agoda|hotels)\.com$/.test(u.hostname), h.url);
+  }
+  for (const d of DESTINATIONS) assert.equal(hotelsIn(d.countryCode, d.city)[0]?.city, d.city, d.city);
+  assert.deepEqual(hotelsIn("ZZ"), []);
 });
 
 test("airports: by country in English or Spanish, city, name and code, without accents", () => {

@@ -154,8 +154,11 @@ export type Message = {
   at: string;
   tripId?: string;
   attachmentDocIds?: string[];
-  /** Written by the app, not by a person; always labeled in the thread. “reply” answers a message, “notice” starts one. */
-  auto?: "reply" | "notice";
+  /**
+   * Written by the app, not by a person; always labeled in the thread. “reply” answers a message, “notice” starts one.
+   * “to_person” and “to_assistant” are the lines that say who has the conversation from there on (lib/handoff).
+   */
+  auto?: "reply" | "notice" | "to_person" | "to_assistant";
 };
 
 export type Trip = {

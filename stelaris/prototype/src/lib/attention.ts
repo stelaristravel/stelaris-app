@@ -1,4 +1,5 @@
 // What a trip planned by the team needs from its member: the dot on Trips and the chat list there.
+import { isHandoff } from "./handoff";
 import type { Trip } from "./types";
 
 type T = Pick<Trip, "mode" | "status" | "messages" | "messagesReadAt">;
@@ -10,7 +11,7 @@ export const hasTeamChat = (t: T) => t.mode === "rovai" && t.status !== "complet
 export function unreadFromTeam(t: T): number {
   const answered = t.messages.reduce((at, m) => (m.from === "user" && m.at > at ? m.at : at), "");
   const seen = (t.messagesReadAt ?? "") > answered ? t.messagesReadAt! : answered;
-  return t.messages.filter((m) => m.from !== "user" && m.auto !== "reply" && m.at > seen).length;
+  return t.messages.filter((m) => m.from !== "user" && m.auto !== "reply" && !isHandoff(m) && m.at > seen).length;
 }
 
 /** A proposal waits for a decision until it's answered; a message, until it's read. */

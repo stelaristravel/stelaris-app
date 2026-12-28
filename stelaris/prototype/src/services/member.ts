@@ -3,6 +3,7 @@
 // trip status, the advisor thread (M3) and the Premium agent thread (M4). Replies are simulated with timers.
 import type { DecisionState, Message, Option, Trip, TripStatus } from "@/lib/types";
 import { autoReply } from "@/lib/autoReply";
+import { asksForPerson, withPerson } from "@/lib/handoff";
 import { newId } from "@/lib/ids";
 import { ADVISOR, AGENT } from "@/mocks/people";
 import { makeNotifications, N } from "@/mocks/notifications";
@@ -21,6 +22,29 @@ const replyTo = (body: string, thread: Message[], from: "advisor" | "agent", aut
   at: new Date().toISOString(),
   ...(tripId ? { tripId } : {}),
 });
+
+/** The line in the thread that says who has the conversation from here on. */
+const handoff = (to: "to_person" | "to_assistant", from: "advisor" | "agent", author: string, tripId?: string): Message => ({
+  id: newId("m"),
+  from,
+  author,
+  auto: to,
+  body: to === "to_person" ? `You asked for ${author}. Automatic replies are off.` : "You're back with the automatic assistant.",
+  at: new Date().toISOString(),
+  ...(tripId ? { tripId } : {}),
+});
+
+/** What a message adds to the thread: itself and, if it asks for a person while the assistant has it, the hand-off. */
+const sent = (msg: Message, thread: Message[], from: "advisor" | "agent", author: string) =>
+  !withPerson(thread) && asksForPerson(msg.body) ? [...thread, msg, handoff("to_person", from, author, msg.tripId)] : [...thread, msg];
+
+/** The thread with the assistant's reply, unless the person has it by then. */
+const answered = (msg: Message, thread: Message[], from: "advisor" | "agent", author: string) =>
+  withPerson(thread) ? thread : [...thread, replyTo(msg.body, thread, from, author, msg.tripId)];
+
+/** The thread once `person` (or the assistant) takes it; the same one if they already had it. */
+const passed = (person: boolean, thread: Message[], from: "advisor" | "agent", author: string, tripId?: string) =>
+  withPerson(thread) === person ? thread : [...thread, handoff(person ? "to_person" : "to_assistant", from, author, tripId)];
 
 function patchTrip(id: string, patch: (t: Trip) => Partial<Trip>): true {
   return write((s) => ({ trips: s.trips.map((t) => (t.id === id ? { ...t, ...patch(t) } : t)) }));
@@ -155,19 +179,27 @@ export const memberService = {
       { network: true, latency: 600 },
     ),
 
-  /** M3: send to the trip's advisor; an automatic reply arrives after 2 s. */
+  /** M3: the assistant replies after 2 s. Asking for an agent hands the conversation to the advisor (lib/handoff). */
   sendMessage: (tripId: string, body: string) =>
     request(
       (db) => {
         const trip = ownTrip(tripId);
         const me = db.users.find((u) => u.id === sessionUserId(db));
         const msg: Message = { id: newId("m"), from: "user", author: me?.firstName ?? "You", body: body.trim(), at: new Date().toISOString(), tripId };
-        patchTrip(tripId, (t) => ({ messages: [...t.messages, msg] }));
         const advisor = trip.advisorName ?? ADVISOR.name;
-        later(2000, () =>
-          patchTrip(tripId, (t) => ({ messages: [...t.messages, replyTo(msg.body, t.messages, "advisor", advisor, tripId)] })),
-        );
+        patchTrip(tripId, (t) => ({ messages: sent(msg, t.messages, "advisor", advisor) }));
+        later(2000, () => patchTrip(tripId, (t) => ({ messages: answered(msg, t.messages, "advisor", advisor) })));
         return msg.id;
+      },
+      { network: true, latency: 300 },
+    ),
+
+  /** M3: [Talk to …] and [Back to the assistant]. */
+  passTrip: (tripId: string, person: boolean) =>
+    request(
+      () => {
+        const advisor = ownTrip(tripId).advisorName ?? ADVISOR.name;
+        return patchTrip(tripId, (t) => ({ messages: passed(person, t.messages, "advisor", advisor, tripId) }));
       },
       { network: true, latency: 300 },
     ),
@@ -191,14 +223,16 @@ export const memberService = {
       (db) => {
         const me = db.users.find((u) => u.id === sessionUserId(db));
         const msg: Message = { id: newId("m"), from: "user", author: me?.firstName ?? "You", body: body.trim(), at: new Date().toISOString() };
-        write((s) => ({ agentThread: [...s.agentThread, msg] }));
-        later(2000, () =>
-          write((s) => ({ agentThread: [...s.agentThread, replyTo(msg.body, s.agentThread, "agent", AGENT.name)] })),
-        );
+        write((s) => ({ agentThread: sent(msg, s.agentThread, "agent", AGENT.name) }));
+        later(2000, () => write((s) => ({ agentThread: answered(msg, s.agentThread, "agent", AGENT.name) })));
         return msg.id;
       },
       { network: true, latency: 300 },
     ),
+
+  /** M4: the same two buttons as `passTrip`. */
+  passAgent: (person: boolean) =>
+    request(() => write((s) => ({ agentThread: passed(person, s.agentThread, "agent", AGENT.name) })), { network: true, latency: 300 }),
 
   requestCall: () => request(() => true, { network: true, latency: 500 }),
 };

@@ -1,7 +1,7 @@
 "use client";
 // HT · Hotels — PROTOTYPE_SPEC §7-E (Free). “Book on partner sites” [Google Hotels] [Expedia] pre-filled from
 // linkBuilders (new tab, “You'll book on their site.”), “Good areas to stay” (3 tiles, informational),
-// (Already booked?) [Add booking] → WL2. Member options are Phase 4.
+// (Already booked?) [Add booking] → WL2. Members see their proposal's hotels. Everyone gets “Hotels by country”.
 import { BedDouble, MapPin } from "lucide-react";
 import { ButtonLink } from "@/components/Button";
 import { ErrorState, LoadingBlock, Skeleton } from "@/components/Feedback";
@@ -13,6 +13,7 @@ import { expediaHotels, googleHotels } from "@/lib/linkBuilders";
 import { useCurrentUser } from "@/services/session";
 import { tripsService, type TripWithDestination } from "@/services/trips";
 import { useQuery } from "@/services/useQuery";
+import { HotelsByCountry } from "./HotelsByCountry";
 import { FlowFrame } from "../_shared/FlowFrame";
 import { MemberHotels } from "../_shared/MemberOptions";
 import { useReviewState, useRouteId } from "../_shared/hooks";
@@ -43,7 +44,13 @@ function Hotels({ trip }: { trip: TripWithDestination }) {
   const review = useReviewState();
   const user = useCurrentUser();
   const member = review === "member" || (review !== "free" && user.status === "success" && user.data && user.data.plan !== "free");
-  if (member || trip.mode === "rovai") return <MemberHotels trip={trip} />;
+  if (member || trip.mode === "rovai") 
+    return (
+      <div className="grid grid-cols-1 gap-6">
+        <MemberHotels trip={trip} />
+        <HotelsByCountry key={trip.id} destination={trip.destination} />
+      </div>
+    );
 
   const nights = nightsBetween(trip.startDate, trip.endDate);
   // How many of the traveler's planned activities fall in each suggested area.
@@ -75,6 +82,10 @@ function Hotels({ trip }: { trip: TripWithDestination }) {
           Add booking
         </ButtonLink>
       </BentoTile>
+
+      <div className="lg:col-span-12">
+        <HotelsByCountry key={trip.id} destination={trip.destination} />
+      </div>
 
       <section className="lg:col-span-12" aria-labelledby="areas">
         <TextReveal as="h2" mode="scroll" id="areas" className="mt-2 mb-1 text-2xl">Good areas to stay</TextReveal>

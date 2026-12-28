@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { formatRelative } from "@/lib/format";
+import { lastWritten } from "@/lib/handoff";
 import { hasTeamChat, needsMember, unreadFromTeam } from "@/lib/attention";
 import { Avatar } from "@/components/Brand";
 import { ButtonLink } from "@/components/Button";
@@ -24,7 +25,7 @@ export function TeamChats({ trips }: { trips: TripWithDestination[] }) {
         {chats.map((t) => {
           const need = needsMember(t);
           const unread = unreadFromTeam(t);
-          const last = t.messages.at(-1);
+          const last = lastWritten(t.messages);
           const name = !t.advisorName || t.advisorName === ADVISOR.name ? ADVISOR.fullName : t.advisorName;
           return (
             <li key={t.id} className="py-1">

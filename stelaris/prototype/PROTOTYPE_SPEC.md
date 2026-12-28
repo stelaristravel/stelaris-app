@@ -320,6 +320,9 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Buttons per option:** **[Approve]** · [Request changes], which opens a sheet with a required note.
 - (View on map) toggles to the map view.
 
+*Everyone:*
+- **“Hotels by country”:** a country select (the trip’s country first) and five well-known hotels, each linked to its own website in a new tab (`mocks/hotels.ts`). Not a ranking, no prices. A starting list until the team loads its own.
+
 **TR · Transport** `/trips/:id/transport`
 - **Section “Getting there”:**
   - Free: [Google Flights] [Skyscanner], pre-filled with the home airport → destination, dates and passengers;
@@ -395,7 +398,8 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Content:**
   - a simple thread with the advisor (text only, plus attachments shown as wallet chips);
   - an input + [Send];
-  - an automatic reply after 2s, labeled “Automatic reply”, about what was written and never the same twice in a row. It promises nothing in a person’s name.
+  - an automatic reply after 2s, labeled “Automatic reply”, about what was written and never the same twice in a row. It promises nothing in a person’s name;
+  - who has the conversation: the automatic assistant first, then the person when the member writes “agent” / “agente” (or asks to talk to someone) or presses [Talk to Laura]. A line in the thread says so, automatic replies stop, and (Use assistant) goes back. In the demo nobody is connected, and the screen says it.
 
 **M4 · Your agent (Premium)** `/agent`
 - **Content:**
