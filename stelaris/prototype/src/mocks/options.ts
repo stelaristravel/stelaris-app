@@ -68,6 +68,13 @@ export function londonProposalOptions(): Option[] {
   ];
 }
 
+/**
+ * Hotels' own pages, checked by opening them (Dec 28, 2026). The other hotels in the demo are made up, so they have none:
+ * the screen says so instead of linking to a guess. Canaves Oia Hotel is now called Canaves Ena.
+ */
+const HOTEL_PAGES: Record<string, string> = { "sel-canaves": "https://canaves.com/canaves-oia-hotel-ena/" };
+export const hotelPageOf = (h: { id: string; url?: string }) => h.url ?? HOTEL_PAGES[h.id];
+
 /** Santorini self-service picks (Paz's mockups: Canaves Oia, private transfer). */
 export const SANTORINI_HOTEL: Selection = {
   id: "sel-canaves",

@@ -2,18 +2,25 @@
 // member & premium service (mock), PROTOTYPE_SPEC §7-G. Decisions on proposal options, the response that moves the
 // trip status, the advisor thread (M3) and the Premium agent thread (M4). Replies are simulated with timers.
 import type { DecisionState, Message, Option, Trip, TripStatus } from "@/lib/types";
+import { autoReply } from "@/lib/autoReply";
 import { newId } from "@/lib/ids";
 import { ADVISOR, AGENT } from "@/mocks/people";
 import { makeNotifications, N } from "@/mocks/notifications";
 import { destinationById } from "@/mocks/destinations";
 import { useDb } from "@/store/db";
-import { useDemo } from "@/store/demo";
 import { request, sessionUserId, ServiceError, write } from "./core";
 import { KIND_LABEL } from "./trips";
 
-export const ADVISOR_REPLY = "Thanks — I'll update the car options today.";
-const agentReplyWeekday = (name: string) => `Thanks, ${name}. I'm on it and I'll get back to you shortly.`;
-const AGENT_REPLY_WEEKEND = `Thanks for your message. I'm out for the weekend and I'll reply first thing Monday at 9 AM ET.`;
+/** The automatic reply to a message, 2 s later: it always says something else than the ones already there. */
+const replyTo = (body: string, thread: Message[], from: "advisor" | "agent", author: string, tripId?: string): Message => ({
+  id: newId("m"),
+  from,
+  author,
+  auto: "reply",
+  body: autoReply(body, thread.filter((m) => m.auto === "reply").map((m) => m.body)),
+  at: new Date().toISOString(),
+  ...(tripId ? { tripId } : {}),
+});
 
 function patchTrip(id: string, patch: (t: Trip) => Partial<Trip>): true {
   return write((s) => ({ trips: s.trips.map((t) => (t.id === id ? { ...t, ...patch(t) } : t)) }));
@@ -113,7 +120,7 @@ export const memberService = {
       { network: true, latency: 900 },
     ),
 
-  /** S3 / RV member: hand the trip to a Rovai advisor. Laura says hello ~4 s later (brief [A]). */
+  /** S3 / RV member: hand the trip to a Rovai advisor. An automatic hello arrives ~4 s later (brief [A]). */
   sendToRovai: (tripId: string) =>
     request(
       (db) => {
@@ -123,7 +130,6 @@ export const memberService = {
         const status: TripStatus = "request_received";
         patchTrip(tripId, (t) => ({ mode: "rovai", status, advisorName: ADVISOR.name, statusHistory: [...t.statusHistory, { status, at }] }));
         const city = destinationById(trip.destinationId)?.city ?? "your";
-        const me = db.users.find((u) => u.id === uid);
         later(4000, () => {
           const now = new Date();
           write((s) => ({
@@ -133,7 +139,7 @@ export const memberService = {
                     ...t,
                     messages: [
                       ...t.messages,
-                      { id: newId("m"), from: "advisor", author: ADVISOR.name, tripId, at: now.toISOString(), body: `Hi ${me?.firstName ?? "there"}, I'm ${ADVISOR.name}. I'll plan your ${city} trip. Anything I should know before I start?` },
+                      { id: newId("m"), from: "advisor", author: ADVISOR.name, auto: "notice", tripId, at: now.toISOString(), body: `Your ${city} trip is in. Is there anything your advisor should know before starting? Write it here.` },
                     ],
                   }
                 : t,
@@ -149,7 +155,7 @@ export const memberService = {
       { network: true, latency: 600 },
     ),
 
-  /** M3: send to the trip's advisor; a mock reply arrives after 2 s (spec copy). */
+  /** M3: send to the trip's advisor; an automatic reply arrives after 2 s. */
   sendMessage: (tripId: string, body: string) =>
     request(
       (db) => {
@@ -159,31 +165,35 @@ export const memberService = {
         patchTrip(tripId, (t) => ({ messages: [...t.messages, msg] }));
         const advisor = trip.advisorName ?? ADVISOR.name;
         later(2000, () =>
-          patchTrip(tripId, (t) => ({
-            messages: [...t.messages, { id: newId("m"), from: "advisor", author: advisor, body: ADVISOR_REPLY, at: new Date().toISOString(), tripId }],
-          })),
+          patchTrip(tripId, (t) => ({ messages: [...t.messages, replyTo(msg.body, t.messages, "advisor", advisor, tripId)] })),
         );
         return msg.id;
       },
       { network: true, latency: 300 },
     ),
 
+  /** The member has the conversation open: its messages and their notifications count as read. */
+  markMessagesRead: (tripId: string) =>
+    request(
+      () =>
+        write((s) => ({
+          trips: s.trips.map((t) => (t.id === tripId ? { ...t, messagesReadAt: new Date().toISOString() } : t)),
+          notifications: s.notifications.map((n) => (n.userId === s.sessionUserId && n.kind === "message" && n.link === `/trips/${tripId}/messages` ? { ...n, read: true } : n)),
+        })),
+      { latency: 0 },
+    ),
+
   /** M4: the Premium agent thread, across all trips. */
   agentThread: () => request((db) => db.agentThread, { latency: 300 }),
 
-  sendToAgent: (body: string, weekend = useDemo.getState().weekend) =>
+  sendToAgent: (body: string) =>
     request(
       (db) => {
         const me = db.users.find((u) => u.id === sessionUserId(db));
         const msg: Message = { id: newId("m"), from: "user", author: me?.firstName ?? "You", body: body.trim(), at: new Date().toISOString() };
         write((s) => ({ agentThread: [...s.agentThread, msg] }));
         later(2000, () =>
-          write((s) => ({
-            agentThread: [
-              ...s.agentThread,
-              { id: newId("m"), from: "agent", author: AGENT.name, body: weekend ? AGENT_REPLY_WEEKEND : agentReplyWeekday(me?.firstName ?? "there"), at: new Date().toISOString() },
-            ],
-          })),
+          write((s) => ({ agentThread: [...s.agentThread, replyTo(msg.body, s.agentThread, "agent", AGENT.name)] })),
         );
         return msg.id;
       },

@@ -49,7 +49,7 @@ export function londonDraftTrip(now: Date): Trip {
     destinationId: "london",
     startDate: "2027-06-10",
     endDate: "2027-06-17",
-    travelers: { adults: 2, children: 1, companionIds: ["c-valeria", "c-tomas"] },
+    travelers: { adults: 2, children: 1, companionIds: ["c-valeria", "c-tomas"], childAges: [9] },
     preferences: { interests: ["history", "art", "food"], pace: "balanced", budget: "$$" },
     likedActivityIds: [
       "london-british-museum", "london-borough-market", "london-tate-modern", "london-westminster",

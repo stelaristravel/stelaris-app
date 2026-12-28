@@ -1,18 +1,19 @@
 "use client";
 // M3 · Messages — PROTOTYPE_SPEC §7-G. A simple thread with the trip's advisor (text, attachments as wallet chips),
-// input + [Send], mock reply after 2 s: “Thanks — I'll update the car options today.”
-import { useState } from "react";
+// input + [Send], automatic reply after 2 s, labeled as such (lib/autoReply). Open = read (Trips' dot goes away).
+import { useEffect, useState } from "react";
 import { MessageSquareText } from "lucide-react";
 import { ButtonLink } from "@/components/Button";
 import { EmptyState, ErrorState, LoadingBlock, Skeleton } from "@/components/Feedback";
 import { InnerHeader } from "@/components/shell/Headers";
+import { unreadFromTeam } from "@/lib/attention";
 import { ADVISOR } from "@/mocks/people";
 import { memberService } from "@/services/member";
 import { tripsService, type TripWithDestination } from "@/services/trips";
 import { walletService } from "@/services/wallet";
 import { useAction, useQuery } from "@/services/useQuery";
 import { useReviewState, useRouteId, useToday } from "../_shared/hooks";
-import { Composer, Thread } from "../_shared/Thread";
+import { Composer, DemoChatNote, Thread } from "../_shared/Thread";
 import { useBrandName, useBranded } from "@/store/brand";
 
 export function M3Messages() {
@@ -51,6 +52,12 @@ function Conversation({ trip, advisor }: { trip: TripWithDestination; advisor: s
   const send = useAction(memberService.sendMessage);
   const [sentId, setSentId] = useState<string | null>(null);
 
+  // Reading is having the conversation on screen, also for a message that arrives meanwhile.
+  const unread = unreadFromTeam(trip) > 0;
+  useEffect(() => {
+    if (unread) memberService.markMessagesRead(trip.id).catch(() => {});
+  }, [unread, trip.id]);
+
   if (trip.mode !== "rovai")
     return (
       <EmptyState
@@ -73,7 +80,7 @@ function Conversation({ trip, advisor }: { trip: TripWithDestination; advisor: s
               <MessageSquareText className="size-5" strokeWidth={1.5} />
             </span>
             <h2 className="mt-4 text-xl">No messages yet</h2>
-            <p className="mt-1 max-w-[36ch] text-base text-ink-2">Ask {advisor} anything about your trip. Replies come within business hours.</p>
+            <p className="mt-1 max-w-[36ch] text-base text-ink-2">Write any time, any day, about anything on this trip.</p>
           </div>
         ) : (
           <Thread
@@ -87,6 +94,7 @@ function Conversation({ trip, advisor }: { trip: TripWithDestination; advisor: s
         )}
       </div>
       <div className="sticky bottom-0 z-sticky -mx-4 border-t border-line bg-paper/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm lg:bottom-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <DemoChatNote name={advisor} />
         <Composer
           label={`Message ${advisor}`}
           placeholder={`Message ${advisor}…`}

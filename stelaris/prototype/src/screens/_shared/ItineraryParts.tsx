@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BedDouble, CarFront, Clock, Coffee, MapPin, Plane, Utensils } from "lucide-react";
 import type { Activity, ItineraryDay, ItineraryItem, ItineraryItemKind } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { canRate, hasEnded } from "@/lib/feedback";
 import { formatStampDay, formatTime, formatWeekday, minutesOf } from "@/lib/format";
 import { interestLabel } from "@/lib/labels";
 import { catalogService } from "@/services/catalog";
@@ -11,6 +12,11 @@ import { useQuery } from "@/services/useQuery";
 import { Sheet } from "@/components/Overlay";
 import { Stamp } from "@/components/Stamp";
 import { RouteLine } from "@/components/Layout";
+import type { TripWithDestination } from "@/services/trips";
+import { placeFor } from "@/lib/directions";
+import { GetThere } from "./GetThere";
+import { useNowTime, useToday } from "./hooks";
+import { RateActivity } from "./RateActivity";
 
 const KIND_ICON: Record<ItineraryItemKind, typeof MapPin> = {
   activity: MapPin,
@@ -41,8 +47,9 @@ export function useActivityMap(destinationId: string | undefined) {
 const hours = (a: Activity) => (a.opens && a.closes ? `${formatTime(a.opens)} – ${formatTime(a.closes)}` : "Open all day");
 const duration = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}` : `${min} min`);
 
-/** Item detail sheet (TL, I1). `actions` holds the edit buttons on I1. */
+/** Item detail sheet (TL, I1). `actions` holds the edit buttons on I1; with `trip` it says how to get there and, once the activity is over, asks for a rating. */
 export function ItemSheet({
+  trip,
   item,
   day,
   activity,
@@ -50,6 +57,7 @@ export function ItemSheet({
   actions,
   children,
 }: {
+  trip?: TripWithDestination;
   item: ItineraryItem | null;
   day?: ItineraryDay;
   activity?: Activity;
@@ -57,6 +65,10 @@ export function ItemSheet({
   actions?: ReactNode;
   children?: ReactNode;
 }) {
+  const today = useToday();
+  const nowTime = useNowTime();
+  const place = trip && item ? placeFor(item, activity, trip.destination, trip.hotel) : null;
+  const over = !!trip && !!item && !!day && item.kind === "activity" && canRate(trip) && hasEnded(day, item, activity, today, nowTime);
   return (
     <Sheet
       open={!!item}
@@ -101,6 +113,8 @@ export function ItemSheet({
           ) : (
             <p className="text-base text-ink-2">{fixedItemNote(item.kind)}</p>
           )}
+          {over && <RateActivity key={item.id} trip={trip} item={item} inSheet />}
+          {place && <GetThere place={place} />}
           {children}
         </div>
       )}

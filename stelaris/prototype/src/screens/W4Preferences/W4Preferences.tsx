@@ -1,17 +1,18 @@
 "use client";
-// W4 · Preferences — PROTOTYPE_SPEC §7-C. Interests (pre-filled from onboarding), pace (segmented),
+// W4 · Preferences — PROTOTYPE_SPEC §7-C. Interests (pre-filled from onboarding), pace (slider in hours),
 // budget $ / $$ / $$$. [Start swiping] creates the `draft` trip → SW.
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Chip, SegmentedControl } from "@/components/Controls";
+import { PaceSlider } from "@/components/PaceSlider";
 import { Banner } from "@/components/Feedback";
-import { BUDGETS, INTERESTS, PACES } from "@/lib/labels";
+import { missingAges } from "@/lib/ages";
+import { BUDGETS, INTERESTS } from "@/lib/labels";
 import { wizardService } from "@/services/wizard";
 import { useAction } from "@/services/useQuery";
 import { useRequireDestination, useWizard, WizardFrame } from "../_shared/Wizard";
 
-const PACE_HINT = { relaxed: "2 activities a day, long lunches", balanced: "3 a day, with free time", packed: "4 or more, early starts" } as const;
-const BUDGET_HINT = { $: "Street food and free sights", $$: "A mix of both", $$$: "Tasting menus and private tours" } as const;
+const BUDGET_HINT = { $: "Street food and free sights", $$: "Some street food and free sights combined with tasting menus and private tours", $$$: "Tasting menus and private tours" } as const;
 
 export function W4Preferences() {
   const router = useRouter();
@@ -20,6 +21,12 @@ export function W4Preferences() {
   const create = useAction(wizardService.createTrip);
 
   const start = async () => {
+    // Opened directly, or with a draft from before ages were asked: back to Travelers to fill them in.
+    if (missingAges(draft.childAges, draft.children).length > 0) {
+      toast("Add each child's age first.");
+      router.push("/trips/new/travelers");
+      return;
+    }
     const id = await create.run();
     if (id) router.push(`/trips/${id}/swipe`);
     else toast.error("We couldn't create your trip. Try again.");
@@ -52,8 +59,8 @@ export function W4Preferences() {
       <section className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <h3 className="mb-3 font-sans text-base font-semibold tracking-normal text-ink">Pace</h3>
-          <SegmentedControl label="Pace" value={draft.pace} onChange={(pace) => set({ pace })} options={PACES} className="w-full" />
-          <p className="mt-2 text-sm text-ink-3">{PACE_HINT[draft.pace]}</p>
+          <PaceSlider value={draft.pace} onChange={(pace) => set({ pace })} />
+          <p className="mt-2 text-sm text-ink-3">Hours of activities. Days can be lighter if you keep fewer.</p>
         </div>
         <div>
           <h3 className="mb-3 font-sans text-base font-semibold tracking-normal text-ink">Budget</h3>

@@ -28,7 +28,11 @@ const ITEMS: Record<"home" | "trips" | "wallet" | "notifications" | "profile", I
   profile: { key: "profile", href: "/profile", label: "Profile", icon: <UserRound className={ICON} strokeWidth={1.5} /> },
 };
 
-export function BottomNav({ active }: { active?: NavKey }) {
+/** Unread dot on a nav icon; the count or the words next to it carry the meaning for screen readers. */
+const NavDot = () => <span aria-hidden className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-clay ring-2 ring-surface" />;
+
+/** `tripsNeedYou`: a proposal to answer or an unread message from the team. On Trips itself the list shows which. */
+export function BottomNav({ active, tripsNeedYou = false }: { active?: NavKey; tripsNeedYou?: boolean }) {
   const left = [ITEMS.home, ITEMS.trips];
   const right = [ITEMS.wallet, ITEMS.profile];
   const slide = useSlide();
@@ -46,9 +50,15 @@ export function BottomNav({ active }: { active?: NavKey }) {
       >
         <span className="relative flex h-7 w-12 items-center justify-center">
           {on && <motion.span aria-hidden layoutId="bottom-nav-pill" transition={slide} className="absolute inset-0 rounded-full bg-olive-100" />}
-          <span className="relative">{item.icon}</span>
+          <span className="relative">
+            {item.icon}
+            {item.key === "trips" && tripsNeedYou && active !== "trips" && <NavDot />}
+          </span>
         </span>
-        <span className="max-w-full truncate px-0.5">{item.label}</span>
+        <span className="max-w-full truncate px-0.5">
+          {item.label}
+          {item.key === "trips" && tripsNeedYou && <span className="sr-only">, something needs you</span>}
+        </span>
       </Link>
     );
   };
@@ -74,10 +84,12 @@ export function BottomNav({ active }: { active?: NavKey }) {
 
 export function Sidebar({
   active,
+  tripsNeedYou = false,
   unread,
   user,
 }: {
   active?: NavKey;
+  tripsNeedYou?: boolean;
   unread: number;
   user?: { name: string; plan: Plan } | null;
 }) {
@@ -109,11 +121,16 @@ export function Sidebar({
               {on && <motion.span aria-hidden layoutId="sidebar-active" transition={slide} className="absolute inset-0 rounded-md bg-olive-100" />}
               <span className="relative">
                 {item.icon}
-                {item.key === "notifications" && unread > 0 && !quietDot && (
+                {/* One dot at a time: what needs the member goes first; Notifications keeps its count. */}
+                {item.key === "trips" && tripsNeedYou && active !== "trips" && !quietDot && <NavDot />}
+                {item.key === "notifications" && unread > 0 && !quietDot && !tripsNeedYou && (
                   <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-clay ring-2 ring-paper" />
                 )}
               </span>
-              <span className="relative flex-1">{item.label}</span>
+              <span className="relative flex-1">
+                {item.label}
+                {item.key === "trips" && tripsNeedYou && <span className="sr-only">, something needs you</span>}
+              </span>
               {item.key === "notifications" && unread > 0 && (
                 <span className="relative text-xs text-ink-3 tabular">
                   {unread}

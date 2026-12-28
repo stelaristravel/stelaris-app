@@ -15,11 +15,14 @@ npm run dev        # http://localhost:3000
 npm run build      # production build (also type-checks)
 npm run start      # serve the build
 npm run lint
+npm test           # logic tests (node --test)
 ```
 
 `predev` and `prebuild` run `scripts/sync-brand.mjs`. It copies `../brand/tokens.css` to
 `src/styles/brand-tokens.css` and `../brand/logo/*` to `public/brand/`.
 **Edit the brand files, never the copies.**
+
+What still needs a backend is in [`NOTAS_API_BACKEND.txt`](NOTAS_API_BACKEND.txt) (Spanish).
 
 Demo sign-in: `gonzalo@example.com` / `rovai-demo`. A first visit starts signed in as Gonzalo, as in S2.
 
@@ -32,12 +35,11 @@ Add `?demo=off` to any URL to hide the stamp, for example when presenting.
 |---|---|
 | **Scenarios S1–S11** | Each one loads a starting state and opens its first screen (PROTOTYPE_SPEC §5). |
 | **Stress data (review only)** | Shows worst-case data: very long names, a 30-night trip with 40 activities, a trip with none, 50 documents and 24 alerts. Not part of the spec; it exists to break the UI. |
-| **Reset** | Restores the seed data. |
+| **Reset** | Restores the seed data. Also removes accounts created here and saved scans. |
 | **Plan** | Switches the signed-in user between Free, Member and Premium. |
 | **Paid plans enabled** | Off is launch mode: memberships show "Opening soon" and Notify me (S11). |
 | **Simulate offline** | Shows the offline banner. Actions that need the network fail; saved trips and the wallet still load. |
 | **Force next request to fail** | One-shot. The next service call errors, so every error state can be reached. |
-| **Weekend** | The Premium agent shows "Back Monday 9 AM ET" (S5). |
 | **Today's date + time** | Moves the demo clock. **Reset** returns to the real date and time. |
 | **Trip day 2 / Departure day** | Shown while a trip is under way. Jumps to day 2 at 11:40, or to departure morning with check-in open (S6). |
 | **Simulate advisory change** | Switches Colombia between Level 3 and Level 2 and sends a notification (S7). |

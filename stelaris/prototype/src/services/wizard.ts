@@ -3,6 +3,7 @@
 // and refresh keep it. "Start swiping" turns it into a `draft` trip (W4 → SW).
 import type { Trip, User, WizardDraft } from "@/lib/types";
 import { newId } from "@/lib/ids";
+import { agesError, fitAges, missingAges } from "@/lib/ages";
 import { addDays, localToday } from "@/lib/format";
 import { useDemo } from "@/store/demo";
 import { request, sessionUserId, ServiceError, write } from "./core";
@@ -53,6 +54,8 @@ export const wizardService = {
         const uid = sessionUserId(db);
         const w = db.wizard;
         if (!w?.destinationId) throw new ServiceError("invalid", "Choose a destination first.");
+        const noAge = agesError(missingAges(w.childAges, w.children).length);
+        if (noAge) throw new ServiceError("invalid", noAge);
         const today = useDemo.getState().today ?? localToday();
         const startDate = w.startDate ?? addDays(today, 30);
         const endDate = w.endDate ?? addDays(startDate, 5);
@@ -65,7 +68,7 @@ export const wizardService = {
           startDate,
           endDate,
           flexibleDates: w.flexibleDates,
-          travelers: { adults: w.adults, children: w.children, companionIds: w.companionIds },
+          travelers: { adults: w.adults, children: w.children, companionIds: w.companionIds, childAges: fitAges(w.childAges, w.children) },
           preferences: { interests: w.interests, pace: w.pace, budget: w.budget },
           likedActivityIds: [],
           skippedActivityIds: [],

@@ -142,7 +142,13 @@ function Panel({ bare, onClose }: { bare: boolean; onClose: () => void }) {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        <h3 className="mb-2 font-sans text-sm font-semibold tracking-normal text-ink-2">Scenarios</h3>
+        <div className="mb-5 rounded-md bg-sunken px-4 py-3 text-sm text-ink-2">
+          <p>These controls are only for reviewing the prototype. Travelers won&rsquo;t have them.</p>
+          <p className="mt-1.5">To see a case, choose a scenario: it opens the app with a sample person and trip. The switches below it imitate things like losing the connection.</p>
+        </div>
+
+        <h3 className="font-sans text-sm font-semibold tracking-normal text-ink-2">Scenarios</h3>
+        <p className="mb-2 text-xs text-ink-3">Each one replaces the trips and documents you have now.</p>
         <ul className="-mx-2 mb-4">
           {SCENARIOS.map((s) => {
             const current = demo.scenarioId === s.id;
@@ -195,7 +201,6 @@ function Panel({ bare, onClose }: { bare: boolean; onClose: () => void }) {
           <Switch label="Paid plans enabled" description="Off = launch mode, “Opening soon” (S11)" checked={demo.paidPlansEnabled} onChange={(v) => setDemo({ paidPlansEnabled: v })} />
           <Switch label="Simulate offline" description="Shows the offline banner; network actions fail" checked={demo.offline} onChange={(v) => setDemo({ offline: v })} />
           <Switch label="Force next request to fail" description="One-shot: the next service call errors" checked={demo.failNext} onChange={(v) => setDemo({ failNext: v })} />
-          <Switch label="Weekend" description="Agent shows “Back Monday 9 AM ET” (S5)" checked={demo.weekend} onChange={(v) => setDemo({ weekend: v })} />
         </div>
 
         <div className="mt-3">

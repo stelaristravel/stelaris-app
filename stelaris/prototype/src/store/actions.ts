@@ -1,15 +1,25 @@
 "use client";
 // Demo actions (PROTOTYPE_SPEC §5). These change the starting state; they are not app features.
 import type { Plan } from "@/lib/types";
+import { clearScans } from "@/lib/scanStore";
 import { replaceDb, useDb, writeDb } from "./db";
 import { DEFAULT_DEMO, setDemo, useDemo } from "./demo";
+import { ALEX, GONZALO } from "@/mocks/people";
+import { STRESS_USER } from "@/mocks/stress";
 import { defaultWorld, scenarioById, type ScenarioId } from "./scenarios";
 
+const SEED_USERS = new Set([GONZALO.id, ALEX.id, STRESS_USER.id]);
+
 /** Load a scenario's seed + demo settings. Returns the route it starts at. */
-export function loadScenario(id: ScenarioId): string {
+export function loadScenario(id: ScenarioId, keepAccounts = true): string {
   const scenario = scenarioById(id);
   const { db, demo } = scenario.build(new Date());
-  replaceDb(db);
+  // Accounts created in this browser can still sign in after switching scenarios; only Reset data removes them.
+  const now = useDb.getState();
+  const users = now.users.filter((u) => !SEED_USERS.has(u.id));
+  const accounts = now.accounts.filter((a) => !SEED_USERS.has(a.userId));
+  void clearScans(); // the documents they belong to are replaced
+  replaceDb(keepAccounts ? { ...db, users: [...db.users, ...users], accounts: [...db.accounts, ...accounts] } : db);
   useDemo.setState({ ...DEFAULT_DEMO, ...demo, scenarioId: id }, true);
   return scenario.start;
 }
@@ -17,8 +27,9 @@ export function loadScenario(id: ScenarioId): string {
 /** Reset data: restore the current scenario's seed (or the default world). Returns the start route. */
 export function resetData(): string {
   const current = useDemo.getState().scenarioId;
-  if (current) return loadScenario(current);
+  if (current) return loadScenario(current, false);
   const { db, demo } = defaultWorld(new Date());
+  void clearScans();
   replaceDb(db);
   useDemo.setState({ ...DEFAULT_DEMO, ...demo }, true);
   return "/";

@@ -55,7 +55,7 @@ export const SCREENS: ScreenMeta[] = [
   { id: "M1", title: "Request status", route: "/trips/[id]/status", sample: "/trips/london-2027/status", group: "G · Member & Premium", spec: "§7-G", phase: 4, chrome: "inner", nav: "trips", states: ["default", "ready-for-review"], component: "M1Status" },
   { id: "M2", title: "Proposal review", route: "/trips/[id]/proposal", sample: "/trips/london-2027/proposal", group: "G · Member & Premium", spec: "§7-G", phase: 4, chrome: "focus", nav: "trips", states: ["default", "all-decided"], component: "M2Proposal" },
   { id: "M3", title: "Messages", route: "/trips/[id]/messages", sample: "/trips/london-2027/messages", group: "G · Member & Premium", spec: "§7-G", phase: 4, chrome: "focus", nav: "trips", states: ["default", "empty"], component: "M3Messages" },
-  { id: "M4", title: "Your agent", route: "/agent", sample: "/agent", group: "G · Member & Premium", spec: "§7-G", phase: 4, chrome: "focus", nav: "home", states: ["weekday", "weekend"], component: "M4Agent" },
+  { id: "M4", title: "Your agent", route: "/agent", sample: "/agent", group: "G · Member & Premium", spec: "§7-G", phase: 4, chrome: "focus", nav: "home", states: ["default"], component: "M4Agent" },
   // H · Trips
   { id: "T1", title: "Trips", route: "/trips", sample: "/trips", group: "H · Trips", spec: "§7-H", phase: 2, chrome: "tab", nav: "trips", states: ["upcoming", "planning", "past", "empty"], component: "T1Trips" },
   { id: "T2", title: "Trip hub", route: "/trips/[id]", sample: "/trips/santorini-2027", group: "H · Trips", spec: "§7-H", phase: 2, chrome: "inner", nav: "trips", states: ["itinerary", "timeline", "bookings", "documents", "status"], component: "T2TripHub" },

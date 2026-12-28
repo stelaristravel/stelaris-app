@@ -8,9 +8,10 @@ import { toast } from "sonner";
 import { Copy, Link2, Maximize2, Pencil, Plane, Share2, Trash2, X } from "lucide-react";
 import type { WalletDoc } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { personKey } from "@/lib/people";
 import { formatDate, maskNumber } from "@/lib/format";
 import { HoldToRevealButton, useHoldToReveal } from "@/components/HoldToReveal";
-import { AIRPORTS } from "@/mocks/people";
+import { AIRPORTS } from "@/mocks/airports";
 import { DESTINATIONS } from "@/mocks/destinations";
 import { Button, IconButton } from "@/components/Button";
 import { ErrorState, LoadingBlock, Skeleton } from "@/components/Feedback";
@@ -22,7 +23,11 @@ import { InnerHeader } from "@/components/shell/Headers";
 import { tripsService } from "@/services/trips";
 import { walletService } from "@/services/wallet";
 import { useAction, useQuery } from "@/services/useQuery";
-import { useReviewState, useRouteId, useToday } from "../_shared/hooks";
+import { flightToday } from "@/lib/travel";
+import { useNowTime, useReviewState, useRouteId, useToday } from "../_shared/hooks";
+import { PassNotification } from "../_shared/PassNotification";
+import { PersonFields, holderError, usePeople, type Who } from "../_shared/people";
+import { ScanView } from "../_shared/ScanView";
 import { DocThumb, ExpiryStamp, docTypeLabel, expiryState } from "../_shared/WalletParts";
 import { useBrandName, useBranded } from "@/store/brand";
 
@@ -65,7 +70,19 @@ function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
   const remove = useAction(walletService.remove);
   const hold = useHoldToReveal();
   const showNumber = hold.shown;
-  const [open, setOpen] = useState<null | "share" | "edit" | "delete" | "gate">(gateOpen ? "gate" : null);
+  const [open, setOpen] = useState<null | "share" | "edit" | "delete">(null);
+  // The gate view lives in the URL: the notification, the check-in banner and the back button all work on it,
+  // also when this screen was already open.
+  const [previewClosed, setPreviewClosed] = useState(false);
+  const review = useReviewState();
+  const gateShown = gateOpen && !(review && previewClosed);
+  const openGate = () => {
+    setPreviewClosed(false);
+    router.replace(`/wallet/${doc.id}?${review ? `state=${review}&` : ""}gate=1`, { scroll: false });
+  };
+  const closeGate = () => (review ? setPreviewClosed(true) : router.replace(`/wallet/${doc.id}`, { scroll: false }));
+  const nowTime = useNowTime();
+  const fliesToday = trips.status === "success" && flightToday(trips.data, [doc], today, nowTime) !== null;
   const trip = trips.status === "success" && doc.tripId ? trips.data.find((t) => t.id === doc.tripId) : undefined;
   const state = expiryState(doc, today);
   const isPass = doc.type === "boarding_pass";
@@ -90,6 +107,7 @@ function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
   };
 
   const meta = Object.entries(doc.meta ?? {});
+  const thumb = <DocThumb type={doc.type} previewUrl={doc.fileThumb} label={`${doc.title} preview`} className="mx-auto max-w-sm lg:max-w-none" />;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -102,15 +120,17 @@ function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
             <BoardingPass doc={doc} />
           ) : (
             <>
-              <DocThumb type={doc.type} previewUrl={doc.fileThumb} label={`${doc.title} preview`} className="mx-auto max-w-sm lg:max-w-none" />
-              {!doc.fileThumb && <p className="mt-3 text-center text-sm text-ink-3 lg:text-left">No scan attached. Details only.</p>}
+              {!doc.scan && thumb}
+              {!doc.fileThumb && !doc.scan && <p className="mt-3 text-center text-sm text-ink-3 lg:text-left">No scan attached. Details only.</p>}
             </>
           )}
           {isPass && (
-            <Button block className="mt-4" icon={<Maximize2 aria-hidden className="size-[18px]" strokeWidth={1.75} />} onClick={() => setOpen("gate")}>
+            <Button block className="mt-4" icon={<Maximize2 aria-hidden className="size-[18px]" strokeWidth={1.75} />} onClick={openGate}>
               Show at the gate
             </Button>
           )}
+          {doc.scan && <div className={cn(isPass && "mt-4")}><ScanView key={doc.scan.id} scan={doc.scan} title={doc.title} cover={isPass ? undefined : thumb} /></div>}
+          {isPass && fliesToday && <PassNotification docId={doc.id} className="mt-3" />}
         </div>
 
         {/* Fields */}
@@ -205,7 +225,7 @@ function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
         }
         confirmLabel="Delete"
       />
-      {open === "gate" && <GateView doc={doc} onClose={() => setOpen(null)} />}
+      {gateShown && <GateView doc={doc} onClose={closeGate} />}
     </div>
   );
 }
@@ -381,19 +401,22 @@ function EditSheet({ open, onClose, doc }: { open: boolean; onClose: () => void;
   const update = useAction(walletService.update);
   const trips = useQuery("trips", tripsService.list);
   const [title, setTitle] = useState(doc.title);
-  const [holder, setHolder] = useState(doc.holder);
+  const people = usePeople();
+  const [edited, setWho] = useState<Who | null>(null);
+  const key = personKey(doc, people);
+  const who = edited ?? { personId: key.startsWith("name:") ? undefined : key, holder: doc.holder };
   const [number, setNumber] = useState(doc.numberFull ?? doc.number);
   const [issuedBy, setIssuedBy] = useState(doc.issuedBy ?? "");
   const [expires, setExpires] = useState(doc.expiresAt ?? "");
   const [tripId, setTripId] = useState(doc.tripId ?? "");
-  const [errors, setErrors] = useState<{ title?: string; number?: string }>({});
+  const [errors, setErrors] = useState<{ title?: string; holder?: string; number?: string }>({});
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
-    const next = { title: title.trim() ? undefined : "Give it a name.", number: number.trim() ? undefined : "Add the number." };
+    const next = { title: title.trim() ? undefined : "Give it a name.", holder: holderError(who), number: number.trim() ? undefined : "Add the number." };
     setErrors(next);
-    if (next.title || next.number) return;
-    const ok = await update.run(doc.id, { type: doc.type, title, holder, numberFull: number, issuedBy, expiresAt: expires || undefined, tripId: tripId || undefined, meta: doc.meta });
+    if (next.title || next.holder || next.number) return;
+    const ok = await update.run(doc.id, { type: doc.type, title, ...who, numberFull: number, issuedBy, expiresAt: expires || undefined, tripId: tripId || undefined, meta: doc.meta });
     if (ok) {
       onClose();
       toast.success("Changes saved.");
@@ -415,7 +438,7 @@ function EditSheet({ open, onClose, doc }: { open: boolean; onClose: () => void;
     >
       <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} />
-        <Input label="Name" value={holder} onChange={(e) => setHolder(e.target.value)} />
+        <PersonFields people={people} value={who} onChange={setWho} error={errors.holder} />
         <Input label="Number" value={number} onChange={(e) => setNumber(e.target.value)} error={errors.number} className="[&_input]:font-mono" spellCheck={false} autoComplete="off" />
         <Input label="Issued by" optional value={issuedBy} onChange={(e) => setIssuedBy(e.target.value)} />
         <Input label="Expires" type="date" optional value={expires} onChange={(e) => setExpires(e.target.value)} />

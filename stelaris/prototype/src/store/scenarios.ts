@@ -19,7 +19,7 @@ export type Scenario = {
   build: (now: Date) => { db: Omit<DbState, "rev">; demo: Partial<DemoState> };
 };
 
-const BASE_DEMO: Partial<DemoState> = { paidPlansEnabled: true, offline: false, failNext: false, today: null, time: null, weekend: false };
+const BASE_DEMO: Partial<DemoState> = { paidPlansEnabled: true, offline: false, failNext: false, today: null, time: null };
 
 const gonzalo = (plan: Plan = "free"): User => ({ ...GONZALO, plan });
 
@@ -115,14 +115,14 @@ export const SCENARIOS: Scenario[] = [
     id: "S5",
     title: "Premium agent",
     who: "Gonzalo on Premium",
-    demonstrates: "Agent tile on home → message the agent → weekday vs. weekend",
+    demonstrates: "Agent tile on home → message the agent → labeled automatic replies",
     start: "/",
     build: (now) => ({
       db: db({
         ...gonzaloWorld(now, "premium"),
         sessionUserId: GONZALO.id,
         agentThread: [
-          { id: "a1", from: "agent", author: AGENT.name, body: "Hi Gonzalo, I'm Ana, your Rovai agent. Message me about any trip, any time. I reply within business hours.", at: new Date(now.getTime() - 3 * 86_400_000).toISOString() },
+          { id: "a1", from: "agent", author: AGENT.name, body: "Hi Gonzalo, I'm Ana, your Rovai agent. Message me about any trip, any time, any day.", at: new Date(now.getTime() - 3 * 86_400_000).toISOString() },
         ],
       }),
       demo: BASE_DEMO,

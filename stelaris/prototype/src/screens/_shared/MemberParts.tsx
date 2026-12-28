@@ -2,9 +2,10 @@
 // Member & Premium pieces (PROTOTYPE_SPEC §7-G, member views of §7-E): the status timeline (M1 + trip hub Status tab),
 // the advisor card, proposal option cards with Approve / Request changes, and the required-note sheet.
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { BedDouble, Bike, CalendarX2, CarFront, Check, MessageSquareText, Plane, TriangleAlert, Undo2, Users } from "lucide-react";
+import { BedDouble, Bike, CalendarX2, CarFront, Check, ExternalLink, MessageSquareText, Plane, TriangleAlert, Undo2, Users } from "lucide-react";
 import type { Option, OptionKind, Trip, TripStatus } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPrice, formatRelative } from "@/lib/format";
@@ -13,6 +14,7 @@ import { Button } from "@/components/Button";
 import { Textarea } from "@/components/Field";
 import { Sheet } from "@/components/Overlay";
 import { Stamp } from "@/components/Stamp";
+import { hotelPageOf } from "@/mocks/options";
 import { ADVISOR } from "@/mocks/people";
 import { coverage, memberService } from "@/services/member";
 import { travelersLabel } from "@/lib/labels";
@@ -87,6 +89,32 @@ export function AdvisorCard({ name = ADVISOR.fullName, role = ADVISOR.role, meta
   );
 }
 
+// ---- Hotel links ----
+
+/** The hotel's name, linked to its own page when there is one. */
+export function HotelName({ hotel }: { hotel: { id: string; title: string; url?: string } }) {
+  const url = hotelPageOf(hotel);
+  if (!url) return <>{hotel.title}</>;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-olive-700 underline decoration-olive-300 underline-offset-4 hover:decoration-olive-700">
+      {hotel.title}
+      <ExternalLink aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
+      <span className="sr-only">(hotel website, opens in a new tab)</span>
+    </a>
+  );
+}
+
+function NoHotelPage({ tripId, advisor }: { tripId: string; advisor: string }) {
+  return (
+    <p className="mt-1 text-sm text-ink-3">
+      No hotel page yet.{" "}
+      <Link href={`/trips/${tripId}/messages`} className="font-medium text-olive-700 underline-offset-4 hover:underline">
+        Ask {advisor} for it
+      </Link>
+    </p>
+  );
+}
+
 // ---- Proposal options (M2, member HT / TR) ----
 
 export const KIND_ICON: Record<OptionKind, typeof Plane> = { flight: Plane, hotel: BedDouble, car: CarFront, transfer: CarFront, bikes: Bike };
@@ -156,8 +184,9 @@ export function OptionCard({
       <div className={cn("flex min-w-0 flex-1 flex-col gap-3 p-4", !option.photo && "sm:pl-0")}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-sans text-base font-semibold text-ink">{option.title}</h3>
+            <h3 className="font-sans text-base font-semibold text-ink">{option.kind === "hotel" ? <HotelName hotel={option} /> : option.title}</h3>
             <p className="mt-0.5 text-sm text-ink-2">{option.subtitle}</p>
+            {option.kind === "hotel" && !hotelPageOf(option) && <NoHotelPage tripId={tripId} advisor={advisor} />}
           </div>
           <StateStamp state={option.state} dim={!!dim} />
         </div>

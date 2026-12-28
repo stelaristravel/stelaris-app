@@ -119,6 +119,8 @@ export type Option = {
   perks?: string[];
   photo?: string;
   photoAlt?: string;
+  /** The hotel's own page. Only verified addresses; missing = we don't have one. */
+  url?: string;
   state: DecisionState;
   note?: string;
   /** Who the price covers, checked against the trip's travelers (flights, rooms, bikes). */
@@ -137,6 +139,8 @@ export type Selection = {
   subtitle?: string;
   confirmation?: string;
   partner?: string;
+  /** The provider's own page. Only verified addresses; missing = we don't have one. */
+  url?: string;
   date?: string;
   time?: string;
   place?: string;
@@ -150,6 +154,8 @@ export type Message = {
   at: string;
   tripId?: string;
   attachmentDocIds?: string[];
+  /** Written by the app, not by a person; always labeled in the thread. “reply” answers a message, “notice” starts one. */
+  auto?: "reply" | "notice";
 };
 
 export type Trip = {
@@ -159,7 +165,8 @@ export type Trip = {
   startDate: string;
   endDate: string;
   flexibleDates?: boolean;
-  travelers: { adults: number; children: number; companionIds: string[] };
+  /** `childAges`: one per child, in order; null = not answered. Missing on trips saved before Dec 2026. */
+  travelers: { adults: number; children: number; companionIds: string[]; childAges?: (number | null)[] };
   preferences: { interests: Interest[]; pace: "relaxed" | "balanced" | "packed"; budget: "$" | "$$" | "$$$" };
   likedActivityIds: string[];
   skippedActivityIds: string[];
@@ -171,7 +178,20 @@ export type Trip = {
   statusHistory: { status: TripStatus; at: string }[];
   proposal?: Proposal;
   messages: Message[];
+  /** When the traveler last had the trip's conversation open (Trips' attention dot). */
+  messagesReadAt?: string;
   advisorName?: string;
+  /** Goes up each time the whole itinerary is rebuilt, so an open planner drops its old copy. */
+  itineraryBuild?: number;
+  /** Ratings of finished activities, by activity id (item ids are reused when the itinerary is rebuilt). */
+  feedback?: Record<string, ActivityFeedback>;
+};
+
+export type ActivityFeedback = {
+  /** 1–5; missing = closed without rating */
+  stars?: number;
+  comment?: string;
+  at: string;
 };
 
 export type WalletDocType =
@@ -192,6 +212,10 @@ export type WalletDoc = {
   expiresAt?: string;
   tripId?: string;
   fileThumb?: string;
+  /** The scan or file itself, kept on this device only (lib/scanStore). */
+  scan?: { id: string; kind: "image" | "pdf"; name: string };
+  /** Whose document it is: "me", a companion's id, or missing for someone else (then `holder` groups it). */
+  personId?: string;
   addedBy: "user" | "rovai";
   addedAt: string;
   meta?: Record<string, string>; // e.g. flight, seat, gate for boarding passes
@@ -222,6 +246,7 @@ export type WizardDraft = {
   flexibleDates: boolean;
   adults: number;
   children: number;
+  childAges?: (number | null)[];
   companionIds: string[];
   interests: Interest[];
   pace: Trip["preferences"]["pace"];

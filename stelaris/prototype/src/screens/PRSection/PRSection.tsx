@@ -16,7 +16,8 @@ import { ConfirmDialog, Sheet } from "@/components/Overlay";
 import { Stamp } from "@/components/Stamp";
 import { InnerHeader } from "@/components/shell/Headers";
 import { formatDate, formatPrice } from "@/lib/format";
-import { INTERESTS, PACES, RELATIONS, relationLabel } from "@/lib/labels";
+import { INTERESTS, RELATIONS, relationLabel } from "@/lib/labels";
+import { PaceSlider } from "@/components/PaceSlider";
 import { PLANS, plansService } from "@/services/plans";
 import { usersService } from "@/services/users";
 import { useAction, useQuery } from "@/services/useQuery";
@@ -489,7 +490,7 @@ function Preferences({ user }: { user: User }) {
       <BentoTile className="space-y-5">
         <div>
           <p className="mb-2 text-sm font-medium text-ink">Usual pace</p>
-          <SegmentedControl label="Usual pace" value={s.pace} onChange={(pace) => setSettings({ ...s, pace })} options={PACES} />
+          <PaceSlider label="Usual pace" value={s.pace} onChange={(pace) => setSettings({ ...s, pace })} />
         </div>
         <div>
           <p className="mb-2 text-sm font-medium text-ink">Units</p>

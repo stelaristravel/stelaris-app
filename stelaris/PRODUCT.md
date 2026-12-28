@@ -25,7 +25,7 @@ A real travel team stands behind the app, and the traveler approves everything b
 - Travelers use it on a phone while planning and while traveling (airports, streets, check-in desks), and on desktop while planning.
 - Free users book on partner sites (Google Flights, Skyscanner, Expedia, Google Hotels) through pre-filled links.
 - Members follow a request status: Request received → Planning your trip → Ready for your review → Changes requested → Booking → Confirmed → Traveling → Completed. The final wording is pending Paz.
-- Premium adds a named agent with business hours (Mon–Fri, 9 AM – 6 PM ET; pending Paz's confirmation).
+- Premium adds a named agent. Members can write any time, any day; no hours or reply time are promised (Paz, Dec 2026).
 
 ## Capabilities and Constraints
 - Plans: Free · Member $59.99/mo · Premium $199.99/mo. Paid plans switch on only after the LLC and Florida Seller of Travel registration. Until then: "Opening soon" with Notify me, and a "Demo checkout — no charge" banner.
@@ -34,7 +34,7 @@ A real travel team stands behind the app, and the traveler approves everything b
 - Travel advisories are U.S. State Department levels 1–4. They are informational, never block a trip, and always link to travel.state.gov.
 - Language: English (v1). No dark mode in v1.
 - Precedence: `prototype/PROTOTYPE_SPEC.md` > `brand/BRAND.md` > `brand/tokens.css` > any skill or library default.
-- Open: navigation simplification, status vocabulary, the required change-request note, bike providers, agent hours and calls, and the London demo trip (SPEC §11).
+- Open: navigation simplification, status vocabulary, the required change-request note, bike providers, agent calls, and the London demo trip (SPEC §11).
 
 ## Brand Commitments
 Binding and owned by `brand/BRAND.md` §3–§12 and `brand/tokens.css`. Skills may not alter them. They include choices a generic detector may flag, and they stay as written:

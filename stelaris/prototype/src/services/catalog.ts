@@ -2,7 +2,8 @@
 // catalog service (mock): destinations, activities, airports.
 import { DESTINATIONS, destinationById } from "@/mocks/destinations";
 import { activitiesFor } from "@/mocks/activities";
-import { AIRPORTS } from "@/mocks/people";
+import { searchAirports } from "@/lib/airportSearch";
+import { AIRPORTS, SUGGESTED_AIRPORTS } from "@/mocks/airports";
 import { request, ServiceError } from "./core";
 import { withAdvisory } from "./advisories";
 
@@ -26,8 +27,5 @@ export const catalogService = {
   activities: (destinationId: string) => request(() => activitiesFor(destinationId)),
 
   searchAirports: (query: string) =>
-    request(() => {
-      const q = query.trim().toLowerCase();
-      return q ? AIRPORTS.filter((a) => `${a.code} ${a.city} ${a.name}`.toLowerCase().includes(q)) : AIRPORTS;
-    }, { latency: 200 }),
+    request(() => (query.trim() ? searchAirports(AIRPORTS, query) : SUGGESTED_AIRPORTS), { latency: 200 }),
 };

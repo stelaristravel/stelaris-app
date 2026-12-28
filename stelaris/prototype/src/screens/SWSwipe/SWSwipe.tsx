@@ -183,7 +183,10 @@ function Deck({ trip, activities, forceEnd }: { trip: TripWithDestination; activ
 
   // A trip that already has days asks first: running again replaces them (same guard as I1's Re-run).
   const [confirmRun, setConfirmRun] = useState(false);
-  const go = () => router.push(`/trips/${trip.id}/running`);
+  const go = () => {
+    setConfirmRun(false); // this screen can stay mounted behind the next ones: don't come back to an open dialog
+    router.push(`/trips/${trip.id}/running`);
+  };
   const run = () => (trip.itinerary.length > 0 ? setConfirmRun(true) : go());
   const canRun = keeps >= MIN_KEEPS;
   const position = Math.min(decided.length + 1, total);

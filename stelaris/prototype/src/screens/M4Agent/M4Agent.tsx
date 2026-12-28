@@ -1,11 +1,9 @@
 "use client";
-// M4 · Your agent (Premium) — PROTOTYPE_SPEC §7-G. Agent card (photo, name, “Your Rovai agent”, hours
-// “Mon–Fri · 9 AM – 6 PM ET”), chip Available now / Back Monday 9 AM ET (demo weekend toggle), the thread across
-// all trips. [Send message] · (Request a call) → toast “Your agent will call you within business hours.”
+// M4 · Your agent (Premium) — PROTOTYPE_SPEC §7-G. Agent card (photo, name, “Your Rovai agent”, “Write any time,
+// any day.”), the thread across all trips. [Send message] · (Request a call). No hours and no reply time promised.
 import { useState } from "react";
 import { toast } from "sonner";
-import { Clock, Phone } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { Phone } from "lucide-react";
 import { Avatar } from "@/components/Brand";
 import { Button, ButtonLink } from "@/components/Button";
 import { EmptyState, ErrorState, LoadingBlock, Skeleton } from "@/components/Feedback";
@@ -16,32 +14,9 @@ import { memberService } from "@/services/member";
 import { useCurrentUser } from "@/services/session";
 import { walletService } from "@/services/wallet";
 import { useAction, useQuery } from "@/services/useQuery";
-import { useDemo } from "@/store/demo";
-import { useReviewState, useToday } from "../_shared/hooks";
-import { Composer, Thread } from "../_shared/Thread";
+import { useToday } from "../_shared/hooks";
+import { Composer, DemoChatNote, Thread } from "../_shared/Thread";
 import { useBranded } from "@/store/brand";
-
-/** Weekend comes from the review state (`?state=weekend|weekday`) or the Demo panel toggle. */
-export function useAgentWeekend(): boolean {
-  const review = useReviewState();
-  const demo = useDemo((s) => s.weekend);
-  return review === "weekend" ? true : review === "weekday" ? false : demo;
-}
-
-export function AgentAvailability({ weekend, inverse, className }: { weekend: boolean; inverse?: boolean; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium",
-        inverse ? "bg-white/15 text-white" : weekend ? "bg-sunken text-ink-2" : "bg-success-bg text-success",
-        className,
-      )}
-    >
-      <span aria-hidden className={cn("size-2 rounded-full", weekend ? (inverse ? "bg-white/60" : "bg-ink-3") : inverse ? "bg-olive-200" : "bg-success")} />
-      {weekend ? AGENT.backLabel : "Available now"}
-    </span>
-  );
-}
 
 export function M4Agent() {
   const user = useCurrentUser();
@@ -77,7 +52,6 @@ function AgentSkeleton() {
 
 function Agent() {
   const branded = useBranded();
-  const weekend = useAgentWeekend();
   const today = useToday();
   const thread = useQuery("agentThread", memberService.agentThread);
   const docs = useQuery("wallet", walletService.list);
@@ -88,15 +62,15 @@ function Agent() {
   if (thread.status === "loading") return <AgentSkeleton />;
   if (thread.status === "error") return <ErrorState body={thread.error} onRetry={thread.retry} />;
   const messages = thread.data;
-  const typing = !weekend && !!sentId && messages.at(-1)?.id === sentId;
+  const typing = !!sentId && messages.at(-1)?.id === sentId;
 
   const onCall = async () => {
-    if (await call.run()) toast.success("Your agent will call you within business hours.");
+    if (await call.run()) toast("Call requested. This is a demo, so nobody will call you.");
     else toast.error("We couldn't request the call. Try again.");
   };
 
   return (
-    <div className="grid grid-cols-1 flex-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+    <div className="grid flex-1 grid-cols-1 grid-rows-[auto_1fr] gap-4 lg:grid-cols-12 lg:grid-rows-none lg:items-start lg:gap-6">
       <BentoTile wash="mist" className="lg:sticky lg:top-6 lg:col-span-4">
         <div className="flex items-center gap-4 lg:flex-col lg:items-start">
           <Avatar name={AGENT.fullName} size={64} />
@@ -105,12 +79,8 @@ function Agent() {
             <p className="text-sm text-ink-2">{branded(AGENT.role)}</p>
           </div>
         </div>
-        <AgentAvailability weekend={weekend} className="mt-4" />
-        <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-2">
-          <Clock aria-hidden className="size-4 text-ink-3" strokeWidth={1.5} />
-          {AGENT.hours}
-        </p>
-        <p className="mt-4 text-sm text-ink-2">Message {AGENT.name} about any trip: changes, upgrades, a dinner reservation, a problem at the airport.</p>
+        <p className="mt-4 text-base font-medium text-ink">{AGENT.availability}</p>
+        <p className="mt-1 text-sm text-ink-2">Message {AGENT.name} about any trip: changes, upgrades, a dinner reservation, a problem at the airport.</p>
         <Button variant="secondary" block className="mt-5" onClick={onCall} loading={call.pending} icon={<Phone aria-hidden className="size-4" strokeWidth={1.75} />}>
           Request a call
         </Button>
@@ -128,14 +98,14 @@ function Agent() {
           />
         </div>
         <div className="sticky bottom-0 z-sticky -mx-4 border-t border-line bg-paper/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm lg:bottom-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-          {weekend && <p className="mb-2 text-sm text-ink-3">{AGENT.name} is off for the weekend. Messages are read first thing Monday.</p>}
+          <DemoChatNote name={AGENT.name} />
           <Composer
             label={`Message ${AGENT.name}`}
             placeholder={`Message ${AGENT.name}…`}
             pending={send.pending}
             submitLabel="Send message"
             onSend={async (body) => {
-              const id = await send.run(body, weekend);
+              const id = await send.run(body);
               if (id) setSentId(id);
               return id;
             }}

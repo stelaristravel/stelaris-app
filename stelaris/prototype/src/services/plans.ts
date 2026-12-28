@@ -24,7 +24,7 @@ export const PLANS: { id: Plan; name: string; price: number; tagline: string; fe
     name: "Premium",
     price: 199.99,
     tagline: "A dedicated agent for all your trips.",
-    features: ["Everything in Member", "Your own Rovai agent", "Messages across all trips", "Calls within business hours"],
+    features: ["Everything in Member", "Your own Rovai agent", "Messages across all trips", "Write any time, any day"],
   },
 ];
 

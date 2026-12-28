@@ -2,6 +2,8 @@
 // RV · Review & save — PROTOTYPE_SPEC §7-E. Summary bento: trip · itinerary · hotel · transport · documents needed
 // (“Passport valid until at least Nov 2027”). Free: two paths — Plan it yourself [Save trip] → T2 `planned`,
 // toast “Trip saved.” · Let Rovai handle it (olive-700) → P1. Members: [Send to my advisor] → M1.
+import { ME, personKey } from "@/lib/people";
+import { usePeople } from "../_shared/people";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,7 +64,8 @@ function Review({ trip }: { trip: TripWithDestination }) {
   const pickup = pickupOf(trip);
   const others = trip.transport.filter((x) => x.id !== pickup?.id);
   const needUntil = passportNeededUntil(trip.endDate);
-  const passport = docs.status === "success" ? docs.data.find((x) => x.type === "passport") : undefined;
+  const people = usePeople();
+  const passport = docs.status === "success" ? docs.data.find((x) => x.type === "passport" && personKey(x, people) === ME) : undefined;
   const passportOk = passport?.expiresAt ? passport.expiresAt >= needUntil : undefined;
   const saved = trip.status !== "draft";
 

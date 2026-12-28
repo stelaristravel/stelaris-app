@@ -10,9 +10,11 @@ import type { WizardDraft } from "@/lib/types";
 import { Button } from "@/components/Button";
 import { Stepper } from "@/components/Layout";
 import { InnerHeader } from "@/components/shell/Headers";
+import { missingAges } from "@/lib/ages";
 import { freshDraft, wizardService } from "@/services/wizard";
 import { useAction } from "@/services/useQuery";
 import { useDb } from "@/store/db";
+import { useUi } from "@/store/demo";
 import { TextReveal } from "@/components/TextReveal";
 
 export const WIZARD_STEPS = [
@@ -42,7 +44,8 @@ export function useRequireDestination(draft: WizardDraft) {
   const review = useSearchParams().get("state");
   const missing = !draft.destinationId;
   useEffect(() => {
-    if (!missing) return;
+    // A scenario loaded from the Demo panel clears the draft and navigates on its own: don't race it.
+    if (!missing || useUi.getState().navTarget) return;
     if (review) wizardService.save({ destinationId: "santorini" });
     else router.replace("/trips/new/destination");
   }, [missing, review, router]);
@@ -71,6 +74,12 @@ export function WizardFrame({
   const onSaveDraft = async () => {
     if (!draft.destinationId) {
       toast("Choose a destination first. Then we can save your draft.");
+      return;
+    }
+    // Same rule as [Next]: a trip never leaves the wizard with a child's age missing.
+    if (missingAges(draft.childAges, draft.children).length > 0) {
+      toast("Add each child's age first. Then we can save your draft.");
+      if (step !== 2) router.push(WIZARD_STEPS[2].href);
       return;
     }
     const id = await saveDraft.run();

@@ -22,12 +22,14 @@ export const authService = {
       { network: true },
     ),
 
-  /** Mock social sign-in: 800 ms, then signs in the demo user, or creates a new one. */
+  /** Mock social sign-in, 800 ms: whoever signed up with that provider here, else the demo user (sign-in) or a new one. */
   socialSignIn: (provider: "google" | "apple" | "facebook", mode: "sign-in" | "sign-up") =>
     request(
       (db) => {
-        if (mode === "sign-in" && db.users.length > 0) {
-          const user = db.users[0];
+        const email = `jordan.${provider}@example.com`;
+        const known = db.users.find((u) => u.email === email);
+        if (known || (mode === "sign-in" && db.users.length > 0)) {
+          const user = known ?? db.users[0];
           write(() => ({ sessionUserId: user.id, onboardingPending: false }));
           return { userId: user.id, isNew: false };
         }
@@ -35,7 +37,7 @@ export const authService = {
           id: newId("u"),
           firstName: "Jordan",
           lastName: "Lee",
-          email: `jordan.${provider}@example.com`,
+          email,
           plan: "free",
           interests: [],
           companions: [],

@@ -1,8 +1,8 @@
 "use client";
 // G1 · Running — PROTOTYPE_SPEC §7-D. 2–3 s: the dashed route draws between the kept activities' pins on the
 // stylized map while the copy cycles. Success → I1. Forced failure (S9): “We couldn't build your itinerary.”
-// [Try again] · (Edit choices).
-import { useCallback, useEffect, useRef, useState } from "react";
+// [Try again] · (Edit choices). A run that takes longer than TIMEOUT_MS counts as failed: never an endless wait.
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button, ButtonLink } from "@/components/Button";
@@ -15,6 +15,8 @@ import { useQuery } from "@/services/useQuery";
 import { useReviewState, useRouteId } from "../_shared/hooks";
 
 const COPY = ["Grouping by neighborhood…", "Checking opening hours…", "Balancing your days…"];
+/** The run itself takes about 2.6 s. */
+const TIMEOUT_MS = 12_000;
 // Shown while the trip loads, so the map never sits empty.
 const PLACEHOLDER: MapPin[] = [
   { x: 0.12, y: 0.3 },
@@ -35,22 +37,36 @@ export function G1Running() {
   );
   const [phase, setPhase] = useState<"running" | "failed">(review === "error" ? "failed" : "running");
   const [line, setLine] = useState(0);
-  const started = useRef(false);
+  const [attempt, setAttempt] = useState(0);
 
-  const run = useCallback(() => {
-    setPhase("running");
-    tripsService.runItinerary(id).then(
-      () => router.replace(`/trips/${id}/itinerary`),
-      () => setPhase("failed"),
-    );
-  }, [id, router]);
-
-  // Once per visit (StrictMode mounts twice in dev). Review states never run it.
+  // One run per visit and per “Try again”. Next keeps this screen mounted after leaving it (effects stop and
+  // start again on return), so “already started” can't be remembered in a ref: the second run would never begin.
+  // The run waits a tick so StrictMode's double mount doesn't start two. Review states never run it.
   useEffect(() => {
-    if (started.current || review) return;
-    started.current = true;
-    run();
-  }, [review, run]);
+    if (review) return;
+    let live = true;
+    const settle = (done: () => void) => {
+      if (!live) return;
+      live = false;
+      clearTimeout(timeout);
+      done();
+    };
+    const start = setTimeout(() => {
+      tripsService.runItinerary(id).then(
+        () => settle(() => router.replace(`/trips/${id}/itinerary`)),
+        () => settle(() => setPhase("failed")),
+      );
+    }, 0);
+    const timeout = setTimeout(() => settle(() => setPhase("failed")), TIMEOUT_MS);
+    return () => {
+      live = false;
+      clearTimeout(start);
+      clearTimeout(timeout);
+      // The next visit starts clean, not on this one's error.
+      setPhase("running");
+      setLine(0);
+    };
+  }, [id, router, review, attempt]);
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -70,7 +86,10 @@ export function G1Running() {
         <ErrorState
           title="We couldn't build your itinerary."
           body="Your choices are saved. Try again, or change what you kept."
-          onRetry={run}
+          onRetry={() => {
+            setPhase("running");
+            setAttempt((n) => n + 1);
+          }}
           secondary={<ButtonLink href={`/trips/${id}/swipe`} variant="ghost">Edit choices</ButtonLink>}
         />
       ) : (

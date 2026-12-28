@@ -29,6 +29,25 @@ export function Providers({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // A finger isn't a keyboard, but closing a sheet with the phone's back gesture counts as one for the browser, which
+  // then draws a focus ring on whatever opened it. The ring stays off after a touch until a navigation key is used.
+  useEffect(() => {
+    const root = document.documentElement;
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") delete root.dataset.input;
+      else root.dataset.input = "touch";
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab" || e.key.startsWith("Arrow")) delete root.dataset.input;
+    };
+    window.addEventListener("pointerdown", onPointer, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, []);
+
   // App brand (Preferences): palette on <html>, name in the tab title (the metadata template says "Rovai"),
   // and the browser chrome color follows the paper.
   const brand = useBrand((s) => s.brand);

@@ -21,10 +21,11 @@ import { useQuery } from "@/services/useQuery";
 import { memberService } from "@/services/member";
 import { Avatar } from "@/components/Brand";
 import { AGENT } from "@/mocks/people";
-import { AgentAvailability, useAgentWeekend } from "../M4Agent/M4Agent";
 import { greeting, useNowTime, useReviewState, useToday } from "../_shared/hooks";
 import { isTraveling } from "@/lib/travel";
-import { AIRPORTS } from "@/mocks/people";
+import { docNameFor } from "@/lib/people";
+import { AIRPORTS } from "@/mocks/airports";
+import { usePeople } from "../_shared/people";
 import { TodayTile } from "./TodayTile";
 import { RecommendedTile } from "./RecommendedTile";
 import { tripDocProblems } from "../_shared/WalletParts";
@@ -232,7 +233,8 @@ function NextTripSkeleton() {
 }
 
 function WalletTile({ docs, trips, today }: { docs: WalletDoc[]; trips: TripWithDestination[]; today: string }) {
-  const problem = tripDocProblems(docs, trips, today)[0];
+  const people = usePeople();
+  const problem = tripDocProblems(docs, trips, today, people)[0];
   const next = docs
     .filter((d) => d.expiresAt && d.expiresAt >= today)
     .sort((a, b) => a.expiresAt!.localeCompare(b.expiresAt!))[0];
@@ -250,13 +252,13 @@ function WalletTile({ docs, trips, today }: { docs: WalletDoc[]; trips: TripWith
           <span className="flex gap-1.5">
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" strokeWidth={1.75} />
             <span>
-              <span className="font-medium text-ink">{problem.doc.title}</span>{" "}
+              <span className="font-medium text-ink">{docNameFor(problem.doc, people)}</span>{" "}
               {problem.reason === "passport" ? `expires under 6 months after ${problem.trip.destination.city}` : `expires before your ${problem.trip.destination.city} trip ends`}
             </span>
           </span>
         ) : next ? (
           <>
-            Next to expire: <span className="font-medium text-ink">{next.title}</span>
+            Next to expire: <span className="font-medium text-ink">{docNameFor(next, people)}</span>
             <span className="block text-ink-3 tabular">{formatDate(next.expiresAt!)}</span>
           </>
         ) : (
@@ -281,7 +283,6 @@ function AlertsList({ items }: { items: AppNotification[] }) {
 
 function AgentTile() {
   const branded = useBranded();
-  const weekend = useAgentWeekend();
   const thread = useQuery("agentThread", memberService.agentThread);
   const last = thread.status === "success" ? thread.data.at(-1) : undefined;
   return (
@@ -291,20 +292,14 @@ function AgentTile() {
         <div className="min-w-0 flex-1">
           <h2 className="text-xl lg:text-2xl">{AGENT.fullName}</h2>
           <p className="text-sm text-ink-2">
-            {branded(AGENT.role)} · {AGENT.hours}
+            {branded(AGENT.role)} · {AGENT.availability}
           </p>
         </div>
-        <span className="hidden sm:block">
-          <AgentAvailability weekend={weekend} />
-        </span>
-      </div>
-      <div className="sm:hidden">
-        <AgentAvailability weekend={weekend} />
       </div>
       {last && (
         <p className="rounded-md bg-sunken/70 px-4 py-3 text-sm text-ink-2">
           <span className="line-clamp-2">
-            <span className="font-medium text-ink">{last.from === "user" ? "You" : AGENT.name}:</span> {branded(last.body)}
+            <span className="font-medium text-ink">{last.from === "user" ? "You" : last.auto ? "Automatic reply" : AGENT.name}:</span> {branded(last.body)}
           </span>
         </p>
       )}

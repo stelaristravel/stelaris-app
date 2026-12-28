@@ -8,9 +8,11 @@ import { EmptyState, ErrorState, LoadingBlock, Skeleton } from "@/components/Fee
 import { InnerHeader } from "@/components/shell/Headers";
 import { formatRange } from "@/lib/format";
 import { formatTemp, SKY_ICON, weatherFor } from "@/lib/weather";
-import { tripsService } from "@/services/trips";
+import { tripsService, type TripWithDestination } from "@/services/trips";
 import { useQuery } from "@/services/useQuery";
 import { ItemSheet, TimelineView, useActivityMap } from "../_shared/ItineraryParts";
+import { activityToRate } from "@/lib/feedback";
+import { RateActivity } from "../_shared/RateActivity";
 import { useNowTime, useReviewState, useRouteId, useToday } from "../_shared/hooks";
 
 export function TLTimeline() {
@@ -21,13 +23,15 @@ export function TLTimeline() {
       <InnerHeader title="Timeline" back={`/trips/${id}`} sub={trip.status === "success" ? `${trip.data.destination.city} · ${formatRange(trip.data.startDate, trip.data.endDate)}` : undefined} />
       {trip.status === "loading" && <TimelineSkeleton />}
       {trip.status === "error" && <ErrorState body={trip.error} onRetry={trip.retry} />}
-      {trip.status === "success" && <TripTimeline tripId={id} days={trip.data.itinerary} destinationId={trip.data.destinationId} traveling={trip.data.status === "traveling"} />}
+      {trip.status === "success" && <TripTimeline trip={trip.data} />}
     </>
   );
 }
 
 /** The timeline with its item sheet; also used inside the trip hub (T2 › Timeline). */
-export function TripTimeline({ tripId, days, destinationId, traveling }: { tripId: string; days: ItineraryDay[]; destinationId: string; traveling: boolean }) {
+export function TripTimeline({ trip }: { trip: TripWithDestination }) {
+  const { id: tripId, itinerary: days, destinationId } = trip;
+  const traveling = trip.status === "traveling";
   const review = useReviewState();
   const today = useToday();
   const nowTime = useNowTime();
@@ -47,8 +51,11 @@ export function TripTimeline({ tripId, days, destinationId, traveling }: { tripI
       />
     );
 
+  const rate = activityToRate(trip, map, today, nowTime);
+
   return (
     <>
+      {rate && <RateActivity key={rate.item.id} trip={trip} item={rate.item} className="mb-5" />}
       <TimelineView
         days={days}
         today={effectiveToday}
@@ -62,7 +69,7 @@ export function TripTimeline({ tripId, days, destinationId, traveling }: { tripI
           </ButtonLink>
         }
       />
-      <ItemSheet item={open?.item ?? null} day={open?.day} activity={open?.item.activityId ? map.get(open.item.activityId) : undefined} onClose={() => setOpen(null)} />
+      <ItemSheet trip={trip} item={open?.item ?? null} day={open?.day} activity={open?.item.activityId ? map.get(open.item.activityId) : undefined} onClose={() => setOpen(null)} />
     </>
   );
 }

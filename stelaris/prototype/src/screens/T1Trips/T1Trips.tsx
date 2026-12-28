@@ -1,5 +1,5 @@
 "use client";
-// T1 · Trips — PROTOTYPE_SPEC §7-H. Tabs Upcoming · Planning · Past; cards → T2; [Plan a trip].
+// T1 · Trips — PROTOTYPE_SPEC §7-H. Trips the team plans show their conversation first, with a dot when it needs you. Tabs Upcoming · Planning · Past; cards → T2; [Plan a trip].
 // Empty: Upcoming “No upcoming trips.” [Plan a trip] · Past “Your past trips will live here.”
 import { useId } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,6 +11,7 @@ import { TripCard, TripCardSkeleton } from "@/components/TripCard";
 import { PageTop } from "@/components/shell/Headers";
 import { tripBucket, tripsService } from "@/services/trips";
 import { useQuery } from "@/services/useQuery";
+import { TeamChats } from "./TeamChats";
 import { useReviewState, useToday } from "../_shared/hooks";
 
 type Tab = "upcoming" | "planning" | "past";
@@ -43,6 +44,8 @@ export function T1Trips() {
           </ButtonLink>
         }
       />
+
+      <TeamChats trips={all} />
 
       <Tabs
         idBase={tabsId}

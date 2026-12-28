@@ -7,6 +7,7 @@ import type { WalletDoc, WalletDocType } from "@/lib/types";
 import type { TripWithDestination } from "@/services/trips";
 import { addDays, formatDate, formatMonthYear } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { ME, personKey, travelsOn, type People } from "@/lib/people";
 import { Stamp } from "@/components/Stamp";
 import { ChevronRight } from "lucide-react";
 
@@ -71,9 +72,9 @@ export type TripDocProblem = {
 /**
  * Every travel document checked against every upcoming trip (not just "today + 6 months"): a passport must be
  * valid 6 months past the return date (S8); a visa, ID or insurance must still be valid on the day you're back.
- * One entry per document, for the first trip it fails.
+ * One entry per document, for the first trip it fails. A companion's document only counts on trips they're on.
  */
-export function tripDocProblems(docs: WalletDoc[], trips: TripWithDestination[], today: string): TripDocProblem[] {
+export function tripDocProblems(docs: WalletDoc[], trips: TripWithDestination[], today: string, people: People): TripDocProblem[] {
   const upcoming = trips
     .filter((t) => t.endDate >= today && t.status !== "completed")
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
@@ -81,10 +82,10 @@ export function tripDocProblems(docs: WalletDoc[], trips: TripWithDestination[],
   for (const doc of docs) {
     if (!doc.expiresAt || !TRAVEL_DOCS.includes(doc.type)) continue;
     if (doc.type === "passport") {
-      const trip = upcoming.find((t) => doc.expiresAt! < addDays(t.endDate, SOON_DAYS + 1));
+      const trip = upcoming.find((t) => travelsOn(doc, t, people) && doc.expiresAt! < addDays(t.endDate, SOON_DAYS + 1));
       if (trip) out.push({ doc, trip, reason: "passport" });
     } else {
-      const trip = upcoming.find((t) => doc.expiresAt! < t.endDate);
+      const trip = upcoming.find((t) => travelsOn(doc, t, people) && doc.expiresAt! < t.endDate);
       if (trip) out.push({ doc, trip, reason: "expires" });
     }
   }
@@ -92,11 +93,13 @@ export function tripDocProblems(docs: WalletDoc[], trips: TripWithDestination[],
 }
 
 /** One sentence that names the document, the date and the trip. */
-export function problemSentence(p: TripDocProblem) {
+export function problemSentence(p: TripDocProblem, people: People) {
+  const mine = personKey(p.doc, people) === ME;
+  const whose = mine ? "Your" : `${p.doc.holder}'s`;
   const city = p.trip.destination.city;
   return p.reason === "passport"
-    ? `Your passport expires ${formatMonthYear(p.doc.expiresAt!)}, less than 6 months after your ${city} trip (back ${formatDate(p.trip.endDate)}). Some countries won't let you in.`
-    : `Your ${p.doc.title} expires ${formatDate(p.doc.expiresAt!)}, before you're back from ${city} (${formatDate(p.trip.endDate)}).`;
+    ? `${whose} passport expires ${formatMonthYear(p.doc.expiresAt!)}, less than 6 months after your ${city} trip (back ${formatDate(p.trip.endDate)}). Some countries won't let you in.`
+    : `${whose} ${p.doc.title} expires ${formatDate(p.doc.expiresAt!)}, before you're back from ${city} (${formatDate(p.trip.endDate)}).`;
 }
 
 export function DocIcon({ type, size = "md", className }: { type: WalletDocType; size?: "md" | "lg"; className?: string }) {
@@ -114,8 +117,8 @@ export function ExpiryStamp({ state, expiresAt }: { state: ExpiryState; expiresA
   return null;
 }
 
-/** WL1 row: icon, title, holder, masked number (mono), expiry, trip chip, warning stamp. */
-export function DocRow({ doc, today, tripName, warn }: { doc: WalletDoc; today: string; tripName?: string; warn?: boolean }) {
+/** WL1 row: icon, title, holder (when it differs from the folder's name), masked number (mono), expiry, trip chip, warning stamp. */
+export function DocRow({ doc, today, tripName, warn, folderName }: { doc: WalletDoc; today: string; tripName?: string; warn?: boolean; folderName?: string }) {
   const state = expiryState(doc, today);
   return (
     <Link href={`/wallet/${doc.id}`} className="flex min-h-18 items-center gap-3.5 rounded-md px-1 py-3 transition-colors duration-fast hover:bg-sunken/60">
@@ -126,7 +129,7 @@ export function DocRow({ doc, today, tripName, warn }: { doc: WalletDoc; today: 
           <span className="max-w-[45%] truncate font-mono text-sm text-ink-2">{doc.number}</span>
         </span>
         <span className="mt-0.5 block truncate text-sm text-ink-3">
-          {[doc.holder, doc.expiresAt && `${state === "expired" ? "Expired" : "Expires"} ${formatDate(doc.expiresAt)}`].filter(Boolean).join(" · ")}
+          {[doc.holder !== folderName && doc.holder, doc.expiresAt && `${state === "expired" ? "Expired" : "Expires"} ${formatDate(doc.expiresAt)}`].filter(Boolean).join(" · ")}
         </span>
         {(tripName || warn || state === "soon" || state === "expired") && (
           <span className="mt-1.5 flex flex-wrap items-center gap-2">

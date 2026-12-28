@@ -14,7 +14,6 @@ export type DemoState = {
   today: string | null;
   /** "HH:MM" override for the time of day (S6); null = the real time */
   time: string | null;
-  weekend: boolean;
 };
 
 export const DEFAULT_DEMO: DemoState = {
@@ -24,7 +23,6 @@ export const DEFAULT_DEMO: DemoState = {
   failNext: false,
   today: null,
   time: null,
-  weekend: false,
 };
 
 export const useDemo = create<DemoState>()(

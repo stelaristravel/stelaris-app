@@ -70,6 +70,19 @@ export function openCheckIn(
   return null;
 }
 
+/** The flight leaving today that has its boarding pass in the wallet, until it departs. */
+export function flightToday(trips: Pick<Trip, "itinerary" | "status">[], docs: WalletDoc[], today: string, now: string): { code: string; time: string; doc: WalletDoc } | null {
+  for (const trip of trips) {
+    if (trip.status === "draft" || trip.status === "completed") continue;
+    for (const item of trip.itinerary.find((d) => d.date === today)?.items ?? []) {
+      if (item.kind !== "flight" || !item.code || minutesOf(item.time) <= minutesOf(now)) continue;
+      const doc = docs.find((d) => d.type === "boarding_pass" && d.meta?.Flight === item.code);
+      if (doc) return { code: item.code, time: item.time, doc };
+    }
+  }
+  return null;
+}
+
 /** “in 40 min”, “in 2 h 5 min”, “in 7 h” */
 export function inMinutes(min: number): string {
   if (min < 60) return `in ${min} min`;

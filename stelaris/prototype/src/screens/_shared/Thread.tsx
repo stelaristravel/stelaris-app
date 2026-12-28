@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Bot } from "lucide-react";
 import type { Message, WalletDoc } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/Brand";
@@ -37,7 +37,7 @@ export function Thread({
   docs?: WalletDoc[];
   counterpart: string;
   counterpartFull: string;
-  /** Show “… is typing” after the last message. */
+  /** An automatic reply is on its way (shown after the last message). */
   typing?: boolean;
   todayIso: string;
   className?: string;
@@ -58,7 +58,7 @@ export function Thread({
           const prev = messages[i - 1];
           const mine = m.from === "user";
           const newDay = !prev || dayLabel(prev.at, todayIso) !== dayLabel(m.at, todayIso);
-          const startsRun = newDay || prev.from !== m.from;
+          const startsRun = newDay || prev.from !== m.from || !!prev.auto !== !!m.auto;
           const attached = (m.attachmentDocIds ?? []).map((id) => docs.find((d) => d.id === id)).filter((d): d is WalletDoc => !!d);
           return (
             <Fragment key={m.id}>
@@ -70,9 +70,9 @@ export function Thread({
                 </li>
               )}
               <li className={cn("flex items-end gap-2.5", mine ? "justify-end" : "justify-start", startsRun && i > 0 && !newDay && "mt-3")}>
-                {!mine && (startsRun ? <Avatar name={counterpartFull} size={32} className="mb-5 shrink-0" /> : <span aria-hidden className="w-8 shrink-0" />)}
+                {!mine && (startsRun ? m.auto ? <AutoMark className="mb-5" /> : <Avatar name={counterpartFull} size={32} className="mb-5 shrink-0" /> : <span aria-hidden className="w-8 shrink-0" />)}
                 <div className={cn("flex max-w-[82%] flex-col sm:max-w-[70%]", mine ? "items-end" : "items-start")}>
-                  <span className="sr-only">{mine ? "You" : m.author}: </span>
+                  <span className="sr-only">{mine ? "You" : m.auto ? "Automatic reply" : m.author}: </span>
                   <p
                     className={cn(
                       "rounded-lg px-4 py-2.5 text-base whitespace-pre-line",
@@ -96,7 +96,10 @@ export function Thread({
                       ))}
                     </ul>
                   )}
-                  <span className="mt-1 px-1 text-xs text-ink-3 tabular">{time(m.at)}</span>
+                  <span className="mt-1 px-1 text-xs text-ink-3 tabular">
+                    {m.auto && <span aria-hidden>{m.auto === "reply" ? "Automatic reply" : "Automatic message"} · </span>}
+                    {time(m.at)}
+                  </span>
                 </div>
               </li>
             </Fragment>
@@ -104,20 +107,38 @@ export function Thread({
         })}
         {typing && (
           <li className="mt-3 flex items-end gap-2.5" aria-live="polite">
-            <Avatar name={counterpartFull} size={32} className="shrink-0" />
+            <AutoMark />
             <p className="flex items-center gap-2 rounded-lg rounded-bl-sm border border-line bg-surface px-4 py-3 text-sm text-ink-3">
               <span aria-hidden className="flex gap-1">
                 {[0, 1, 2].map((d) => (
                   <span key={d} className="size-1.5 animate-typing rounded-full bg-ink-3 motion-reduce:animate-none" style={{ animationDelay: `${d * 160}ms` }} />
                 ))}
               </span>
-              {counterpart} is typing
+              Preparing an automatic reply
             </p>
           </li>
         )}
       </ol>
       <div ref={endRef} className="scroll-mb-40" />
     </div>
+  );
+}
+
+/** Stands where a person's photo would be: this wasn't written by them. */
+function AutoMark({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-sunken text-ink-2", className)}>
+      <Bot className="size-4" strokeWidth={1.5} />
+    </span>
+  );
+}
+
+/** Who answers here, said before writing (M3, M4). It goes away when the team answers for real. */
+export function DemoChatNote({ name }: { name: string }) {
+  return (
+    <p className="mb-2 text-sm text-ink-2">
+      This is a demo chat. Replies are automatic and nobody reads what you write. {name}&rsquo;s messages are examples.
+    </p>
   );
 }
 

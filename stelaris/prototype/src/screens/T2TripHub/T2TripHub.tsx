@@ -20,6 +20,7 @@ import { RangeCalendar } from "@/components/RangeCalendar";
 import { NumberStepper } from "@/components/Controls";
 import { InnerHeader } from "@/components/shell/Headers";
 import { formatDate, formatRange, formatTime, formatWeekday, nightsBetween, pluralize } from "@/lib/format";
+import { agesAfterToggle, agesError, fitAges, missingAges } from "@/lib/ages";
 import { travelersLabel } from "@/lib/labels";
 import { expediaHotels, googleFlights, googleHotels, skyscanner } from "@/lib/linkBuilders";
 import { useCurrentUser } from "@/services/session";
@@ -29,6 +30,10 @@ import { useAction, useQuery } from "@/services/useQuery";
 import { TripTimeline, TimelineSkeleton } from "../TLTimeline/TLTimeline";
 import { StatusPanel } from "../M1Status/M1Status";
 import { useReviewState, useRouteId, useToday } from "../_shared/hooks";
+import { ME, foldersOf, travelsOn } from "@/lib/people";
+import { usePeople } from "../_shared/people";
+import { HotelName } from "../_shared/MemberParts";
+import { ChildAgeFields, childAgeId, pickedChildren } from "../_shared/ChildAges";
 import { problemSentence, tripDocProblems } from "../_shared/WalletParts";
 import { Photo } from "@/components/Photo";
 
@@ -128,7 +133,7 @@ function Hub({ trip }: { trip: TripWithDestination }) {
         />
         <div {...tabPanelProps(tabsId, tab)}>
           {tab === "itinerary" && <ItineraryTab trip={trip} />}
-          {tab === "timeline" && <TripTimeline tripId={trip.id} days={trip.itinerary} destinationId={trip.destinationId} traveling={trip.status === "traveling"} />}
+          {tab === "timeline" && <TripTimeline trip={trip} />}
           {tab === "bookings" && <BookingsTab trip={trip} />}
           {tab === "documents" && <DocumentsTab trip={trip} />}
           {tab === "status" && <StatusPanel trip={trip} />}
@@ -208,7 +213,7 @@ function SelectionRow({ s }: { s: Selection }) {
   return (
     <ListRow
       icon={<Icon strokeWidth={1.5} />}
-      title={s.title}
+      title={s.kind === "hotel" ? <HotelName hotel={s} /> : s.title}
       subtitle={s.subtitle ?? [s.date && formatDate(s.date), s.time && formatTime(s.time), s.place].filter(Boolean).join(" · ")}
       meta={
         s.confirmation ? (
@@ -267,6 +272,7 @@ const DOC_ICON: Partial<Record<WalletDoc["type"], typeof FileText>> = { passport
 function DocumentsTab({ trip }: { trip: TripWithDestination }) {
   const docs = useQuery("wallet", walletService.list);
   const today = useToday();
+  const people = usePeople();
   if (docs.status === "loading")
     return (
       <LoadingBlock label="Loading documents">
@@ -276,8 +282,8 @@ function DocumentsTab({ trip }: { trip: TripWithDestination }) {
     );
   if (docs.status === "error") return <ErrorState body={docs.error} onRetry={docs.retry} />;
   const linked = docs.data.filter((d) => d.tripId === trip.id);
-  const ids = docs.data.filter((d) => d.type === "passport" && !d.tripId);
-  const problems = tripDocProblems(docs.data, [trip], today);
+  const ids = docs.data.filter((d) => d.type === "passport" && !d.tripId && travelsOn(d, trip, people));
+  const problems = tripDocProblems(docs.data, [trip], today, people);
   return (
     <BentoTile>
       {problems.length > 0 && (
@@ -285,7 +291,7 @@ function DocumentsTab({ trip }: { trip: TripWithDestination }) {
           <ul className="mt-1 flex flex-col gap-1.5">
             {problems.map((p) => (
               <li key={p.doc.id}>
-                {problemSentence(p)}{" "}
+                {problemSentence(p, people)}{" "}
                 <Link href={`/wallet/${p.doc.id}`} className="font-semibold whitespace-nowrap text-olive-700 underline underline-offset-4">
                   View
                 </Link>
@@ -298,21 +304,30 @@ function DocumentsTab({ trip }: { trip: TripWithDestination }) {
       {linked.length === 0 && ids.length === 0 ? (
         <EmptyState compact title="No documents yet." body="Add your passport and bookings. We'll keep them with this trip." illustration="passport" />
       ) : (
-        <RowList className="-mx-1">
-          {[...ids, ...linked].map((d) => {
-            const Icon = DOC_ICON[d.type] ?? FileText;
-            return (
-              <ListRow
-                key={d.id}
-                href={`/wallet/${d.id}`}
-                icon={<Icon strokeWidth={1.5} />}
-                title={d.title}
-                subtitle={[d.holder, d.expiresAt && `Expires ${formatDate(d.expiresAt)}`].filter(Boolean).join(" · ")}
-                meta={<span className="font-mono text-sm text-ink-2">{d.number}</span>}
-              />
-            );
-          })}
-        </RowList>
+        <div className="grid grid-cols-1 gap-5">
+          {foldersOf([...ids, ...linked], people)
+            .filter((f) => f.docs.length > 0)
+            .map((f) => (
+              <section key={f.key} aria-label={`${f.name}'s documents`}>
+                <h3 className="font-sans text-sm font-semibold text-ink-2">{f.name}{f.key === ME && " (you)"}</h3>
+              <RowList className="-mx-1">
+                {f.docs.map((d) => {
+                  const Icon = DOC_ICON[d.type] ?? FileText;
+                  return (
+                    <ListRow
+                      key={d.id}
+                      href={`/wallet/${d.id}`}
+                      icon={<Icon strokeWidth={1.5} />}
+                      title={d.title}
+                      subtitle={[d.holder !== f.name && d.holder, d.expiresAt && `Expires ${formatDate(d.expiresAt)}`].filter(Boolean).join(" · ")}
+                      meta={<span className="font-mono text-sm text-ink-2">{d.number}</span>}
+                    />
+                  );
+                })}
+              </RowList>
+              </section>
+            ))}
+        </div>
       )}
     </BentoTile>
   );
@@ -393,7 +408,7 @@ function EditDatesSheet({ trip, open, onClose }: { trip: TripWithDestination; op
             label: "Undo",
             onClick: async () => {
               await tripsService.changeDates(trip.id, before.start, before.end).catch(() => null);
-              await tripsService.setItinerary(trip.id, before.itinerary).catch(() => null);
+              await tripsService.restoreItinerary(trip.id, before.itinerary).catch(() => null);
               toast.success("Dates and itinerary restored.");
             },
           },
@@ -434,7 +449,22 @@ function EditTravelersSheet({ trip, open, onClose }: { trip: TripWithDestination
   const [t, setT] = useState(trip.travelers);
   const save = useAction(tripsService.update);
   const companions = user.status === "success" && user.data ? user.data.companions : [];
+  const toggle = (id: string) => {
+    const companionIds = t.companionIds.includes(id) ? t.companionIds.filter((x) => x !== id) : [...t.companionIds, id];
+    const childIds = (ids: string[]) => pickedChildren(companions, ids).map((c) => c.id);
+    // Same rule as the wizard: a child who's picked is counted, so they get an age field.
+    const children = Math.max(t.children, childIds(companionIds).length);
+    setT({ ...t, companionIds, children, childAges: agesAfterToggle(t.childAges, childIds(t.companionIds), childIds(companionIds), children) });
+  };
+  const [showErrors, setShowErrors] = useState(false);
+  const missing = missingAges(t.childAges, t.children);
+  const problem = showErrors ? agesError(missing.length) : null;
   const submit = async () => {
+    if (missing.length > 0) {
+      setShowErrors(true);
+      document.getElementById(childAgeId("t2", missing[0]))?.focus();
+      return;
+    }
     if (await save.run(trip.id, { travelers: t })) {
       toast.success("Travelers updated.");
       onClose();
@@ -443,7 +473,12 @@ function EditTravelersSheet({ trip, open, onClose }: { trip: TripWithDestination
   return (
     <Sheet open={open} onClose={onClose} title="Edit travelers" size="sm" footer={<Button block onClick={submit} loading={save.pending}>Save travelers</Button>}>
       <NumberStepper label="Adults" value={t.adults} min={1} onChange={(adults) => setT({ ...t, adults })} />
-      <NumberStepper label="Children" hint="Under 18" value={t.children} onChange={(children) => setT({ ...t, children })} />
+      <NumberStepper label="Children" hint="Under 18" value={t.children} onChange={(children) => setT({ ...t, children, childAges: fitAges(t.childAges, children) })} />
+      {t.children > 0 && (
+        <div className="mt-3">
+          <ChildAgeFields idPrefix="t2" childCount={t.children} ages={t.childAges} picked={pickedChildren(companions, t.companionIds)} showErrors={showErrors} onChange={(childAges) => setT({ ...t, childAges })} />
+        </div>
+      )}
       {companions.length > 0 && (
         <div className="mt-4">
           <p className="mb-2 text-sm font-medium text-ink-2">Traveling with</p>
@@ -452,7 +487,7 @@ function EditTravelersSheet({ trip, open, onClose }: { trip: TripWithDestination
               <Chip
                 key={c.id}
                 selected={t.companionIds.includes(c.id)}
-                onClick={() => setT({ ...t, companionIds: t.companionIds.includes(c.id) ? t.companionIds.filter((x) => x !== c.id) : [...t.companionIds, c.id] })}
+                onClick={() => toggle(c.id)}
               >
                 {c.name}
               </Chip>
@@ -460,7 +495,7 @@ function EditTravelersSheet({ trip, open, onClose }: { trip: TripWithDestination
           </div>
         </div>
       )}
-      {save.error && <Banner tone="danger" className="mt-4" role="alert">{save.error}</Banner>}
+      {(problem ?? save.error) && <Banner tone="danger" className="mt-4" role="alert">{problem ?? save.error}</Banner>}
     </Sheet>
   );
 }

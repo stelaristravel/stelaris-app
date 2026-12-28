@@ -9,7 +9,9 @@ import { useCurrentUser, useUnreadCount } from "@/services/session";
 import { useDemo, useUi } from "@/store/demo";
 import { useDb } from "@/store/db";
 import { chromeForPath, screenForPath } from "@/screens/registry";
+import { needsMember } from "@/lib/attention";
 import { cn } from "@/lib/cn";
+import { BoardingBar } from "./BoardingBar";
 import { BottomNav, Sidebar } from "./Nav";
 import { Banner } from "../Feedback";
 import { DemoPanel } from "../demo/DemoPanel";
@@ -27,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const hydrated = useUi((s) => s.hydrated);
   const user = useCurrentUser();
   const unread = useUnreadCount();
+  const tripsNeedYou = useDb((s) => s.trips.some((t) => t.ownerId === s.sessionUserId && needsMember(t) !== null));
 
   const needsSession = chrome === "tab" || chrome === "inner" || chrome === "focus";
 
@@ -91,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
-      <Sidebar active={meta?.nav} unread={unread.status === "success" ? unread.data : 0} user={u} />
+      <Sidebar active={meta?.nav} tripsNeedYou={tripsNeedYou} unread={unread.status === "success" ? unread.data : 0} user={u} />
       <div className="min-w-0 flex-1">
         <main
           ref={mainRef}
@@ -102,10 +105,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         >
           {offlineBanner}
+          {chrome !== "focus" && <BoardingBar />}
           {children}
         </main>
       </div>
-      {showBottomNav && <BottomNav active={meta?.nav} />}
+      {showBottomNav && <BottomNav active={meta?.nav} tripsNeedYou={tripsNeedYou} />}
       <Suspense fallback={null}>
         <AdvisoryFromQuery />
       </Suspense>

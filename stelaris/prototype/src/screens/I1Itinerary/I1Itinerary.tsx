@@ -1,7 +1,7 @@
 "use client";
 // I1 · Itinerary — PROTOTYPE_SPEC §7-D. Header: destination + dates · Itinerary | Map.
 // List: collapsible days, items with time, icon, title, area and the travel time on the dashed route line.
-// Map: stylized map, numbered pins per day, day chips, route line. Item → sheet: [Move to another day] ·
+// Map: stylized map, “Total trip” (everything still to do) or one day: numbered pins, day chips, route line. Item → sheet: [Move to another day] ·
 // [Change time] · (Remove → toast with Undo). (+ Add activity) → skipped activities · (Re-run, confirm) ·
 // [Next: hotels] for drafts.
 import { useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import { CalendarClock, CalendarRange, ChevronDown, Clock, Plus, RefreshCw, Tras
 import type { Activity, ItineraryDay, ItineraryItem } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { formatRange, formatTime, formatWeekday, hhmmOf, minutesOf, pluralize } from "@/lib/format";
+import { remainingStops } from "@/lib/feedback";
 import { relinkDays } from "@/lib/itinerary";
 import { interestLabel, PACES } from "@/lib/labels";
 import { Button, ButtonLink } from "@/components/Button";
@@ -26,7 +27,7 @@ import { catalogService } from "@/services/catalog";
 import { tripsService, type TripWithDestination } from "@/services/trips";
 import { useQuery } from "@/services/useQuery";
 import { ItemIcon, ItemSheet } from "../_shared/ItineraryParts";
-import { useReviewState, useRouteId } from "../_shared/hooks";
+import { useNowTime, useReviewState, useRouteId, useToday } from "../_shared/hooks";
 
 type View = "list" | "map";
 const EDITABLE = new Set(["activity", "meal", "free"]);
@@ -52,7 +53,7 @@ export function I1Itinerary() {
       ) : loading || !t || acts.status !== "success" ? (
         <ItinerarySkeleton />
       ) : (
-        <Planner key={t.id} trip={t} activities={acts.data} />
+        <Planner key={`${t.id}:${t.itineraryBuild ?? 0}`} trip={t} activities={acts.data} />
       )}
     </>
   );
@@ -65,7 +66,7 @@ function Planner({ trip, activities }: { trip: TripWithDestination; activities: 
   const view: View = (params.get("view") ?? review) === "map" ? "map" : "list";
   const setView = (v: View) => router.replace(`/trips/${trip.id}/itinerary${v === "map" ? "?view=map" : ""}`, { scroll: false });
 
-  // Local copy so edits are instant; every change is saved (local-first).
+  // Local copy so edits are instant; every change is saved (local-first). A rebuilt itinerary remounts this (key).
   const [days, setDays] = useState<ItineraryDay[]>(trip.itinerary);
   const [open, setOpen] = useState<{ item: ItineraryItem; dayIndex: number } | null>(null);
   const [adding, setAdding] = useState(false);
@@ -156,6 +157,7 @@ function Planner({ trip, activities }: { trip: TripWithDestination; activities: 
 
       <EditItemSheet
         key={open?.item.id ?? "none"}
+        trip={trip}
         open={open}
         days={days}
         activity={open?.item.activityId ? byId.get(open.item.activityId) : undefined}
@@ -180,7 +182,10 @@ function Planner({ trip, activities }: { trip: TripWithDestination; activities: 
       <ConfirmDialog
         open={rerun}
         onClose={() => setRerun(false)}
-        onConfirm={() => router.push(`/trips/${trip.id}/running`)}
+        onConfirm={() => {
+          setRerun(false);
+          router.push(`/trips/${trip.id}/running`);
+        }}
         title="Re-run your itinerary?"
         body="We'll organize your kept activities again. Changes you made to days and times will be replaced."
         confirmLabel="Re-run"
@@ -271,62 +276,89 @@ function ListView({ days, onOpen, onAdd }: { days: ItineraryDay[]; onOpen: (item
 // ---- Map view ----
 
 function MapView({ days, byId, city, onOpen }: { days: ItineraryDay[]; byId: Map<string, Activity>; city: string; onOpen: (item: ItineraryItem, dayIndex: number) => void }) {
+  const today = useToday();
+  const nowTime = useNowTime();
   const firstWithActs = Math.max(0, days.findIndex((d) => d.items.some((x) => x.activityId)));
-  const [dayIndex, setDayIndex] = useState(firstWithActs);
-  const day = days[dayIndex];
-  const stops = day.items.filter((x) => x.activityId && byId.has(x.activityId));
+  const [view, setView] = useState<number | "all">(firstWithActs);
+  const all = view === "all";
+  const everything = days.flatMap((d) => d.items).filter((x) => x.activityId && byId.has(x.activityId)).length;
+  const stops = all
+    ? remainingStops(days, byId, today, nowTime)
+    : days[view].items.filter((x) => x.activityId && byId.has(x.activityId)).map((item) => ({ item, dayIndex: view }));
+  // Numbers run across the whole list, so a pin and its row always match.
+  const groups = days.map((_, i) => stops.map((s, n) => ({ ...s, n: n + 1 })).filter((s) => s.dayIndex === i));
+  const done = everything - stops.length;
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
       <div className="min-w-0 lg:col-span-7">
-        <div className="scrollbar-none -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0" role="group" aria-label="Day">
-          {days.map((d, i) => (
+        <div className="scrollbar-none -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0" role="group" aria-label="Show on the map">
+          {(["all", ...days.map((_, i) => i)] as const).map((v) => (
             <button
-              key={d.date}
+              key={v}
               type="button"
-              aria-pressed={i === dayIndex}
-              onClick={() => setDayIndex(i)}
-              className={cn("stamp h-9 shrink-0 px-3 transition-colors duration-fast", i === dayIndex ? "border-olive-600 bg-olive-600 text-white" : "text-ink-2 hover:border-line-strong")}
+              aria-pressed={v === view}
+              onClick={() => setView(v)}
+              className={cn("stamp h-9 shrink-0 px-3 transition-colors duration-fast", v === view ? "border-olive-600 bg-olive-600 text-white" : "text-ink-2 hover:border-line-strong")}
             >
-              Day {i + 1}
+              {v === "all" ? "Total trip" : `Day ${v + 1}`}
             </button>
           ))}
         </div>
         <StylizedMap
-          key={dayIndex}
+          key={view}
           draw
           loop={false}
           drawDuration={0.7}
-          pins={stops.map((s) => {
-            const a = byId.get(s.activityId!)!;
+          // Several days don't make one route: the line is only drawn inside a day.
+          route={!all}
+          pins={stops.map(({ item }) => {
+            const a = byId.get(item.activityId!)!;
             return { x: a.coords[0], y: a.coords[1] };
           })}
-          label={`Map of ${city}, day ${dayIndex + 1}: ${stops.map((s) => s.title).join(", ") || "no activities"}`}
+          label={`Map of ${city}, ${all ? "total trip" : `day ${view + 1}`}: ${stops.map((s) => s.item.title).join(", ") || "no activities"}`}
         />
       </div>
       <div className="min-w-0 lg:col-span-5">
         <h2 className="mb-2 font-sans text-sm font-semibold tracking-normal text-ink-2">
-          Day {dayIndex + 1} · {formatWeekday(day.date)}
+          {all ? `Total trip · ${pluralize(stops.length, "activity", "activities")} to do` : `Day ${view + 1} · ${formatWeekday(days[view].date)}`}
         </h2>
+        {all && done > 0 && stops.length > 0 && <p className="-mt-1 mb-2 text-sm text-ink-3">{pluralize(done, "activity", "activities")} already done, not shown.</p>}
         {stops.length === 0 ? (
-          <p className="rounded-md bg-sunken px-4 py-3 text-base text-ink-2">No activities this day.</p>
+          <p className="rounded-md bg-sunken px-4 py-3 text-base text-ink-2">
+            {!all ? "No activities this day." : everything > 0 ? "Nothing left to do. You've been through every activity." : "No activities in this trip yet."}
+          </p>
         ) : (
-          <ol className="divide-y divide-line rounded-lg border border-line bg-surface shadow-card">
-            {stops.map((s, i) => (
-              <li key={s.id}>
-                <button type="button" onClick={() => onOpen(s, dayIndex)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-sunken/60">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-olive-600 text-xs font-semibold text-white tabular">{i + 1}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base font-medium text-ink">{s.title}</span>
-                    <span className="block text-sm text-ink-3 tabular">
-                      {formatTime(s.time)} · {s.area}
-                      {s.travelFromPrev && ` · ${s.travelFromPrev}`}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+            {groups.map(
+              (group, i) =>
+                group.length > 0 && (
+                  <div key={days[i].date} className="border-line not-first:border-t">
+                    {all && (
+                      <h3 className="bg-sunken/60 px-4 py-2 font-sans text-sm font-medium tracking-normal text-ink-2">
+                        Day {i + 1} · {formatWeekday(days[i].date)}
+                      </h3>
+                    )}
+                    <ol className="divide-y divide-line">
+                      {group.map(({ item, n }) => (
+                        <li key={item.id}>
+                          <button type="button" onClick={() => onOpen(item, i)} className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-sunken/60">
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-olive-600 text-xs font-semibold text-white tabular">{n}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-base font-medium text-ink">{item.title}</span>
+                              <span className="block text-sm text-ink-3 tabular">
+                                {formatTime(item.time)} · {item.area}
+                                {item.travelFromPrev && ` · ${item.travelFromPrev}`}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ),
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -336,6 +368,7 @@ function MapView({ days, byId, city, onOpen }: { days: ItineraryDay[]; byId: Map
 // ---- Item sheet: details, move, change time, remove ----
 
 function EditItemSheet({
+  trip,
   open,
   days,
   activity,
@@ -344,6 +377,7 @@ function EditItemSheet({
   onMove,
   onRetime,
 }: {
+  trip: TripWithDestination;
   open: { item: ItineraryItem; dayIndex: number } | null;
   days: ItineraryDay[];
   activity?: Activity;
@@ -384,7 +418,7 @@ function EditItemSheet({
     ) : undefined;
 
   return (
-    <ItemSheet item={open?.item ?? null} day={day} activity={mode === "detail" ? activity : undefined} onClose={onClose} actions={actions}>
+    <ItemSheet trip={mode === "detail" ? trip : undefined} item={open?.item ?? null} day={day} activity={mode === "detail" ? activity : undefined} onClose={onClose} actions={actions}>
       {open && mode === "move" && (
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-ink-2">Move to</legend>

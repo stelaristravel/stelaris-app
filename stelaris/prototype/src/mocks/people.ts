@@ -46,24 +46,5 @@ export const AGENT = {
   name: "Ana",
   fullName: "Ana Ruiz",
   role: "Your Rovai agent",
-  hours: "Mon–Fri · 9 AM – 6 PM ET",
-  backLabel: "Back Monday 9 AM ET",
+  availability: "Write any time, any day.",
 };
-
-/** Mock airport search for onboarding (A4 step 3). */
-export const AIRPORTS = [
-  { code: "MIA", city: "Miami", name: "Miami International" },
-  { code: "FLL", city: "Fort Lauderdale", name: "Fort Lauderdale–Hollywood" },
-  { code: "MCO", city: "Orlando", name: "Orlando International" },
-  { code: "TPA", city: "Tampa", name: "Tampa International" },
-  { code: "ATL", city: "Atlanta", name: "Hartsfield–Jackson Atlanta" },
-  { code: "JFK", city: "New York", name: "John F. Kennedy International" },
-  { code: "EWR", city: "Newark", name: "Newark Liberty International" },
-  { code: "BOS", city: "Boston", name: "Logan International" },
-  { code: "ORD", city: "Chicago", name: "O'Hare International" },
-  { code: "DFW", city: "Dallas", name: "Dallas/Fort Worth International" },
-  { code: "IAH", city: "Houston", name: "George Bush Intercontinental" },
-  { code: "LAX", city: "Los Angeles", name: "Los Angeles International" },
-  { code: "SFO", city: "San Francisco", name: "San Francisco International" },
-  { code: "SEA", city: "Seattle", name: "Seattle–Tacoma International" },
-];

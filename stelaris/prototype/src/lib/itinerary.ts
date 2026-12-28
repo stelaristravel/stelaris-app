@@ -2,6 +2,7 @@
 // Same trip + same activities => same itinerary, so Tuesday reviews are consistent.
 import type { Activity, Destination, ItineraryDay, ItineraryItem, Trip } from "./types";
 import { eachDay, hhmmOf, minutesOf } from "./format";
+import { PACE_HOURS } from "./pace";
 
 const PER_DAY = { relaxed: 2, balanced: 3, packed: 4 } as const;
 
@@ -72,20 +73,25 @@ export function runItinerary(trip: Trip, activities: Activity[], destination: De
     return perDay;
   });
 
-  // 2. Spread area groups across days: each group goes to the day with the most room left.
+  // 2. Spread area groups across days: each group goes to the day with the most room left, staying inside the
+  // pace's hours. When no day has the hours left, the activity still goes in: a kept activity is never dropped
+  // for the pace, only when every day is full.
   const buckets: Activity[][] = dates.map(() => []);
+  const maxMinutes = PACE_HOURS[trip.preferences.pace].to * 60;
+  const minutesIn = (i: number) => buckets[i].reduce((sum, a) => sum + a.durationMin, 0);
+  const room = (i: number) => capacity[i] - buckets[i].length;
+  const hasHours = (i: number, a: Activity) => buckets[i].length === 0 || minutesIn(i) + a.durationMin <= maxMinutes;
+  const roomiest = (days: number[]) => days.reduce((best, i) => (best === -1 || room(i) > room(best) ? i : best), -1);
   for (const group of groupByArea(liked)) {
-    let rest = [...group];
-    while (rest.length > 0) {
-      let best = -1;
-      for (let i = 0; i < dates.length; i++) {
-        const room = capacity[i] - buckets[i].length;
-        if (room > 0 && (best === -1 || room > capacity[best] - buckets[best].length)) best = i;
+    let day = -1;
+    for (const act of group) {
+      if (day === -1 || room(day) <= 0 || !hasHours(day, act)) {
+        const open = dates.map((_, i) => i).filter((i) => room(i) > 0);
+        const withHours = open.filter((i) => hasHours(i, act));
+        day = roomiest(withHours.length ? withHours : open);
       }
-      if (best === -1) break; // trip is full; the rest stay in "Add activity"
-      const room = capacity[best] - buckets[best].length;
-      buckets[best].push(...rest.slice(0, room));
-      rest = rest.slice(room);
+      if (day === -1) break; // trip is full; the rest stay in "Add activity"
+      buckets[day].push(act);
     }
   }
 

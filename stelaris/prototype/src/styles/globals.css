@@ -291,6 +291,25 @@ p[data-tx-auto][data-tx="play"] { animation-duration: 560ms; }
 /* Empty states and onboarding illustrations only: a photo placed by hand. */
 .photo-place { animation: photo-place 520ms var(--ease-soft) both; }
 
+/* After a touch there is no keyboard focus to show (providers.tsx). Fields keep their own border and ring. */
+html[data-input="touch"] :focus-visible { outline-color: transparent; }
+
+/* Pace slider: only the thumb is native; the track, points and range band are drawn behind it (PaceSlider). */
+.pace-range { appearance: none; background: transparent; cursor: pointer; margin: 0; outline: none; }
+.pace-range::-webkit-slider-runnable-track { height: 100%; background: transparent; display: flex; align-items: center; }
+.pace-range::-moz-range-track { height: 100%; background: transparent; }
+.pace-range::-webkit-slider-thumb {
+  appearance: none; width: 24px; height: 24px; border-radius: 999px; background: var(--color-surface);
+  border: 2px solid var(--color-olive-600); box-shadow: var(--shadow-card); transition: scale var(--dur-fast) var(--ease-soft);
+}
+.pace-range::-moz-range-thumb {
+  box-sizing: border-box; width: 24px; height: 24px; border-radius: 999px; background: var(--color-surface);
+  border: 2px solid var(--color-olive-600); box-shadow: var(--shadow-card);
+}
+.pace-range:active::-webkit-slider-thumb { scale: 1.08; }
+.pace-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-olive-500); outline-offset: 2px; }
+.pace-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-olive-500); outline-offset: 2px; }
+
 /* Hold to reveal (§6, Trust): slow linear fill while held, fast snap back on release. */
 .hold-fill { clip-path: inset(0 100% 0 0); transition: clip-path 200ms var(--ease-soft); }
 .hold-button[data-holding="true"] .hold-fill { clip-path: inset(0 0 0 0); transition: clip-path 1000ms linear; }

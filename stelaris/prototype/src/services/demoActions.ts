@@ -5,7 +5,7 @@ import type { AdvisoryLevel, WalletDoc } from "@/lib/types";
 import { formatDate, localToday } from "@/lib/format";
 import { DESTINATIONS, destinationById } from "@/mocks/destinations";
 import { makeNotifications, N } from "@/mocks/notifications";
-import { AIRPORTS } from "@/mocks/people";
+import { AIRPORTS } from "@/mocks/airports";
 import { useDb } from "@/store/db";
 import { setDemo, useDemo } from "@/store/demo";
 import { write } from "./core";

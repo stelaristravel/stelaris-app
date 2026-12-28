@@ -131,9 +131,13 @@ export function A1SignIn({ welcome = false }: { welcome?: boolean }) {
         </Link>
       </p>
 
-      <p className="mt-8 rounded-md bg-sunken px-3 py-2.5 text-center text-xs text-ink-3">
-        Demo account: <span className="font-mono text-ink-2">{GONZALO.email}</span> · <span className="font-mono text-ink-2">{DEMO_PASSWORD}</span>
-      </p>
+      <div className="mt-8 rounded-md bg-sunken px-4 py-3 text-sm text-ink-2">
+        <p>This is a demo, without real accounts. Use Skip to go straight in.</p>
+        <p className="mt-1.5">An account you create here only works in this browser, until the demo data is reset. Google, Apple and Facebook aren&rsquo;t connected: they open a sample traveler.</p>
+        <p className="mt-1.5 text-ink-3">
+          Demo account: <span className="font-mono text-ink-2">{GONZALO.email}</span> · <span className="font-mono text-ink-2">{DEMO_PASSWORD}</span>
+        </p>
+      </div>
     </AuthLayout>
   );
 }

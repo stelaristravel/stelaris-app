@@ -126,7 +126,7 @@ Each scenario is a **starting state + starting route** for the same app.
 | **S2** | **Returning traveler (Free)** | Gonzalo, Santorini May 20–27 planned | `/sign-in` | Sign in → populated home → trip hub → itinerary list/map → edit an item → wallet |
 | **S3** | **Upgrade to Member** | Gonzalo (Free), London draft | `/trips/london/review` | “Let Rovai handle it” → plans → demo checkout → request sent → status “Request received” → advisor message arrives |
 | **S4** | **Member proposal review** *(Paz’s London case)* | Member, London: flight + hotel + car + bikes, status `ready_for_review` | `/notifications` | Proposal ready → review options → approve flight & hotel, request changes on car → status `changes_requested` → (Demo: advance) → `booking` → `confirmed` → confirmations auto-filed in Wallet |
-| **S5** | **Premium agent** | Premium user | `/` | Agent tile on home → message the agent → weekday vs. weekend (“Ana replies Monday at 9 AM ET”) |
+| **S5** | **Premium agent** | Premium user | `/` | Agent tile on home → message the agent → labeled automatic replies, any time, any day |
 | **S6** | **On the trip** | Santorini, today = day 2, status `traveling` | `/` | Home switches to “Today” → next item → check-in in 24h banner → weather → boarding pass in one tap |
 | **S7** | **Travel advisory** | Free, creating a trip to Cartagena (level 3) | `/trips/new/destination` | Advisory notice in the wizard → trip tag → advisory sheet with official link → simulated level-change notification |
 | **S8** | **Wallet edge cases** | Free, Santorini trip | `/wallet` | Passport expiring < 6 months after trip end → warning · unrecognized document → choose type · upload fails → retry · duplicate detected |
@@ -141,8 +141,8 @@ Each scenario is a **starting state + starting route** for the same app.
   - Paid plans enabled;
   - Simulate offline;
   - Force next request to fail;
-  - Today’s date (for S6);
-  - Weekend (for S5).
+  - Today’s date (for S6).
+- A note on top says what the panel is for: only for reviewing, travelers won’t have it.
 - **Advance member status** button (S4).
 - Link to **Screen index** `/dev/screens`: a grid of every screen in every state, for quick review in meetings.
 
@@ -192,6 +192,7 @@ Notation: **[Primary]**, [Secondary], (ghost/link). “→” = where it goes / 
   - [Continue with Google] [Apple] [Facebook] → mock: 800ms → Home, or → Onboarding for a new user.
   - (Create an account) → A2.
 - **Option:** “Remember me” checkbox.
+- **(Skip)** → Home, without an account. A note says the demo has no real accounts and that Google, Apple and Facebook aren’t connected.
 
 **A2 · Create account** `/sign-up`
 - **Fields:** first name, last name, email, password (with strength hint).
@@ -210,7 +211,7 @@ Notation: **[Primary]**, [Secondary], (ghost/link). “→” = where it goes / 
 **A4 · Onboarding (3 short steps)** `/onboarding/:step`, all skippable. Uses the stepper with the dashed route line.
 1. **“What do you enjoy when you travel?”:** interest chips (multi-select, min 0).
 2. **“Who do you usually travel with?”:** Solo / Partner / Family / Friends, plus optionally adding companions’ names.
-3. **“Where do you usually fly from?”:** airport search (mock list). It pre-fills the partner flight links.
+3. **“Where do you usually fly from?”:** airport search by country, city, airport or code (mock list of main airports). It pre-fills the partner flight links.
 
 - **Buttons:** **[Continue]** · (Skip) · last step **[Start planning]** → Home.
 
@@ -227,7 +228,7 @@ Notation: **[Primary]**, [Secondary], (ghost/link). “→” = where it goes / 
 | Wallet | 1×1 | Document count + next expiring doc | → Wallet |
 | Alerts | 2×1 | Latest 2 notifications | → N1 |
 | Recommended | 2×1 | Carousel of 4 destination postcards | Card → W1 with the destination pre-filled · (See all) |
-| Your agent | 2×1 | Premium only: agent photo, name, hours, “Available now” / “Back Monday 9 AM ET” | [Message Ana] → M4 |
+| Your agent | 2×1 | Premium only: agent photo, name, “Write any time, any day.” | [Message Ana] → M4 |
 
 **States:**
 - **Empty (S9/S1):** the Next trip tile becomes an empty state: “No trips yet. Where to first?” **[Plan a trip]**.
@@ -256,14 +257,15 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Content:**
   - steppers for adults (min 1) and children;
   - saved companions as selectable chips;
-  - (+ Add companion) → sheet with name and relation.
-- **Buttons:** **[Next: preferences]**.
+  - (+ Add companion) → sheet with name and relation;
+  - an age for each child, required.
+- **Buttons:** **[Next: preferences]**. It doesn’t continue while an age is missing; it says how many and marks each one.
 
 **W4 · Preferences** `/trips/new/preferences`
 - **Content:**
   - interests (pre-filled from onboarding);
-  - pace: Relaxed / Balanced / Packed (segmented control);
-  - budget: $ / $$ / $$$.
+  - pace: a slider that adds hours to the right. Relaxed 3–4 h, Balanced 5–6 h, Packed 8–10 h of activities a day; the slider points are 3, 5 and 8 h;
+  - budget: $ / $$ / $$$. The middle one is “A mix of both”: some street food and free sights combined with tasting menus and private tours.
 - **Buttons:** **[Start swiping]** → S1 screen (creates a `draft` trip).
 
 ### D. Swipe & itinerary
@@ -282,15 +284,16 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 
 **G1 · Running** `/trips/:id/running`
 - **Loading:** 2–3s. The dashed route line draws between pins on the stylized map, with copy cycling “Grouping by neighborhood… Checking opening hours… Balancing your days…”.
-- **Failure (forced):** “We couldn’t build your itinerary.” **[Try again]** · (Edit choices).
+- **Failure (forced, offline or over 12 s):** “We couldn’t build your itinerary.” **[Try again]** · (Edit choices).
 
 **I1 · Itinerary** `/trips/:id/itinerary`
 - **Header:** destination + dates · segmented control **Itinerary | Map**.
 - **List view:**
   - days as collapsible sections (“Day 1 · Thu, May 20”);
   - items with time, icon, title and area, with the travel time between items (“12 min walk”) on the dashed route line.
-- **Map view:** the stylized SVG map with numbered pins per day, a day filter chip row and the route line.
+- **Map view:** the stylized SVG map with numbered pins per day, a day filter chip row (plus **Total trip**: every attraction still to do, by day) and the route line.
 - **Item actions:** tap → sheet with details and buttons:
+  - [Directions] and [Copy address] for a driver, when the place is known;
   - [Move to another day];
   - [Change time];
   - (Remove), which shows a toast with **Undo**.
@@ -392,18 +395,18 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Content:**
   - a simple thread with the advisor (text only, plus attachments shown as wallet chips);
   - an input + [Send];
-  - a mock reply after 2s: “Thanks — I’ll update the car options today.”
+  - an automatic reply after 2s, labeled “Automatic reply”, about what was written and never the same twice in a row. It promises nothing in a person’s name.
 
 **M4 · Your agent (Premium)** `/agent`
 - **Content:**
-  - agent card: photo, name, “Your Rovai agent”, hours “Mon–Fri · 9 AM – 6 PM ET”;
-  - status chip **Available now** or **Back Monday 9 AM ET** (weekend toggle);
+  - agent card: photo, name, “Your Rovai agent”, “Write any time, any day.” No hours and no reply time;
   - the thread (same as M3, but across all trips).
-- **Buttons:** **[Send message]** · (Request a call), which shows a toast “Your agent will call you within business hours.”
+- **Buttons:** **[Send message]** · (Request a call), which shows a toast saying nobody calls in the demo.
 
 ### H. Trips
 
 **T1 · Trips list** `/trips`
+- **Chat with your trip team**, on top: one row per trip the team plans. A clay dot (here and on Trips in the navigation) means the member has a message to read or a proposal to answer. Reading or answering removes it.
 - **Tabs:** Upcoming · Planning · Past.
 - **Cards:** postcard, destination, dates, status stamp, advisory tag.
 - **Buttons:** card → T2 · **[Plan a trip]**.
@@ -425,6 +428,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
   - flight items show the flight code in mono;
   - a “Now” marker while traveling.
 - **Buttons:** item → its detail sheet · (View full itinerary) → I1.
+- **After an activity ends:** a small card asks “Would you recommend this activity?”: five stars, an optional comment, why we ask, and X to close it.
 
 ### I. Travel Wallet
 
@@ -432,6 +436,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Content:**
   - search field (“Search documents, numbers, trips”);
   - tabs: Documents · Bookings · IDs · Loyalty;
+  - one folder per person: the member, each companion, and anyone else by name, with (+ Add) for that person;
   - rows showing the type icon in a tinted circle, title, holder, masked number in mono, expiry, and a trip chip if linked.
 - **Warnings:**
   - expiring soon: a warning stamp on the row;
@@ -443,8 +448,9 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Three options as tiles:**
   1. **Scan with camera:** on mobile, a file input with `capture="environment"`; on desktop, “Use your phone” + an upload fallback.
   2. **Upload a file:** PDF, JPG or PNG; drag & drop on desktop.
-  3. **Add manually:** a form with type, title, number and expiry.
-- **After scan/upload:** a “Reading your document…” state of 1.5s → WL3.
+  3. **Add manually:** a form with whose it is, type, title, number and expiry.
+- **After scan/upload:** a state of 1.5s with (Cancel) → WL3. Leaving cancels it, so coming back starts a new attempt.
+- Only the demo samples come with details. A real file gets a type from its name; nothing reads the photo.
 - **Errors:**
   - upload failed → “Upload failed.” [Try again];
   - file too large.
@@ -454,14 +460,14 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
   - the thumbnail on the left;
   - detected fields on the right: type (with a confidence stamp `DETECTED`), name, number (masked, with a show toggle), issuing country, expiry, link to a trip (suggested);
   - every field is editable.
-- **Unrecognized (S8):** “We couldn’t tell what this is. Choose the document type.” + type chips.
-- **Duplicate (S8):** “This looks like a passport you already saved.” [Replace] · [Keep both].
+- **Unrecognized (S8):** “We couldn’t tell what this is. Choose the document type.” + type chips, and that it doesn’t learn from the choice.
+- **Duplicate (S8):** “You already have a passport here.”, for the same person only. [Replace] · [Keep both].
 - **Buttons:** **[Save to wallet]** → WL1 + toast · (Discard).
 
 **WL4 · Document detail** `/wallet/:docId`
-- **Content:** a large preview, fields, a copy button next to numbers, and “Added by Rovai” when it applies.
+- **Content:** a large preview, the saved photo or PDF (hidden until asked for; kept only on the device), fields, a copy button next to numbers, and “Added by Rovai” when it applies.
 - **Buttons:** [Share] (mock) · [Edit] · (Delete) with a confirm dialog.
-- **Boarding pass:** a full-screen view with a high-contrast toggle “Show at the gate”.
+- **Boarding pass:** a full-screen view with a high-contrast toggle “Show at the gate”. On flight day, a phone notification that opens it, and a bar inside the app when notifications aren’t possible. The web can’t pin a notification.
 
 ### J. Notifications
 
@@ -526,7 +532,7 @@ These are pure functions that take a trip and return URLs. Verify the formats be
 
 A deterministic function `runItinerary(trip, activities)`:
 1. Group the liked activities by area.
-2. Spread the groups across days. Activities per day depend on pace: relaxed 2, balanced 3, packed 4.
+2. Spread the groups across days. Activities per day depend on pace (relaxed 2, balanced 3, packed 4) and stay within its hours when the days allow it.
 3. Place them in morning, afternoon and evening slots, respecting opening hours.
 4. Insert meals (“Lunch near {area}”) and “Free time”. Day 1 starts with arrival/check-in; the last day ends with check-out/departure.
 5. Compute `travelFromPrev` from map coordinates (e.g. “8 min walk” or “15 min drive”).

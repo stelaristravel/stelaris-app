@@ -1,6 +1,6 @@
 "use client";
 // W3 · Travelers — PROTOTYPE_SPEC §7-C. Steppers for adults (min 1) and children, saved companions as chips,
-// (+ Add companion) → sheet with name and relation. [Next: preferences].
+// (+ Add companion) → sheet with name and relation. Every child needs an age before [Next: preferences].
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,9 +11,11 @@ import { Chip, NumberStepper } from "@/components/Controls";
 import { Input, Label } from "@/components/Field";
 import { Banner } from "@/components/Feedback";
 import { Sheet } from "@/components/Overlay";
+import { agesAfterToggle, agesError, fitAges, missingAges } from "@/lib/ages";
 import { RELATIONS, relationLabel, travelersLabel } from "@/lib/labels";
 import { usersService } from "@/services/users";
 import { useAction } from "@/services/useQuery";
+import { ChildAgeFields, childAgeId, pickedChildren } from "../_shared/ChildAges";
 import { useRequireDestination, useWizard, WizardFrame } from "../_shared/Wizard";
 
 export function W3Travelers() {
@@ -21,14 +23,33 @@ export function W3Travelers() {
   const { draft, set, me } = useWizard();
   const ready = useRequireDestination(draft);
   const [adding, setAdding] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
   const companions = me?.companions ?? [];
+  const missing = missingAges(draft.childAges, draft.children);
+  const problem = showErrors ? agesError(missing.length) : null;
 
   const toggle = (c: Companion) => {
     const companionIds = draft.companionIds.includes(c.id) ? draft.companionIds.filter((x) => x !== c.id) : [...draft.companionIds, c.id];
     // The counts never drop below who's picked: you + adult companions, and child companions.
     const picked = companions.filter((x) => companionIds.includes(x.id));
     const kids = picked.filter((x) => x.relation === "child").length;
-    set({ companionIds, adults: Math.max(draft.adults, 1 + picked.length - kids), children: Math.max(draft.children, kids) });
+    const children = Math.max(draft.children, kids);
+    const childIds = (ids: string[]) => pickedChildren([...companions, c], ids).map((x) => x.id);
+    set({
+      companionIds,
+      adults: Math.max(draft.adults, 1 + picked.length - kids),
+      children,
+      childAges: agesAfterToggle(draft.childAges, childIds(draft.companionIds), childIds(companionIds), children),
+    });
+  };
+
+  const next = () => {
+    if (missing.length > 0) {
+      setShowErrors(true);
+      document.getElementById(childAgeId("w3", missing[0]))?.focus();
+      return;
+    }
+    router.push("/trips/new/preferences");
   };
 
   if (!ready) return null;
@@ -37,11 +58,16 @@ export function W3Travelers() {
       step={2}
       title="Who's going?"
       lead="Count yourself as one of the adults."
-      next={{ label: "Next: preferences", onClick: () => router.push("/trips/new/preferences"), hint: travelersLabel(draft) }}
+      next={{ label: "Next: preferences", onClick: next, hint: problem ? <span className="font-medium text-danger">{problem}</span> : travelersLabel(draft) }}
     >
       <div className="divide-y divide-line rounded-lg border border-line bg-surface px-4 shadow-card">
         <NumberStepper label="Adults" hint="18 and over" value={draft.adults} min={1} max={9} onChange={(adults) => set({ adults })} />
-        <NumberStepper label="Children" hint="Under 18" value={draft.children} max={8} onChange={(children) => set({ children })} />
+        <NumberStepper label="Children" hint="Under 18" value={draft.children} max={8} onChange={(children) => set({ children, childAges: fitAges(draft.childAges, children) })} />
+        {draft.children > 0 && (
+          <div className="py-4">
+            <ChildAgeFields idPrefix="w3" childCount={draft.children} ages={draft.childAges} picked={pickedChildren(companions, draft.companionIds)} showErrors={showErrors} onChange={(childAges) => set({ childAges })} />
+          </div>
+        )}
       </div>
 
       <div className="mt-6">

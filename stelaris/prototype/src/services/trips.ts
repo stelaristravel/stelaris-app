@@ -90,7 +90,7 @@ export const tripsService = {
       (db) => {
         const trip = findTrip(db.trips, id);
         const itinerary = runItinerary(trip, activitiesFor(trip.destinationId), destinationById(trip.destinationId)!);
-        mutate(id, () => ({ itinerary }));
+        mutate(id, (t) => ({ itinerary, itineraryBuild: (t.itineraryBuild ?? 0) + 1 }));
         return itinerary;
       },
       { network: true, latency: 2600 },
@@ -98,6 +98,14 @@ export const tripsService = {
 
   /** Item edits in I1 (move, change time, remove, add). Local-first. */
   setItinerary: (id: string, itinerary: ItineraryDay[]) => request(() => mutate(id, () => ({ itinerary })), { latency: 0 }),
+
+  /** Puts a whole earlier itinerary back (Undo after changing dates): an open planner has to reload it. */
+  restoreItinerary: (id: string, itinerary: ItineraryDay[]) =>
+    request(() => mutate(id, (t) => ({ itinerary, itineraryBuild: (t.itineraryBuild ?? 0) + 1 })), { latency: 0 }),
+
+  /** Rating of a finished activity. Without stars it's a “no, thanks”: the question isn't asked again. */
+  rate: (id: string, key: string, answer: { stars?: number; comment?: string }) =>
+    request(() => mutate(id, (t) => ({ feedback: { ...t.feedback, [key]: { ...answer, at: new Date().toISOString() } } })), { latency: answer.stars ? 400 : 0 }),
 
   /** RV · Save trip (Free): status `planned`. */
   save: (id: string) =>
@@ -113,7 +121,7 @@ export const tripsService = {
         const trip = findTrip(db.trips, id);
         const next = { ...trip, startDate, endDate };
         const itinerary = trip.itinerary.length ? runItinerary(next, activitiesFor(trip.destinationId), destinationById(trip.destinationId)!) : [];
-        return mutate(id, () => ({ startDate, endDate, itinerary }));
+        return mutate(id, (t) => ({ startDate, endDate, itinerary, itineraryBuild: (t.itineraryBuild ?? 0) + 1 }));
       },
       { network: true },
     ),
@@ -132,6 +140,8 @@ export const tripsService = {
           statusHistory: [{ status: "draft", at: new Date().toISOString() }],
           proposal: undefined,
           messages: [],
+          messagesReadAt: undefined,
+          feedback: undefined,
           advisorName: undefined,
           hotel: undefined,
           transport: trip.transport.filter((x) => !x.confirmation),
@@ -241,7 +251,7 @@ export function demoAdvanceMemberStatus(): { from: TripStatus; to: TripStatus; c
       const filed = confirmationDocsFor(at, trip.id, trip.ownerId, holder, approved);
       docs = [...docs.filter((d) => !filed.some((f) => f.id === d.id)), ...filed];
       const hotel = approved.find((o) => o.kind === "hotel");
-      if (hotel) patch.hotel = { id: hotel.id, kind: "hotel", title: hotel.title, subtitle: hotel.subtitle, partner: "Rovai", confirmation: confirmationCode(`${trip.id}-${hotel.id}`) };
+      if (hotel) patch.hotel = { id: hotel.id, kind: "hotel", title: hotel.title, subtitle: hotel.subtitle, url: hotel.url, partner: "Rovai", confirmation: confirmationCode(`${trip.id}-${hotel.id}`) };
       patch.transport = [
         ...trip.transport.filter((x) => x.id === PICKUP_ID),
         ...approved

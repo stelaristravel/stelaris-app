@@ -27,7 +27,8 @@ export function SocialButtons({ mode }: { mode: "sign-in" | "sign-up" }) {
       router.push(isNew ? "/onboarding/1" : "/");
     } catch (e) {
       setError(errorMessage(e));
-      setPending(null);
+    } finally {
+      setPending(null); // this screen can stay mounted: the buttons must work on the next visit
     }
   };
 

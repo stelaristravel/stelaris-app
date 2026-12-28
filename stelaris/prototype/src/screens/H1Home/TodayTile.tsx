@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, Plane } from "lucide-react";
 import type { WalletDoc } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { activityToRate, hasEnded } from "@/lib/feedback";
 import { formatTime, parseDate } from "@/lib/format";
 import { inMinutes, openCheckIn, todayOnTrip } from "@/lib/travel";
 import { formatTemp, SKY_ICON, weatherFor } from "@/lib/weather";
@@ -13,7 +14,9 @@ import { ButtonLink } from "@/components/Button";
 import { BentoTile } from "@/components/Layout";
 import { Stamp } from "@/components/Stamp";
 import type { TripWithDestination } from "@/services/trips";
-import { ItemIcon } from "../_shared/ItineraryParts";
+import { ItemIcon, useActivityMap } from "../_shared/ItineraryParts";
+import { PassNotification } from "../_shared/PassNotification";
+import { RateActivity } from "../_shared/RateActivity";
 import { Photo } from "@/components/Photo";
 
 const weekday = (iso: string) => parseDate(iso).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
@@ -33,13 +36,17 @@ export function TodayTile({
   homeCity: string;
   units?: "imperial" | "metric";
 }) {
+  const { map } = useActivityMap(trip.destinationId);
   const ctx = todayOnTrip(trip, date, time);
   const d = trip.destination;
   if (!ctx) return null;
   const w = weatherFor(d.id, date);
   const Sky = SKY_ICON[w.sky];
   const checkin = openCheckIn(trip, d.city, homeCity, date, time, docs);
-  const focus = ctx.current ?? ctx.next;
+  // Once its own duration is over, an activity stops being “Now”.
+  const over = !!ctx.current && ctx.current.kind === "activity" && hasEnded({ date }, ctx.current, ctx.current.activityId ? map.get(ctx.current.activityId) : undefined, date, time);
+  const focus = (over ? undefined : ctx.current) ?? ctx.next;
+  const rate = activityToRate(trip, map, date, time);
   const tomorrow = trip.itinerary[ctx.dayIndex + 1]?.items[0];
   const later = ctx.items.filter((i) => focus && i.time > focus.time).slice(0, 3);
 
@@ -94,6 +101,10 @@ export function TodayTile({
           </ButtonLink>
         </div>
       )}
+
+      {checkin?.docId && checkin.date === date && <PassNotification docId={checkin.docId} offerOnly />}
+
+      {rate && <RateActivity key={rate.item.id} trip={trip} item={rate.item} />}
 
       {/* The current or next item */}
       {focus ? (
