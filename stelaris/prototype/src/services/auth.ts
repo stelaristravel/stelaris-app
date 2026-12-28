@@ -3,6 +3,8 @@
 import type { User } from "@/lib/types";
 import { newId } from "@/lib/ids";
 import { makeNotifications, N } from "@/mocks/notifications";
+import { GONZALO } from "@/mocks/people";
+import { useDb } from "@/store/db";
 import { MESSAGES, request, ServiceError, write } from "./core";
 
 export const authService = {
@@ -83,4 +85,19 @@ export const authService = {
   sendResetLink: (email: string) => request(() => email.trim(), { network: true }),
 
   signOut: () => request(() => write(() => ({ sessionUserId: null })), { latency: 200 }),
+
+  skipSignIn: () => {
+    const db = useDb.getState();
+    const existing = db.users[0];
+    if (existing) {
+      write(() => ({ sessionUserId: existing.id, onboardingPending: false }));
+      return existing.id;
+    }
+    write((s) => ({
+      users: [...s.users, GONZALO],
+      sessionUserId: GONZALO.id,
+      onboardingPending: false,
+    }));
+    return GONZALO.id;
+  },
 };

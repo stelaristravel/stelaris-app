@@ -108,6 +108,18 @@ export function A1SignIn({ welcome = false }: { welcome?: boolean }) {
         </Button>
       </form>
 
+      <Button
+        variant="secondary"
+        block
+        className="mt-3"
+        onClick={() => {
+          authService.skipSignIn();
+          router.push("/");
+        }}
+      >
+        Skip
+      </Button>
+
       <OrDivider />
       <SocialButtons mode="sign-in" />
 
