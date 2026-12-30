@@ -22,16 +22,16 @@ export type ScreenMeta = {
   nav?: NavKey;
   /** states to review in /dev/screens (first = default) */
   states: string[];
-  /** folder + component name in src/screens */
+  /** component name, in src/features or src/screens */
   component: string;
 };
 
 export const SCREENS: ScreenMeta[] = [
   // A · Access
-  { id: "A1", title: "Welcome", route: "/welcome", sample: "/welcome", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default"], component: "A1Welcome" },
-  { id: "A1-S", title: "Sign in", route: "/sign-in", sample: "/sign-in", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "wrong-password"], component: "A1SignIn" },
-  { id: "A2", title: "Create account", route: "/sign-up", sample: "/sign-up", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "errors"], component: "A2SignUp" },
-  { id: "A3", title: "Forgot password", route: "/forgot-password", sample: "/forgot-password", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "sent"], component: "A3ForgotPassword" },
+  { id: "A1", title: "Welcome", route: "/welcome", sample: "/welcome", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default"], component: "Welcome" },
+  { id: "A1-S", title: "Sign in", route: "/sign-in", sample: "/sign-in", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "wrong-password"], component: "SignIn" },
+  { id: "A2", title: "Create account", route: "/sign-up", sample: "/sign-up", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "errors"], component: "SignUp" },
+  { id: "A3", title: "Forgot password", route: "/forgot-password", sample: "/forgot-password", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "sent"], component: "ForgotPassword" },
   { id: "A4", title: "Onboarding", route: "/onboarding/[step]", sample: "/onboarding/1", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["step-1", "step-2", "step-3"], component: "A4Onboarding" },
   // B · Home
   { id: "H1", title: "Home", route: "/", sample: "/", group: "B · Home", spec: "§7-B", phase: 2, chrome: "tab", nav: "home", states: ["default", "empty", "loading", "traveling", "check-in", "premium"], component: "H1Home" },

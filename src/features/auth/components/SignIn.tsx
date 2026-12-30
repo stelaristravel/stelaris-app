@@ -7,19 +7,19 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/Button";
 import { Checkbox, Input } from "@/components/Field";
 import { Banner } from "@/components/Feedback";
-import { authService } from "@/services/auth";
+import { authService } from "../service/auth";
 import { MESSAGES } from "@/services/core";
 import { useAction } from "@/services/useQuery";
 import { useDb } from "@/store/db";
 import { DEMO_PASSWORD, GONZALO } from "@/mocks/people";
-import { AuthHeading, AuthLayout, OrDivider } from "../_shared/AuthLayout";
-import { SocialButtons } from "../_shared/SocialButtons";
-import { useReviewState } from "../_shared/hooks";
+import { AuthHeading, AuthLayout, OrDivider } from "./AuthLayout";
+import { SocialButtons } from "./SocialButtons";
+import { useReviewState } from "@/screens/_shared/hooks";
 import { useBrandName } from "@/store/brand";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function A1SignIn({ welcome = false }: { welcome?: boolean }) {
+export function SignIn({ welcome = false }: { welcome?: boolean }) {
   const brandName = useBrandName();
   const router = useRouter();
   const review = useReviewState();

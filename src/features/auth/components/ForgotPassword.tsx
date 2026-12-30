@@ -6,14 +6,14 @@ import { ArrowLeft, MailCheck } from "lucide-react";
 import { Button, ButtonLink } from "@/components/Button";
 import { Input } from "@/components/Field";
 import { Banner } from "@/components/Feedback";
-import { authService } from "@/services/auth";
+import { authService } from "../service/auth";
 import { useAction } from "@/services/useQuery";
-import { AuthHeading, AuthLayout } from "../_shared/AuthLayout";
-import { useReviewState } from "../_shared/hooks";
+import { AuthHeading, AuthLayout } from "./AuthLayout";
+import { useReviewState } from "@/screens/_shared/hooks";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function A3ForgotPassword() {
+export function ForgotPassword() {
   const review = useReviewState();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);

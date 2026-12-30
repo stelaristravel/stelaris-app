@@ -11,7 +11,7 @@ import { BentoTile, ListRow, RowList } from "@/components/Layout";
 import { ConfirmDialog } from "@/components/Overlay";
 import { Stamp } from "@/components/Stamp";
 import { PageTop } from "@/components/shell/Headers";
-import { authService } from "@/services/auth";
+import { authService } from "@/features/auth";
 import { tripsService } from "@/services/trips";
 import { usersService } from "@/services/users";
 import { useAction, useQuery } from "@/services/useQuery";

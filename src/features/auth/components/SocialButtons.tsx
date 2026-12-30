@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/Button";
 import { Banner } from "@/components/Feedback";
-import { authService } from "@/services/auth";
+import { authService } from "../service/auth";
 import { errorMessage } from "@/services/core";
 
 const PROVIDERS = [

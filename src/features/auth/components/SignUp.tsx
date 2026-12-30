@@ -8,11 +8,11 @@ import { Button } from "@/components/Button";
 import { Checkbox, Input } from "@/components/Field";
 import { Banner } from "@/components/Feedback";
 import { cn } from "@/lib/cn";
-import { authService } from "@/services/auth";
+import { authService } from "../service/auth";
 import { useAction } from "@/services/useQuery";
-import { AuthHeading, AuthLayout, OrDivider } from "../_shared/AuthLayout";
-import { SocialButtons } from "../_shared/SocialButtons";
-import { useReviewState } from "../_shared/hooks";
+import { AuthHeading, AuthLayout, OrDivider } from "./AuthLayout";
+import { SocialButtons } from "./SocialButtons";
+import { useReviewState } from "@/screens/_shared/hooks";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type Field = "firstName" | "lastName" | "email" | "password" | "consent";
@@ -38,7 +38,7 @@ function validate(values: Record<Exclude<Field, "consent">, string>, consent: bo
   return e;
 }
 
-export function A2SignUp() {
+export function SignUp() {
   const router = useRouter();
   const review = useReviewState();
   const [values, setValues] = useState({ firstName: "", lastName: "", email: review === "errors" ? "jordan@" : "", password: review === "errors" ? "short" : "" });

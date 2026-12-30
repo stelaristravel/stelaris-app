@@ -5,7 +5,7 @@ import { newId } from "@/lib/ids";
 import { makeNotifications, N } from "@/mocks/notifications";
 import { GONZALO } from "@/mocks/people";
 import { useDb } from "@/store/db";
-import { MESSAGES, request, ServiceError, write } from "./core";
+import { MESSAGES, request, ServiceError, write } from "@/services/core";
 
 export const authService = {
   currentUser: () =>

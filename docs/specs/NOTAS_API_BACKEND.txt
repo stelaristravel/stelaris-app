@@ -7,7 +7,7 @@ La app habla con sus datos solo a traves de src/services/: al llegar el backend,
 Los proveedores nombrados son ejemplos para comparar, no decisiones. Precios y condiciones: revisarlos antes de elegir.
 
 
-1. CUENTAS E INICIO DE SESION            (src/services/auth.ts)
+1. CUENTAS E INICIO DE SESION            (src/features/auth)
 Hoy: una cuenta creada solo existe en ese navegador. Google, Apple y Facebook NO estan conectados: abren una
      persona de ejemplo. La contrasena de la demo no es segura; no usar una real.
 Falta: servicio de autenticacion (por ejemplo Auth0, Clerk, Supabase Auth o Firebase Auth), OAuth de Google,

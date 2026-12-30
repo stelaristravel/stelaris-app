@@ -57,6 +57,7 @@ Any screen can be forced into a state with `?state=…`, for example `/?state=tr
 ```
 src/
   app/          Next.js routes. Thin page.tsx files that render a screen.
+  features/     One folder per feature. auth is the first; the rest move here phase by phase (docs/PLAN.md).
   screens/      One folder per screen ID (H1Home, SWSwipe, WL4Document…). registry.ts lists them all.
   components/   Shared UI: Button, Sheet, Stamp, StylizedMap, shell (nav, headers), demo panel.
   services/     The only layer that reads or writes data. Mocked (see below).
@@ -85,7 +86,7 @@ Only `src/services/` needs to change.
 - **`services/core.ts`** holds the mock transport. `request(fn, { network, latency })` runs `fn` against the in-memory
   database after 400–1200 ms. It honors "Simulate offline" and "Force next request to fail", and throws a
   `ServiceError` with a user-facing message. `write(recipe)` mutates that database.
-- **Each service file** (`trips.ts`, `wallet.ts`, `auth.ts`, `member.ts`, `notifications.ts`, `plans.ts`,
+- **Each service file** (`trips.ts`, `wallet.ts`, `member.ts`, `notifications.ts`, `plans.ts`,
   `advisories.ts`, `catalog.ts`, `users.ts`, `wizard.ts`) exports an object of async functions that return
   typed data from `src/lib/types.ts`. To connect the backend, replace each function body with a `fetch` to the
   API and keep the same signature and return type. Keep throwing `ServiceError` with the same codes so the

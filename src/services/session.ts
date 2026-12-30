@@ -1,6 +1,6 @@
 "use client";
 // Session hooks used by the app shell. Data still flows through the services.
-import { authService } from "./auth";
+import { authService } from "@/features/auth";
 import { notificationsService } from "./notifications";
 import { useQuery } from "./useQuery";
 
