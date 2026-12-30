@@ -4,7 +4,7 @@
 import { useId, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 import { PACES } from "@/lib/labels";
-import { nearestPace, PACE_HOURS, PACE_MAX, PACE_MIN, PACE_ORDER, paceHours, stepPace, type Pace } from "@/lib/pace";
+import { nearestPace, PACE_HOURS, PACE_MAX, PACE_MIN, PACE_ORDER, paceHours, paceHoursShort, stepPace, type Pace } from "@/lib/pace";
 
 const THUMB = 24;
 /** Center of the native thumb for an hour, so marks and band line up with it. */
@@ -51,7 +51,7 @@ export function PaceSlider({ value, onChange, label = "Pace" }: { value: Pace; o
           step={1}
           value={range.from}
           aria-label={label}
-          aria-valuetext={`${labelOf(value)}, ${PACE_HOURS[value].from} to ${PACE_HOURS[value].to} hours of activities a day`}
+          aria-valuetext={`${labelOf(value)}, ${paceHours(value)} of activities a day`}
           onChange={(e) => pick(nearestPace(Number(e.target.value)))}
           onKeyDown={onKeyDown}
           className="pace-range absolute inset-0 size-full"
@@ -69,7 +69,7 @@ export function PaceSlider({ value, onChange, label = "Pace" }: { value: Pace; o
             style={{ left: i === 0 ? 0 : at(PACE_HOURS[p].from) }}
           >
             {labelOf(p)}
-            <span className="block text-xs font-normal tabular">{PACE_HOURS[p].from} h</span>
+            <span className="block text-xs font-normal tabular">{paceHoursShort(p)}</span>
           </button>
         ))}
       </div>

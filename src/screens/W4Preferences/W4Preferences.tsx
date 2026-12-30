@@ -1,5 +1,6 @@
 "use client";
-// W4 · Preferences — PROTOTYPE_SPEC §7-C. Interests (pre-filled from onboarding), pace (slider in hours),
+// W4 · Preferences — PROTOTYPE_SPEC §7-C. Interests (pre-filled from the profile), pace (slider in hours, pre-filled from
+// onboarding),
 // budget $ / $$ / $$$. [Start swiping] creates the `draft` trip → SW.
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";

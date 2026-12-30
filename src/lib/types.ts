@@ -2,6 +2,9 @@
 
 export type Plan = "free" | "member" | "premium";
 
+/** Hours of activities a day (lib/pace.ts). */
+export type Pace = "relaxed" | "balanced" | "packed";
+
 export type Interest =
   | "food" | "culture" | "nature" | "nightlife" | "wellness"
   | "adventure" | "shopping" | "history" | "art" | "beaches";
@@ -10,7 +13,9 @@ export type Companion = {
   id: string;
   name: string;
   relation: "partner" | "child" | "friend" | "family" | "colleague";
-  birthYear?: number;
+  /** Under 18 only, 0 to 17: their age on `ageOn`. Without it they're an adult. Read it with ageToday (lib/companions). */
+  age?: number;
+  ageOn?: string;
 };
 
 export type LoyaltyProgram = {
@@ -31,6 +36,8 @@ export type User = {
   plan: Plan;
   interests: Interest[];
   travelStyle?: "solo" | "partner" | "family" | "friends";
+  /** Their usual pace. Each trip starts with it. */
+  pace?: Pace;
   companions: Companion[];
   loyalty: LoyaltyProgram[];
   /** Profile › Preferences. Optional: defaults apply until the traveler changes one. */
@@ -42,7 +49,6 @@ export type User = {
 export type DestinationTaste = { liked: string[]; skipped: string[] };
 
 export type UserSettings = {
-  pace: "relaxed" | "balanced" | "packed";
   units: "imperial" | "metric";
   notify: { trips: boolean; alerts: boolean; account: boolean };
 };
@@ -170,7 +176,7 @@ export type Trip = {
   flexibleDates?: boolean;
   /** `childAges`: one per child, in order; null = not answered. Missing on trips saved before Dec 2026. */
   travelers: { adults: number; children: number; companionIds: string[]; childAges?: (number | null)[] };
-  preferences: { interests: Interest[]; pace: "relaxed" | "balanced" | "packed"; budget: "$" | "$$" | "$$$" };
+  preferences: { interests: Interest[]; pace: Pace; budget: "$" | "$$" | "$$$" };
   likedActivityIds: string[];
   skippedActivityIds: string[];
   itinerary: ItineraryDay[];
@@ -252,6 +258,6 @@ export type WizardDraft = {
   childAges?: (number | null)[];
   companionIds: string[];
   interests: Interest[];
-  pace: Trip["preferences"]["pace"];
+  pace: Pace;
   budget: Trip["preferences"]["budget"];
 };

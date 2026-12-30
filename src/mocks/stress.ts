@@ -14,10 +14,10 @@ export const STRESS_USER: User = {
   lastName: "Fernández-Castellanos de la Torre",
   email: "maximiliano.fernandez-castellanos.delatorre@example.com",
   companions: [
-    { id: "c-s1", name: "Valentina Guadalupe Fernández-Castellanos", relation: "partner", birthYear: 1988 },
-    { id: "c-s2", name: "Bartolomé Ignacio Fernández-Castellanos", relation: "child", birthYear: 2014 },
-    { id: "c-s3", name: "Catalina Sofía Fernández-Castellanos", relation: "child", birthYear: 2017 },
-    { id: "c-s4", name: "Leopoldo Augusto de la Torre Villanueva", relation: "friend", birthYear: 1959 },
+    { id: "c-s1", name: "Valentina Guadalupe Fernández-Castellanos", relation: "partner" },
+    { id: "c-s2", name: "Bartolomé Ignacio Fernández-Castellanos", relation: "child", age: 12 },
+    { id: "c-s3", name: "Catalina Sofía Fernández-Castellanos", relation: "child", age: 9 },
+    { id: "c-s4", name: "Leopoldo Augusto de la Torre Villanueva", relation: "friend" },
   ],
 };
 

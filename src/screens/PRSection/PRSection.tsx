@@ -6,17 +6,19 @@ import { useState, type FormEvent } from "react";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
 import { FileText, Hotel, LifeBuoy, Mail, Pencil, Plane, Plus, ScrollText, ShieldCheck, Trash2, UserRound } from "lucide-react";
-import type { Companion, Interest, LoyaltyProgram, User, UserSettings } from "@/lib/types";
+import { companionAge, draftErrors, newDraft, toDraft, toInput, type CompanionDraft, type CompanionErrors } from "@/lib/companions";
+import type { Companion, Interest, Pace, LoyaltyProgram, User, UserSettings } from "@/lib/types";
 import { Button, ButtonLink, IconButton } from "@/components/Button";
 import { Chip, SegmentedControl } from "@/components/Controls";
-import { Input, Label, Switch } from "@/components/Field";
+import { CompanionFields } from "@/components/CompanionFields";
+import { Input, Switch } from "@/components/Field";
 import { Banner, EmptyState, ErrorState, LoadingBlock, Skeleton } from "@/components/Feedback";
 import { BentoTile, ListRow, RowList, TileHeader } from "@/components/Layout";
 import { ConfirmDialog, Sheet } from "@/components/Overlay";
 import { Stamp } from "@/components/Stamp";
 import { InnerHeader } from "@/components/shell/Headers";
 import { formatDate, formatPrice } from "@/lib/format";
-import { INTERESTS, RELATIONS, relationLabel } from "@/lib/labels";
+import { INTERESTS, relationLabel } from "@/lib/labels";
 import { PaceSlider } from "@/components/PaceSlider";
 import { authService } from "@/features/auth";
 import { PLANS, plansService } from "@/services/plans";
@@ -34,9 +36,6 @@ const isSection = (s: string): s is SectionId => PROFILE_SECTIONS.some((x) => x.
 
 /** Placeholder until the support inbox exists (listed in the Phase 2 report). */
 const SUPPORT_EMAIL = "support@rovai.example";
-
-const selectClass =
-  "h-11 w-full rounded-sm border border-line-strong bg-surface px-3 text-base text-ink outline-none focus:border-olive-500 focus:ring-[3px] focus:ring-olive-200";
 
 export function PRSection() {
   const section = useRouteId("section");
@@ -124,9 +123,8 @@ function Personal({ user }: { user: User }) {
 
 // ---- Travel companions ----
 
-type CompanionDraft = { id?: string; name: string; relation: Companion["relation"]; birthYear: string };
-
 function Companions({ user }: { user: User }) {
+  const today = useToday();
   const [draft, setDraft] = useState<CompanionDraft | null>(null);
   const [removing, setRemoving] = useState<Companion | null>(null);
   const remove = useAction(usersService.removeCompanion);
@@ -146,7 +144,7 @@ function Companions({ user }: { user: User }) {
         <TileHeader
           title="Who you travel with"
           action={
-            <Button size="sm" variant="secondary" icon={<Plus aria-hidden className="size-4" strokeWidth={1.75} />} onClick={() => setDraft({ name: "", relation: "partner", birthYear: "" })}>
+            <Button size="sm" variant="secondary" icon={<Plus aria-hidden className="size-4" strokeWidth={1.75} />} onClick={() => setDraft(newDraft("partner"))}>
               Add companion
             </Button>
           }
@@ -160,9 +158,9 @@ function Companions({ user }: { user: User }) {
                 key={c.id}
                 icon={<UserRound strokeWidth={1.5} />}
                 title={c.name}
-                subtitle={[relationLabel(c.relation), c.birthYear && `Born ${c.birthYear}`].filter(Boolean).join(" · ")}
+                subtitle={[relationLabel(c.relation), companionAge(c, today)].filter(Boolean).join(" · ")}
                 trailing={<Pencil aria-hidden className="size-4 text-ink-3" strokeWidth={1.5} />}
-                onClick={() => setDraft({ id: c.id, name: c.name, relation: c.relation, birthYear: c.birthYear ? String(c.birthYear) : "" })}
+                onClick={() => setDraft(toDraft(c, today))}
               />
             ))}
           </RowList>
@@ -200,25 +198,19 @@ function CompanionSheet({ draft, onClose, onRemove }: { draft: CompanionDraft | 
 
 function CompanionForm({ initial, onDone, onRemove }: { initial: CompanionDraft; onDone: () => void; onRemove: () => void }) {
   const [d, setD] = useState(initial);
-  const [error, setError] = useState<string>();
+  const [errors, setErrors] = useState<CompanionErrors>({});
   const add = useAction(usersService.addCompanion);
   const update = useAction(usersService.updateCompanion);
-  const thisYear = Number(useToday().slice(0, 4));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!d.name.trim()) {
-      setError("Enter their name.");
-      document.getElementById("comp-name")?.focus();
+    const next = draftErrors(d);
+    setErrors(next);
+    if (next.name || next.age) {
+      document.getElementById(next.name ? "comp-name" : "comp-age")?.focus();
       return;
     }
-    const year = d.birthYear ? Number(d.birthYear) : undefined;
-    if (year !== undefined && (!Number.isInteger(year) || year < thisYear - 110 || year > thisYear)) {
-      setError(`Enter a year between ${thisYear - 110} and ${thisYear}.`);
-      document.getElementById("comp-year")?.focus();
-      return;
-    }
-    const input = { name: d.name.trim(), relation: d.relation, birthYear: year };
+    const input = toInput(d);
     const ok = d.id ? await update.run(d.id, input) : await add.run(input);
     if (ok) {
       toast.success(d.id ? "Companion updated." : `${input.name} added.`);
@@ -228,24 +220,7 @@ function CompanionForm({ initial, onDone, onRemove }: { initial: CompanionDraft;
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <Input id="comp-name" label="Name" autoComplete="off" value={d.name} error={error?.startsWith("Enter their") ? error : undefined} onChange={(e) => setD({ ...d, name: e.target.value })} />
-      <div>
-        <Label htmlFor="comp-rel">Relation</Label>
-        <select id="comp-rel" value={d.relation} onChange={(e) => setD({ ...d, relation: e.target.value as Companion["relation"] })} className={selectClass}>
-          {RELATIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-        </select>
-      </div>
-      <Input
-        id="comp-year"
-        label="Birth year"
-        optional
-        inputMode="numeric"
-        maxLength={4}
-        helper="Helps us suggest activities for kids."
-        value={d.birthYear}
-        error={error?.startsWith("Enter a year") ? error : undefined}
-        onChange={(e) => setD({ ...d, birthYear: e.target.value.replace(/\D/g, "") })}
-      />
+      <CompanionFields idPrefix="comp" value={d} errors={errors} onChange={setD} />
       {(add.error || update.error) && <Banner tone="danger" role="alert">{add.error ?? update.error}</Banner>}
       <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-between">
         {d.id ? (
@@ -457,10 +432,11 @@ function LoyaltyForm({ onDone }: { onDone: () => void }) {
 
 // ---- Preferences (saved as you change them) ----
 
-const DEFAULT_SETTINGS: UserSettings = { pace: "balanced", units: "imperial", notify: { trips: true, alerts: true, account: true } };
+const DEFAULT_SETTINGS: UserSettings = { units: "imperial", notify: { trips: true, alerts: true, account: true } };
 
 function Preferences({ user }: { user: User }) {
   const [interests, setInterests] = useState<Interest[]>(user.interests);
+  const [pace, setPace] = useState<Pace>(user.pace ?? "balanced");
   const [s, setS] = useState<UserSettings>(user.settings ?? DEFAULT_SETTINGS);
   const save = useAction(usersService.update);
 
@@ -471,6 +447,10 @@ function Preferences({ user }: { user: User }) {
   const setSettings = (next: UserSettings) => {
     setS(next);
     persist({ settings: next });
+  };
+  const changePace = (next: Pace) => {
+    setPace(next);
+    persist({ pace: next });
   };
   const toggleInterest = (i: Interest) => {
     const next = interests.includes(i) ? interests.filter((x) => x !== i) : [...interests, i];
@@ -494,7 +474,7 @@ function Preferences({ user }: { user: User }) {
       <BentoTile className="space-y-5">
         <div>
           <p className="mb-2 text-sm font-medium text-ink">Usual pace</p>
-          <PaceSlider label="Usual pace" value={s.pace} onChange={(pace) => setSettings({ ...s, pace })} />
+          <PaceSlider label="Usual pace" value={pace} onChange={changePace} />
         </div>
         <div>
           <p className="mb-2 text-sm font-medium text-ink">Units</p>

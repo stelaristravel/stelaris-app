@@ -43,12 +43,14 @@ export function useRequireDestination(draft: WizardDraft) {
   const router = useRouter();
   const review = useSearchParams().get("state");
   const missing = !draft.destinationId;
+  const hydrated = useUi((s) => s.hydrated);
   useEffect(() => {
     // A scenario loaded from the Demo panel clears the draft and navigates on its own: don't race it.
-    if (!missing || useUi.getState().navTarget) return;
+    // Until the account opens, the saved draft isn't here yet.
+    if (!hydrated || !missing || useUi.getState().navTarget) return;
     if (review) wizardService.save({ destinationId: "santorini" });
     else router.replace("/trips/new/destination");
-  }, [missing, review, router]);
+  }, [hydrated, missing, review, router]);
   return !missing;
 }
 

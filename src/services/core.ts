@@ -3,6 +3,7 @@
 // that can be forced to fail from the Demo panel. When the backend arrives, only src/services/ changes.
 import { useDb, writeDb, type DbState } from "@/store/db";
 import { setDemo, useDemo } from "@/store/demo";
+import { whenOpen } from "@/store/world";
 import { localToday } from "@/lib/format";
 
 export type ServiceErrorCode = "forced" | "offline" | "not_found" | "invalid" | "auth" | "declined" | "unconfirmed" | "expired" | "rate_limited";
@@ -60,6 +61,7 @@ export function request<T>(fn: (db: DbState) => T, opts: RequestOptions = {}): P
   const failNow = demo.failNext;
   if (failNow) setDemo({ failNext: false }); // one-shot
   return (async () => {
+    await whenOpen();
     await sleep(opts.latency ?? 400 + Math.round(Math.random() * 800));
     if (failNow) throw new ServiceError("forced", MESSAGES.forced);
     if (opts.network && useDemo.getState().offline) throw new ServiceError("offline", MESSAGES.offline);

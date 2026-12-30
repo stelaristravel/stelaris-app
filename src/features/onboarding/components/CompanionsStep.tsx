@@ -1,25 +1,29 @@
 "use client";
-// A4 · Onboarding, step 2: who you travel with, and optionally their names.
+// A4 · Onboarding, step 2: who you travel with, and optionally their names. Anyone under 18 needs their age.
 import { Plus, X } from "lucide-react";
-import type { Companion, User } from "@/lib/types";
+import type { User } from "@/lib/types";
 import { Button, IconButton } from "@/components/Button";
-import { Input } from "@/components/Field";
+import { CompanionFields } from "@/components/CompanionFields";
 import { cn } from "@/lib/cn";
-import { newId } from "@/lib/ids";
-import { RELATIONS, TRAVEL_STYLES } from "@/lib/labels";
+import type { CompanionErrors } from "@/lib/companions";
+import { TRAVEL_STYLES } from "@/lib/labels";
+import { newRow, type CompanionRow } from "../lib/companionRows";
+
+export const rowId = (key: string) => `comp-${key}`;
 
 export function CompanionsStep({
   style,
   setStyle,
-  companions,
-  setCompanions,
+  rows,
+  setRows,
+  errors,
 }: {
   style: User["travelStyle"];
   setStyle: (s: User["travelStyle"]) => void;
-  companions: Companion[];
-  setCompanions: (c: Companion[]) => void;
+  rows: CompanionRow[];
+  setRows: (rows: CompanionRow[]) => void;
+  errors: Record<string, CompanionErrors>;
 }) {
-  const update = (id: string, patch: Partial<Companion>) => setCompanions(companions.map((c) => (c.id === id ? { ...c, ...patch } : c)));
   const showCompanions = style && style !== "solo";
   return (
     <div>
@@ -49,23 +53,22 @@ export function CompanionsStep({
           <h2 className="font-sans text-base font-semibold tracking-normal">
             Add their names <span className="font-normal text-ink-3">(optional)</span>
           </h2>
-          <p className="mt-1 text-sm text-ink-3">You can pick them when you plan a trip.</p>
+          <p className="mt-1 text-sm text-ink-3">You can pick them when you plan a trip. If someone is under 18, choose their age.</p>
           <ul className="mt-4 space-y-3">
-            {companions.map((c, i) => (
-              <li key={c.id} className="flex items-end gap-2">
-                <Input className="min-w-0 flex-1" label={`Companion ${i + 1}`} value={c.name} autoComplete="off" onChange={(e) => update(c.id, { name: e.target.value })} />
-                <label className="sr-only" htmlFor={`rel-${c.id}`}>Relation</label>
-                <select
-                  id={`rel-${c.id}`}
-                  value={c.relation}
-                  onChange={(e) => update(c.id, { relation: e.target.value as Companion["relation"] })}
-                  className="h-11 rounded-sm border border-line-strong bg-surface px-3 text-base text-ink outline-none focus:border-olive-500 focus:ring-[3px] focus:ring-olive-200"
-                >
-                  {RELATIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                </select>
-                <IconButton label={`Remove ${c.name || `companion ${i + 1}`}`} onClick={() => setCompanions(companions.filter((x) => x.id !== c.id))}>
-                  <X className="size-5" strokeWidth={1.5} />
-                </IconButton>
+            {rows.map((row, i) => (
+              <li key={row.key} className="rounded-md border border-line bg-surface p-4">
+                <CompanionFields
+                  idPrefix={rowId(row.key)}
+                  nameLabel={`Companion ${i + 1}`}
+                  value={row}
+                  errors={errors[row.key]}
+                  onChange={(next) => setRows(rows.map((r) => (r.key === row.key ? { ...r, ...next } : r)))}
+                  action={
+                    <IconButton label={`Remove ${row.name.trim() || `companion ${i + 1}`}`} onClick={() => setRows(rows.filter((r) => r.key !== row.key))}>
+                      <X className="size-5" strokeWidth={1.5} />
+                    </IconButton>
+                  }
+                />
               </li>
             ))}
           </ul>
@@ -73,7 +76,7 @@ export function CompanionsStep({
             variant="ghost"
             className="mt-3 -ml-3"
             icon={<Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />}
-            onClick={() => setCompanions([...companions, { id: newId("c"), name: "", relation: style === "family" ? "child" : style === "partner" ? "partner" : "friend" }])}
+            onClick={() => setRows([...rows, newRow(style)])}
           >
             Add companion
           </Button>

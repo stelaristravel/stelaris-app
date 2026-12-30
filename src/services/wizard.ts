@@ -16,13 +16,13 @@ export function freshDraft(user: User | undefined, destinationId?: string): Wiza
     children: 0,
     companionIds: [],
     interests: user?.interests ?? [],
-    pace: "balanced",
+    pace: user?.pace ?? "balanced",
     budget: "$$",
   };
 }
 
 export const wizardService = {
-  /** The draft in progress, or a fresh one with the onboarding interests (W4 prefill). */
+  /** The draft in progress, or a fresh one with the traveler's pace and interests (W4 prefill). */
   get: () =>
     request((db) => {
       const me = db.users.find((u) => u.id === sessionUserId(db));

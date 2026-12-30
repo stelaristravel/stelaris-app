@@ -4,7 +4,7 @@
 // Components never read this directly: they go through src/services/.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Account, AdvisoryLevel, AppNotification, Message, Trip, User, WalletDoc, WizardDraft } from "@/lib/types";
+import type { Account, AdvisoryLevel, AppNotification, Message, Pace, Trip, User, WalletDoc, WizardDraft } from "@/lib/types";
 
 export type DbState = {
   seeded: boolean;
@@ -39,12 +39,30 @@ export const EMPTY_DB: DbState = {
   rev: 0,
 };
 
+/** Version 1 kept a birth year for companions, and the pace with the settings. */
+function agesFromBirthYear(s: DbState): DbState {
+  const year = new Date().getFullYear();
+  type Old = User["companions"][number] & { birthYear?: number };
+  return {
+    ...s,
+    users: s.users.map((u) => ({
+      ...u,
+      pace: u.pace ?? (u.settings as { pace?: Pace } | undefined)?.pace,
+      companions: u.companions.map(({ birthYear, ...c }: Old) => {
+        const age = birthYear === undefined ? undefined : year - birthYear;
+        return age !== undefined && age >= 0 && age <= 17 ? { ...c, age } : c;
+      }),
+    })),
+  };
+}
+
 export const DEMO_DB_KEY = "rovai-db";
 
 export const useDb = create<DbState>()(
   persist(() => EMPTY_DB, {
     name: DEMO_DB_KEY,
-    version: 1,
+    version: 2,
+    migrate: (saved, version) => (version < 2 ? agesFromBirthYear(saved as DbState) : saved) as DbState,
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
     // Opening another database (store/world.ts) keeps nothing from the one before.

@@ -4,6 +4,7 @@ import { accessRedirect, isPublicPath, safeNext, withNext } from "@/lib/accessRo
 import { sessionCookieOptions } from "@/lib/supabase/cookies";
 import { strength } from "@/features/auth/lib/password";
 import { TERMS_VERSION, termsStatus } from "@/features/auth/lib/terms";
+import type { RealAccount } from "@/store/world";
 import { emailSchema, newPasswordSchema, signInSchema, signUpSchema } from "@/features/auth/schemas/auth";
 
 // The simulated databases live in localStorage: a plain map stands in for it. Loaded after it exists.
@@ -17,6 +18,7 @@ Object.defineProperty(globalThis, "localStorage", {
 });
 const { hidesAccount, toServiceError } = await import("@/features/auth/lib/errors");
 const { openAccount, openDemo, useWorld } = await import("@/store/world");
+const { wizardService } = await import("@/services/wizard");
 const { useDb, writeDb } = await import("@/store/db");
 const { setDemo, useDemo } = await import("@/store/demo");
 const { ensureSeeded } = await import("@/store/actions");
@@ -91,7 +93,14 @@ test("Remember me off: the session cookie has no end date, and can still be dele
   assert.equal(sessionCookieOptions({ path: "/", maxAge: 0 }, true).maxAge, 0);
 });
 
-const account = (id: string) => ({ id, email: `${id}@example.com`, firstName: id, lastName: "Test", plan: "free" as const, terms: "ok" as const });
+const account = (id: string, profile: Partial<RealAccount["profile"]> = {}): RealAccount => ({
+  id,
+  email: `${id}@example.com`,
+  plan: "free",
+  terms: "ok",
+  onboarded: true,
+  profile: { firstName: id, lastName: "Test", interests: [], companions: [], ...profile },
+});
 
 beforeEach(() => {
   saved.clear();
@@ -99,7 +108,7 @@ beforeEach(() => {
   ensureSeeded();
 });
 
-test("each real account has its own data, apart from the demo's and from each other's", () => {
+test("each real account has its own data, apart from the demo's and from each other's", async () => {
   assert.ok(useDb.getState().trips.length > 0);
   setDemo({ today: "2027-05-21" });
 
@@ -108,7 +117,7 @@ test("each real account has its own data, apart from the demo's and from each ot
   assert.deepEqual([useDb.getState().trips, useDb.getState().docs, useDb.getState().accounts], [[], [], []]);
   assert.equal(useDb.getState().sessionUserId, "ana");
   assert.equal(useDemo.getState().today, null); // the demo's date doesn't follow her
-  writeDb((s) => ({ wizard: { destinationId: "london" } as never, users: s.users.map((u) => ({ ...u, homeAirport: "MIA" })) }));
+  writeDb((s) => ({ wizard: { destinationId: "london" } as never, users: s.users.map((u) => ({ ...u, homeAirport: "MIA", taste: { liked: ["london"], skipped: [] } })) }));
 
   openAccount(account("leo"));
   assert.equal(useDb.getState().wizard ?? null, null);
@@ -118,8 +127,22 @@ test("each real account has its own data, apart from the demo's and from each ot
   assert.deepEqual([useDb.getState().sessionUserId, useDb.getState().users], [null, []]);
 
   // Coming back keeps what she did, and shows one welcome, not one per visit.
+  // Her profile comes from Supabase, also when she changed it on another device.
+  openAccount({ ...account("ana", { homeAirport: "BOG" }), email: "new@example.com" });
+  assert.equal(useDb.getState().users[0].homeAirport, "BOG");
+  assert.deepEqual(useDb.getState().users[0].taste?.liked, ["london"]);
+
+  // A page that writes while the account is still loading waits for it: the demo's data stays as it was.
+  openDemo();
+  const demoBefore = saved.get("rovai-db");
+  useWorld.setState({ demo: false, open: false });
+  const writing = wizardService.start("lisbon");
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(saved.get("rovai-db"), demoBefore);
   openAccount({ ...account("ana"), email: "new@example.com" });
-  assert.equal(useDb.getState().users[0].homeAirport, "MIA");
+  await writing;
+  assert.equal(useDb.getState().wizard?.destinationId, "lisbon");
+  assert.equal(saved.get("rovai-db"), demoBefore);
   assert.equal(useDb.getState().users[0].email, "new@example.com");
   assert.equal(useDb.getState().notifications.length, 1);
 

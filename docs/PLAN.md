@@ -34,8 +34,8 @@ Pantalla  →  service/ de la feature
 
 | Tabla | Guarda | El viajero puede |
 |---|---|---|
-| `profiles` | Nombre, aeropuerto, estilo, intereses, onboarding terminado | Ver y editar lo suyo |
-| `companions` | Acompañantes | Ver y editar lo suyo |
+| `profiles` | Nombre, teléfono, aeropuerto, estilo, ritmo, intereses, onboarding terminado | Ver y editar lo suyo |
+| `companions` | Acompañantes, con la edad de los menores de 18 | Ver y editar lo suyo |
 | `memberships` | Plan y rol | Solo ver |
 | `consents` | Términos aceptados y fecha | Ver y agregar |
 
@@ -109,15 +109,26 @@ Cada fase es un PR, salvo la 5 y la 8, que son varios.
 - [x] **2. Supabase en local:** tablas, permisos, pruebas y conexión con Next.js.
 - [x] **3. Login:** `features/auth`. Correo con confirmación y recuperar contraseña. Google está listo, pero
       apagado hasta tener credenciales.
-- [ ] **4. Onboarding:** `features/onboarding`. Los tres pasos guardados en la base. Hoy solo se abre al
-      confirmar el correo o al aceptar los términos por primera vez; al guardar `onboarding_completed_at`,
-      quien no lo terminó podrá retomarlo. También pasa a la base lo que se edita en Personal information.
+- [x] **4. Onboarding:** `features/onboarding`. Los tres pasos guardados en la base; quien lo deja a medias lo
+      retoma al volver. También se guarda lo que se edita en Personal information, Travel companions y
+      Preferences (ritmo e intereses).
 - [ ] **5. Resto del código por features:** un PR por feature. Mover sin cambiar comportamiento. El
       último PR agrega las reglas de ESLint.
 - [ ] **6. Marca Stelaris:** quitar el selector de marca, dejar Stelaris como única y actualizar
       textos y `docs/brand/BRAND.md`. Necesita el logo definitivo.
 - [ ] **7. Pantallas internas:** decidir si `/dev/*` y el panel Demo siguen visibles en producción.
 - [ ] **8. Datos reales:** conectar viajes, wallet y mensajes, uno por uno.
+
+## Onboarding: qué hay que saber
+
+- **Ritmo:** el paso 1 pregunta las horas de actividades al día: Relaxed, menos de 4; Balanced, 5 a 7; Packed,
+  8 o más. Es el valor inicial de cada viaje. Los rangos están en `src/lib/pace.ts`.
+- **Menores de edad:** todo acompañante menor de 18 lleva su edad, sea hijo, familiar o amigo. La base guarda
+  la edad y el día en que se indicó, y con eso la app calcula la actual. Sin edad, es adulto. Son datos de
+  menores: los textos legales definitivos deben mencionarlos.
+- **Retomar:** mientras `onboarding_completed_at` esté vacío, la app lleva a `/onboarding/1` con lo ya
+  respondido. Saltar los pasos también cuenta como terminarlo.
+- **Aún en el navegador:** programas de lealtad, unidades, avisos y destinos guardados.
 
 ## Login: qué hay que saber
 

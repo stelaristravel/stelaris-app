@@ -1,25 +1,27 @@
 "use client";
 // A4 · Onboarding — PROTOTYPE_SPEC §7-A. Three short skippable steps on the dashed-route stepper:
-// 1 interests · 2 who you travel with (+ companions) · 3 home airport (pre-fills the partner flight links).
+// 1 pace, in hours a day · 2 who you travel with (+ companions, with the age of minors) · 3 home airport (pre-fills the partner flight links).
 // [Continue] · (Skip) · last step [Start planning] → Home. Answers are saved per step.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Companion, Interest, User } from "@/lib/types";
+import type { User } from "@/lib/types";
+import type { CompanionErrors } from "@/lib/companions";
 import { Button } from "@/components/Button";
-import { Chip } from "@/components/Controls";
 import { Banner, LoadingBlock, Skeleton } from "@/components/Feedback";
 import { Stepper } from "@/components/Layout";
 import { BrandLockup } from "@/components/Brand";
-import { INTERESTS } from "@/lib/labels";
 import { usersService } from "@/services/users";
 import { useAction, useQuery } from "@/services/useQuery";
 import { useDb } from "@/store/db";
 import { useUi } from "@/store/demo";
 import { AirportPicker } from "@/screens/_shared/AirportPicker";
-import { useRouteId } from "@/screens/_shared/hooks";
-import { CompanionsStep } from "./CompanionsStep";
+import { useRouteId, useToday } from "@/screens/_shared/hooks";
+import { rowErrors, savedRows } from "../lib/companionRows";
+import { onboardingService } from "../service/onboarding";
+import { CompanionsStep, rowId } from "./CompanionsStep";
+import { PaceStep } from "./PaceStep";
 
-const STEPS = ["Interests", "Companions", "Home airport"];
+const STEPS = ["Pace", "Companions", "Home airport"];
 
 export function Onboarding() {
   const router = useRouter();
@@ -54,32 +56,51 @@ export function Onboarding() {
 
 function StepBody({ step, user }: { step: number; user: User }) {
   const router = useRouter();
-  const save = useAction(usersService.saveOnboarding);
-  const finish = useAction(usersService.finishOnboarding);
+  const today = useToday();
 
   // Local answers, prefilled from what is already saved.
-  const [interests, setInterests] = useState<Interest[]>(user.interests);
-  const [style, setStyle] = useState<User["travelStyle"]>(user.travelStyle);
-  const [companions, setCompanions] = useState<Companion[]>(user.companions);
-  const [airport, setAirport] = useState<string | undefined>(user.homeAirport);
+  const [pace, setPace] = useState(user.pace);
+  const [style, setStyle] = useState(user.travelStyle);
+  const [rows, setRows] = useState(() => savedRows(user.companions, today));
+  const [errors, setErrors] = useState<Record<string, CompanionErrors>>({});
+  const [airport, setAirport] = useState(user.homeAirport);
+
+  const save = useAction(async () => {
+    if (step === 1) return onboardingService.savePace(pace);
+    if (step === 2) {
+      setRows(await onboardingService.saveCompanions(style, rows, today));
+      return true;
+    }
+    return onboardingService.saveHomeAirport(airport);
+  });
+  const finish = useAction(onboardingService.finish);
+  const error = save.error ?? finish.error;
+
+  /** Marks what's missing in the companions and goes to the first one. */
+  const companionsReady = () => {
+    const found = style && style !== "solo" ? rowErrors(rows) : {};
+    setErrors(found);
+    const first = rows.find((r) => found[r.key]);
+    if (!first) return true;
+    const field = document.getElementById(`${rowId(first.key)}-${found[first.key].name ? "name" : "age"}`);
+    field?.focus({ preventScroll: true });
+    // Centered: at the edge it would be behind the bar with the buttons.
+    field?.scrollIntoView({ block: "center" });
+    return false;
+  };
 
   const next = async (skip = false) => {
     if (!skip) {
-      const patch =
-        step === 1 ? { interests } : step === 2 ? { travelStyle: style, companions: companions.filter((c) => c.name.trim()) } : { homeAirport: airport };
-      const ok = await save.run(patch);
-      if (!ok) return;
+      if (step === 2 && !companionsReady()) return;
+      if (!(await save.run())) return;
     }
     if (step < 3) router.push(`/onboarding/${step + 1}`);
-    else {
-      await finish.run();
-      router.push("/");
-    }
+    else if (await finish.run()) router.push("/");
   };
 
-  const title = ["What do you enjoy when you travel?", "Who do you usually travel with?", "Where do you usually fly from?"][step - 1];
+  const title = ["How full do you like your days?", "Who do you usually travel with?", "Where do you usually fly from?"][step - 1];
   const body = [
-    "Pick as many as you like. We use them to suggest activities.",
+    "Hours of activities a day. You can change it on each trip.",
     "We'll set up your trips for the right number of people.",
     "We use it to pre-fill flight searches on partner sites.",
   ][step - 1];
@@ -90,25 +111,12 @@ function StepBody({ step, user }: { step: number; user: User }) {
       <p className="mt-2 text-base text-ink-2">{body}</p>
 
       <div className="mt-7 flex-1">
-        {step === 1 && (
-          <div className="flex flex-wrap gap-2.5" role="group" aria-label="Interests">
-            {INTERESTS.map((i) => (
-              <Chip
-                key={i.value}
-                selected={interests.includes(i.value)}
-                onClick={() => setInterests((cur) => (cur.includes(i.value) ? cur.filter((x) => x !== i.value) : [...cur, i.value]))}
-                className="h-10 px-4 text-base"
-              >
-                {i.label}
-              </Chip>
-            ))}
-          </div>
-        )}
-        {step === 2 && <CompanionsStep style={style} setStyle={setStyle} companions={companions} setCompanions={setCompanions} />}
+        {step === 1 && <PaceStep value={pace} onChange={setPace} />}
+        {step === 2 && <CompanionsStep style={style} setStyle={setStyle} rows={rows} setRows={setRows} errors={errors} />}
         {step === 3 && <AirportPicker value={airport} onChange={setAirport} />}
       </div>
 
-      {save.error && <Banner tone="danger" role="alert" className="mt-6">{save.error}</Banner>}
+      {error && <Banner tone="danger" role="alert" className="mt-6">{error}</Banner>}
 
       <div className="sticky bottom-0 -mx-4 mt-8 flex flex-col-reverse gap-2 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] backdrop-blur-sm sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0">
         <Button variant="ghost" onClick={() => next(true)} disabled={save.pending || finish.pending}>Skip</Button>

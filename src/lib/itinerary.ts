@@ -2,7 +2,7 @@
 // Same trip + same activities => same itinerary, so Tuesday reviews are consistent.
 import type { Activity, Destination, ItineraryDay, ItineraryItem, Trip } from "./types";
 import { eachDay, hhmmOf, minutesOf } from "./format";
-import { PACE_HOURS } from "./pace";
+import { paceMaxMinutes } from "./pace";
 
 const PER_DAY = { relaxed: 2, balanced: 3, packed: 4 } as const;
 
@@ -77,7 +77,7 @@ export function runItinerary(trip: Trip, activities: Activity[], destination: De
   // pace's hours. When no day has the hours left, the activity still goes in: a kept activity is never dropped
   // for the pace, only when every day is full.
   const buckets: Activity[][] = dates.map(() => []);
-  const maxMinutes = PACE_HOURS[trip.preferences.pace].to * 60;
+  const maxMinutes = paceMaxMinutes(trip.preferences.pace);
   const minutesIn = (i: number) => buckets[i].reduce((sum, a) => sum + a.durationMin, 0);
   const room = (i: number) => capacity[i] - buckets[i].length;
   const hasHours = (i: number, a: Activity) => buckets[i].length === 0 || minutesIn(i) + a.durationMin <= maxMinutes;

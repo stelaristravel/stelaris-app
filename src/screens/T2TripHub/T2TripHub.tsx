@@ -446,13 +446,14 @@ function EditDatesSheet({ trip, open, onClose }: { trip: TripWithDestination; op
 
 function EditTravelersSheet({ trip, open, onClose }: { trip: TripWithDestination; open: boolean; onClose: () => void }) {
   const user = useCurrentUser();
+  const today = useToday();
   const [t, setT] = useState(trip.travelers);
   const save = useAction(tripsService.update);
   const companions = user.status === "success" && user.data ? user.data.companions : [];
   const toggle = (id: string) => {
     const companionIds = t.companionIds.includes(id) ? t.companionIds.filter((x) => x !== id) : [...t.companionIds, id];
-    const childIds = (ids: string[]) => pickedChildren(companions, ids).map((c) => c.id);
-    // Same rule as the wizard: a child who's picked is counted, so they get an age field.
+    const childIds = (ids: string[]) => pickedChildren(companions, ids, today).map((c) => c.id);
+    // Same rule as the wizard: a companion under 18 who's picked is counted as a child, so they get an age field.
     const children = Math.max(t.children, childIds(companionIds).length);
     setT({ ...t, companionIds, children, childAges: agesAfterToggle(t.childAges, childIds(t.companionIds), childIds(companionIds), children) });
   };
@@ -476,7 +477,7 @@ function EditTravelersSheet({ trip, open, onClose }: { trip: TripWithDestination
       <NumberStepper label="Children" hint="Under 18" value={t.children} onChange={(children) => setT({ ...t, children, childAges: fitAges(t.childAges, children) })} />
       {t.children > 0 && (
         <div className="mt-3">
-          <ChildAgeFields idPrefix="t2" childCount={t.children} ages={t.childAges} picked={pickedChildren(companions, t.companionIds)} showErrors={showErrors} onChange={(childAges) => setT({ ...t, childAges })} />
+          <ChildAgeFields idPrefix="t2" childCount={t.children} ages={t.childAges} picked={pickedChildren(companions, t.companionIds, today)} showErrors={showErrors} onChange={(childAges) => setT({ ...t, childAges })} />
         </div>
       )}
       {companions.length > 0 && (

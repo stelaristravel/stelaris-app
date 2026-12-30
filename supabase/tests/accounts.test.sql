@@ -1,7 +1,7 @@
 -- Who can see and change what. Run with: npm run db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(30);
 
 -- Two travelers: one by email, one the way Google sends them.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -42,7 +42,7 @@ select results_eq('select first_name from public.profiles', array['Ana'], 'sees 
 select is_empty('select * from public.companions', 'does not see other people''s companions');
 select results_eq('select count(*)::int from public.memberships', array[1], 'sees only her membership');
 
-select lives_ok($$update public.profiles set home_airport = 'MIA', interests = '{food,art}', travel_style = 'family', onboarding_completed_at = now()$$,
+select lives_ok($$update public.profiles set home_airport = 'MIA', interests = '{food,art}', travel_style = 'family', pace = 'balanced', onboarding_completed_at = now()$$,
   'saves her onboarding answers');
 select is_empty($$update public.profiles set first_name = 'x' where id = '00000000-0000-0000-0000-00000000000b' returning id$$,
   'cannot edit another profile');
@@ -51,6 +51,12 @@ select throws_ok($$update public.profiles set home_airport = 'miami'$$, '23514',
 select lives_ok($$insert into public.companions (name, relation) values ('Sam', 'partner')$$, 'adds a companion');
 select throws_ok($$insert into public.companions (user_id, name, relation) values ('00000000-0000-0000-0000-00000000000b', 'x', 'friend')$$,
   '42501', null, 'cannot add a companion to someone else');
+select lives_ok($$insert into public.companions (name, relation, age) values ('Eva', 'friend', 9)$$, 'adds a friend who is under 18');
+select results_eq($$select age_on from public.companions where name = 'Eva'$$, 'select current_date', 'an age is kept with its date');
+select throws_ok($$insert into public.companions (name, relation, age) values ('x', 'child', 18)$$, '23514', null, 'only ages under 18 are kept');
+select throws_ok($$update public.companions set age_on = '2020-01-01'$$, '42501', null, 'cannot change the date of an age');
+select lives_ok($$update public.companions set age = null where name = 'Eva'$$, 'marks a companion as an adult');
+select is((select age_on from public.companions where name = 'Eva'), null, 'an adult keeps no age');
 select is_empty($$delete from public.companions where name = 'Mia' returning id$$, 'cannot remove someone else''s companion');
 
 select throws_ok($$update public.memberships set plan = 'premium'$$, '42501', null, 'cannot change her plan');

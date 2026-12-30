@@ -14,8 +14,8 @@ export const GONZALO: User = {
   interests: ["food", "culture", "nature", "history"],
   travelStyle: "partner",
   companions: [
-    { id: "c-valeria", name: "Valeria Monge", relation: "partner", birthYear: 1990 },
-    { id: "c-tomas", name: "Tomás Monge", relation: "child", birthYear: 2017 },
+    { id: "c-valeria", name: "Valeria Monge", relation: "partner" },
+    { id: "c-tomas", name: "Tomás Monge", relation: "child", age: 9 },
   ],
   loyalty: [
     { id: "l-aa", kind: "airline", program: "AAdvantage", number: "7XK 4410 93" },

@@ -50,9 +50,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // An account without the current terms can't use the app until it accepts them (Google sign-up doesn't ask).
   const termsPending = useWorld((s) => s.account !== null && s.account.terms !== "ok") && !isPublicPath(pathname) && pathname !== "/accept-terms";
+  // Then, once, the onboarding. Every step can be skipped, and leaving halfway brings it back next time.
+  const onboardingPending = useWorld((s) => s.account !== null && !s.account.onboarded) && needsSession;
+  const detour = termsPending ? withNext("/accept-terms", pathname) : onboardingPending ? "/onboarding/1" : null;
   useEffect(() => {
-    if (termsPending) router.replace(withNext("/accept-terms", pathname));
-  }, [termsPending, router, pathname]);
+    if (detour) router.replace(detour);
+  }, [detour, router]);
 
   // Signed-out visitors go to Welcome. With real accounts proxy.ts already did it.
   // A scenario switch from the Demo panel navigates on its own: don't race it.
@@ -85,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  if (termsPending) return null;
+  if (detour) return null;
 
   if (bare) {
     return (

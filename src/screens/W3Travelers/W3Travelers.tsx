@@ -1,26 +1,29 @@
 "use client";
 // W3 · Travelers — PROTOTYPE_SPEC §7-C. Steppers for adults (min 1) and children, saved companions as chips,
-// (+ Add companion) → sheet with name and relation. Every child needs an age before [Next: preferences].
+// (+ Add companion) → sheet with name, relation and age. Every child needs an age before [Next: preferences].
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { draftErrors, isMinor, newDraft, toInput, type CompanionErrors } from "@/lib/companions";
 import type { Companion } from "@/lib/types";
 import { Button } from "@/components/Button";
 import { Chip, NumberStepper } from "@/components/Controls";
-import { Input, Label } from "@/components/Field";
+import { CompanionFields } from "@/components/CompanionFields";
 import { Banner } from "@/components/Feedback";
 import { Sheet } from "@/components/Overlay";
 import { agesAfterToggle, agesError, fitAges, missingAges } from "@/lib/ages";
-import { RELATIONS, relationLabel, travelersLabel } from "@/lib/labels";
+import { relationLabel, travelersLabel } from "@/lib/labels";
 import { usersService } from "@/services/users";
 import { useAction } from "@/services/useQuery";
 import { ChildAgeFields, childAgeId, pickedChildren } from "../_shared/ChildAges";
+import { useToday } from "../_shared/hooks";
 import { useRequireDestination, useWizard, WizardFrame } from "../_shared/Wizard";
 
 export function W3Travelers() {
   const router = useRouter();
   const { draft, set, me } = useWizard();
+  const today = useToday();
   const ready = useRequireDestination(draft);
   const [adding, setAdding] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -30,11 +33,13 @@ export function W3Travelers() {
 
   const toggle = (c: Companion) => {
     const companionIds = draft.companionIds.includes(c.id) ? draft.companionIds.filter((x) => x !== c.id) : [...draft.companionIds, c.id];
-    // The counts never drop below who's picked: you + adult companions, and child companions.
-    const picked = companions.filter((x) => companionIds.includes(x.id));
-    const kids = picked.filter((x) => x.relation === "child").length;
+    // The counts never drop below who's picked: you + adult companions, and companions under 18.
+    // One just added may not be in `companions` yet.
+    const known = [...companions.filter((x) => x.id !== c.id), c];
+    const picked = known.filter((x) => companionIds.includes(x.id));
+    const kids = picked.filter((x) => isMinor(x, today)).length;
     const children = Math.max(draft.children, kids);
-    const childIds = (ids: string[]) => pickedChildren([...companions, c], ids).map((x) => x.id);
+    const childIds = (ids: string[]) => pickedChildren(known, ids, today).map((x) => x.id);
     set({
       companionIds,
       adults: Math.max(draft.adults, 1 + picked.length - kids),
@@ -65,7 +70,7 @@ export function W3Travelers() {
         <NumberStepper label="Children" hint="Under 18" value={draft.children} max={8} onChange={(children) => set({ children, childAges: fitAges(draft.childAges, children) })} />
         {draft.children > 0 && (
           <div className="py-4">
-            <ChildAgeFields idPrefix="w3" childCount={draft.children} ages={draft.childAges} picked={pickedChildren(companions, draft.companionIds)} showErrors={showErrors} onChange={(childAges) => set({ childAges })} />
+            <ChildAgeFields idPrefix="w3" childCount={draft.children} ages={draft.childAges} picked={pickedChildren(companions, draft.companionIds, today)} showErrors={showErrors} onChange={(childAges) => set({ childAges })} />
           </div>
         )}
       </div>
@@ -103,19 +108,19 @@ export function W3Travelers() {
 }
 
 function AddCompanionForm({ onAdded }: { onAdded: (c: Companion) => void }) {
-  const [name, setName] = useState("");
-  const [relation, setRelation] = useState<Companion["relation"]>("partner");
-  const [error, setError] = useState<string>();
+  const [draft, setDraft] = useState(() => newDraft("partner"));
+  const [errors, setErrors] = useState<CompanionErrors>({});
   const add = useAction(usersService.addCompanion);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError("Enter their name.");
-      document.getElementById("w3-name")?.focus();
+    const next = draftErrors(draft);
+    setErrors(next);
+    if (next.name || next.age) {
+      document.getElementById(next.name ? "w3-new-name" : "w3-new-age")?.focus();
       return;
     }
-    const c = await add.run({ name, relation });
+    const c = await add.run(toInput(draft));
     if (c) {
       toast.success(`${c.name} added to this trip and your companions.`);
       onAdded(c);
@@ -124,18 +129,7 @@ function AddCompanionForm({ onAdded }: { onAdded: (c: Companion) => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <Input id="w3-name" label="Name" autoComplete="off" value={name} error={error} onChange={(e) => setName(e.target.value)} />
-      <div>
-        <Label htmlFor="w3-rel">Relation</Label>
-        <select
-          id="w3-rel"
-          value={relation}
-          onChange={(e) => setRelation(e.target.value as Companion["relation"])}
-          className="h-11 w-full rounded-sm border border-line-strong bg-surface px-3 text-base text-ink outline-none focus:border-olive-500 focus:ring-[3px] focus:ring-olive-200"
-        >
-          {RELATIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-        </select>
-      </div>
+      <CompanionFields idPrefix="w3-new" value={draft} errors={errors} onChange={setDraft} />
       {add.error && <Banner tone="danger" role="alert">{add.error}</Banner>}
       <Button type="submit" block loading={add.pending}>Add companion</Button>
     </form>

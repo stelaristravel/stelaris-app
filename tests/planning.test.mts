@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { agesAfterToggle, agesError, agesSummary, fitAges, missingAges } from "@/lib/ages";
-import { PACE_HOURS, nearestPace, stepPace } from "@/lib/pace";
+import { PACE_HOURS, PACE_ORDER, nearestPace, paceHours, paceMaxMinutes, stepPace } from "@/lib/pace";
 import { runItinerary } from "@/lib/itinerary";
 import { activitiesFor, activityById } from "@/mocks/activities";
 import { destinationById } from "@/mocks/destinations";
@@ -27,8 +27,9 @@ test("ages follow the number of children and the saved child they belong to", ()
 });
 
 test("pace: ranges, slider points and the nearest one", () => {
-  assert.deepEqual(PACE_HOURS, { relaxed: { from: 3, to: 4 }, balanced: { from: 5, to: 6 }, packed: { from: 8, to: 10 } });
+  assert.deepEqual(PACE_HOURS, { relaxed: { from: 3, to: 4 }, balanced: { from: 5, to: 7 }, packed: { from: 8, to: 10 } });
   assert.deepEqual([3, 4, 5, 6, 7, 8, 10].map(nearestPace), ["relaxed", "relaxed", "balanced", "balanced", "packed", "packed", "packed"]);
+  assert.deepEqual(PACE_ORDER.map(paceHours), ["Less than 4 hours", "5–7 hours", "8 hours or more"]);
   assert.equal(stepPace("relaxed", -1), "relaxed");
   assert.equal(stepPace("balanced", 1), "packed");
 });
@@ -40,11 +41,10 @@ test("re-running keeps every chosen activity once, and rests within the pace whe
     const ids = days.flatMap((d) => d.items.flatMap((i) => (i.activityId ? [i.activityId] : [])));
     assert.equal(new Set(ids).size, ids.length, "no repeats");
     assert.deepEqual([...ids].sort(), [...trip.likedActivityIds].sort());
-    const { to } = PACE_HOURS[trip.preferences.pace];
     for (const d of days) {
       const own = d.items.filter((i) => i.activityId);
-      const hours = own.reduce((h, i) => h + activityById(i.activityId!)!.durationMin / 60, 0);
-      assert.ok(own.length <= 1 || hours <= to, `${trip.id} ${d.date}: ${hours} h`);
+      const minutes = own.reduce((m, i) => m + activityById(i.activityId!)!.durationMin, 0);
+      assert.ok(own.length <= 1 || minutes <= paceMaxMinutes(trip.preferences.pace), `${trip.id} ${d.date}: ${minutes} min`);
     }
   }
 });

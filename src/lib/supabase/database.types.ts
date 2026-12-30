@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "companions": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"relation": Database["public"]['Enums']["companion_relation"],"updated_at": string,"user_id": string
+                    "age": number | null,"age_on": string | null,"created_at": string,"id": string,"name": string,"relation": Database["public"]['Enums']["companion_relation"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"relation": Database["public"]['Enums']["companion_relation"],"updated_at"?: string,"user_id"?: string
+                    "age"?: number | null,"age_on"?: string | null,"created_at"?: string,"id"?: string,"name": string,"relation": Database["public"]['Enums']["companion_relation"],"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"relation"?: Database["public"]['Enums']["companion_relation"],"updated_at"?: string,"user_id"?: string
+                    "age"?: number | null,"age_on"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"relation"?: Database["public"]['Enums']["companion_relation"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -49,14 +49,14 @@ export type Database = {
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"first_name": string,"home_airport": string | null,"id": string,"interests": (Database["public"]['Enums']["interest"])[],"last_name": string,"onboarding_completed_at": string | null,"phone": string | null,"travel_style": Database["public"]['Enums']["travel_style"] | null,"updated_at": string
+                    "created_at": string,"first_name": string,"home_airport": string | null,"id": string,"interests": (Database["public"]['Enums']["interest"])[],"last_name": string,"onboarding_completed_at": string | null,"pace": Database["public"]['Enums']["travel_pace"] | null,"phone": string | null,"travel_style": Database["public"]['Enums']["travel_style"] | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"first_name"?: string,"home_airport"?: string | null,"id": string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
+                    "created_at"?: string,"first_name"?: string,"home_airport"?: string | null,"id": string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"pace"?: Database["public"]['Enums']["travel_pace"] | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"first_name"?: string,"home_airport"?: string | null,"id"?: string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
+                    "created_at"?: string,"first_name"?: string,"home_airport"?: string | null,"id"?: string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"pace"?: Database["public"]['Enums']["travel_pace"] | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -70,7 +70,7 @@ export type Database = {
             [_ in never]: never
           }
           Enums: {
-            "account_role": "traveler"|"advisor"|"admin","companion_relation": "partner"|"child"|"friend"|"family"|"colleague","consent_document": "terms"|"privacy","interest": "food"|"culture"|"nature"|"nightlife"|"wellness"|"adventure"|"shopping"|"history"|"art"|"beaches","membership_plan": "free"|"member"|"premium","travel_style": "solo"|"partner"|"family"|"friends"
+            "account_role": "traveler"|"advisor"|"admin","companion_relation": "partner"|"child"|"friend"|"family"|"colleague","consent_document": "terms"|"privacy","interest": "food"|"culture"|"nature"|"nightlife"|"wellness"|"adventure"|"shopping"|"history"|"art"|"beaches","membership_plan": "free"|"member"|"premium","travel_pace": "relaxed"|"balanced"|"packed","travel_style": "solo"|"partner"|"family"|"friends"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -186,7 +186,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_role": ["traveler", "advisor", "admin"],"companion_relation": ["partner", "child", "friend", "family", "colleague"],"consent_document": ["terms", "privacy"],"interest": ["food", "culture", "nature", "nightlife", "wellness", "adventure", "shopping", "history", "art", "beaches"],"membership_plan": ["free", "member", "premium"],"travel_style": ["solo", "partner", "family", "friends"]
+            "account_role": ["traveler", "advisor", "admin"],"companion_relation": ["partner", "child", "friend", "family", "colleague"],"consent_document": ["terms", "privacy"],"interest": ["food", "culture", "nature", "nightlife", "wellness", "adventure", "shopping", "history", "art", "beaches"],"membership_plan": ["free", "member", "premium"],"travel_pace": ["relaxed", "balanced", "packed"],"travel_style": ["solo", "partner", "family", "friends"]
           }
         }
 } as const

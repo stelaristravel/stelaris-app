@@ -84,7 +84,7 @@ The **Notifications** bell sits in the top header, with a clay dot when there ar
 ```ts
 type Plan = 'free' | 'member' | 'premium';
 type User = { id; firstName; lastName; email; avatarUrl?; homeAirport?: string; plan: Plan; interests: Interest[]; companions: Companion[]; loyalty: LoyaltyProgram[] };
-type Companion = { id; name; relation: 'partner'|'child'|'friend'|'family'|'colleague'; birthYear? };
+type Companion = { id; name; relation: 'partner'|'child'|'friend'|'family'|'colleague'; age?; ageOn? }; // age only under 18, as of ageOn
 type Interest = 'food'|'culture'|'nature'|'nightlife'|'wellness'|'adventure'|'shopping'|'history'|'art'|'beaches';
 type Destination = { id; city; country; countryCode; airportCode; heroPhoto; advisoryLevel: 1|2|3|4; coords: [x:number, y:number] /* 0–1 on the stylized map */ };
 type Activity = { id; destinationId; title; area: string; category: Interest; durationMin: number; opens?: string; closes?: string; photo; blurb; priceHint?: '$'|'$$'|'$$$'; coords: [number, number] };
@@ -207,8 +207,8 @@ Notation: **[Primary]**, [Secondary], (ghost/link). “→” = where it goes / 
   - (Back to sign in) → A1.
 
 **A4 · Onboarding (3 short steps)** `/onboarding/:step`, all skippable. Uses the stepper with the dashed route line.
-1. **“What do you enjoy when you travel?”:** interest chips (multi-select, min 0).
-2. **“Who do you usually travel with?”:** Solo / Partner / Family / Friends, plus optionally adding companions’ names.
+1. **“How full do you like your days?”:** pace in hours of activities a day. Relaxed (less than 4), Balanced (5–7) or Packed (8 or more). It’s the starting pace of each trip.
+2. **“Who do you usually travel with?”:** Solo / Partner / Family / Friends, plus optionally adding companions: name, relation and age. Anyone under 18 needs their age, whatever the relation; “18 or over” for the rest.
 3. **“Where do you usually fly from?”:** airport search by country, city, airport or code (mock list of main airports). It pre-fills the partner flight links.
 
 - **Buttons:** **[Continue]** · (Skip) · last step **[Start planning]** → Home.
@@ -255,14 +255,14 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Content:**
   - steppers for adults (min 1) and children;
   - saved companions as selectable chips;
-  - (+ Add companion) → sheet with name and relation;
+  - (+ Add companion) → sheet with name, relation and age. Anyone under 18 counts as a child;
   - an age for each child, required.
 - **Buttons:** **[Next: preferences]**. It doesn’t continue while an age is missing; it says how many and marks each one.
 
 **W4 · Preferences** `/trips/new/preferences`
 - **Content:**
-  - interests (pre-filled from onboarding);
-  - pace: a slider that adds hours to the right. Relaxed 3–4 h, Balanced 5–6 h, Packed 8–10 h of activities a day; the slider points are 3, 5 and 8 h;
+  - interests (pre-filled from the profile);
+  - pace (pre-filled from onboarding): a slider that adds hours to the right. Relaxed less than 4 h, Balanced 5–7 h, Packed 8 h or more of activities a day; the slider points are 3, 5 and 8 h;
   - budget: $ / $$ / $$$. The middle one is “A mix of both”: some street food and free sights combined with tasting menus and private tours.
 - **Buttons:** **[Start swiping]** → S1 screen (creates a `draft` trip).
 

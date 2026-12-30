@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { withNext } from "@/lib/accessRoutes";
 import { useWorld, type RealAccount } from "@/store/world";
 import { MESSAGES, ServiceError } from "@/services/core";
+import { loadProfile } from "@/services/profile";
 import { hidesAccount, toServiceError } from "../lib/errors";
 import { TERMS_VERSION, termsStatus } from "../lib/terms";
 import type { AuthProvider } from "../types/auth";
@@ -114,21 +115,22 @@ export async function loadAccount(): Promise<RealAccount | null> {
   }
   const id = data.claims.sub;
   const [profile, membership, consents] = await Promise.all([
-    supabase.from("profiles").select("first_name, last_name").eq("id", id).maybeSingle(),
+    loadProfile(id),
     supabase.from("memberships").select("plan").eq("user_id", id).maybeSingle(),
     supabase.from("consents").select("document, version").eq("user_id", id),
   ]);
-  if (profile.error || membership.error || consents.error) throw new ServiceError("forced", MESSAGES.forced);
-  if (!profile.data) {
+  if (membership.error || consents.error) throw new ServiceError("forced", MESSAGES.forced);
+  if (!profile) {
     // The account was deleted, but its session hadn't expired yet.
     await supabase.auth.signOut({ scope: "local" });
     return null;
   }
+  const { onboarded, ...saved } = profile;
   return {
     id,
     email: data.claims.email ?? "",
-    firstName: profile.data.first_name,
-    lastName: profile.data.last_name,
+    profile: saved,
+    onboarded,
     plan: membership.data?.plan ?? "free",
     terms: termsStatus(consents.data),
   };
