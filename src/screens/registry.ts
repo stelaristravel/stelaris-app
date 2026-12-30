@@ -32,7 +32,7 @@ export const SCREENS: ScreenMeta[] = [
   { id: "A1-S", title: "Sign in", route: "/sign-in", sample: "/sign-in", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "wrong-password"], component: "SignIn" },
   { id: "A2", title: "Create account", route: "/sign-up", sample: "/sign-up", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "errors", "check-email"], component: "SignUp" },
   { id: "A3", title: "Forgot password", route: "/forgot-password", sample: "/forgot-password", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["default", "sent", "link-expired"], component: "ForgotPassword" },
-  { id: "A4", title: "Onboarding", route: "/onboarding/[step]", sample: "/onboarding/1", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["step-1", "step-2", "step-3"], component: "A4Onboarding" },
+  { id: "A4", title: "Onboarding", route: "/onboarding/[step]", sample: "/onboarding/1", group: "A · Access", spec: "§7-A", phase: 2, chrome: "access", states: ["step-1", "step-2", "step-3"], component: "Onboarding" },
   { id: "A5", title: "Confirm email", route: "/confirm-email", sample: "/confirm-email", group: "A · Access", spec: "PLAN 3", phase: 2, chrome: "access", states: ["default", "link-expired"], component: "ConfirmEmail" },
   { id: "A6", title: "New password", route: "/reset-password", sample: "/reset-password", group: "A · Access", spec: "PLAN 3", phase: 2, chrome: "access", states: ["default"], component: "NewPassword" },
   { id: "A7", title: "Accept terms", route: "/accept-terms", sample: "/accept-terms", group: "A · Access", spec: "PLAN 3", phase: 2, chrome: "access", states: ["default"], component: "AcceptTerms" },
