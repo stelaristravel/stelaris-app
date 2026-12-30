@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "rovai-prototype",
+      "name": "stelaris-app",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "stelaris/prototype", "run", "dev", "--", "--port", "3100"],
+      "runtimeArgs": ["run", "dev", "--", "--port", "3100"],
       "port": 3100
     }
   ]

@@ -1,0 +1,326 @@
+/* Look for classes in src/ only: the repo root also holds docs/ and .claude/. */
+@import "tailwindcss" source("../");
+@import "./brand-tokens.css";
+
+/* Map the next/font families (layout.tsx) onto the brand font tokens (BRAND §5).
+   The fallbacks repeat brand-tokens.css so the stack degrades the same way. */
+@theme {
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Shimmer for skeletons (BRAND §8). */
+  /* Constant motion is linear. Animates `translate` (not transform) so it replaces the resting
+     -translate-x-full instead of stacking on it; with reduced motion the highlight stays parked off-block. */
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    0% { translate: -100% 0; }
+    100% { translate: 100% 0; }
+  }
+
+  /* Typing dots in threads: opacity only, a cycle short enough for the 160ms offsets to read as a wave. */
+  --animate-typing: typing 1.2s var(--ease-in-out-soft) infinite;
+  @keyframes typing {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+
+  /* WL2 “Reading your document…”: a soft line passes over the thumbnail. */
+  --animate-scan: scan 1.4s var(--ease-in-out-soft) infinite alternate;
+  @keyframes scan {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(calc(var(--scan-h, 160px) - 100%)); }
+  }
+}
+
+/* Hover effects only where a real pointer can hover (no sticky hover after a tap). */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/* Reduced motion: the brand rule shortens animations to 0.01ms; infinite ones must also stop, or a spinner
+   would flash a random frame on every paint. */
+/* Stagger (BRAND §11): when a screen's tiles or list rows arrive, they rise 8px and fade in one after another,
+   40ms apart, at most 6 steps. Backwards fill: before its turn an item waits invisible, but if the animation
+   never runs everything is simply there. Interaction is never blocked. */
+.stagger-in > * { animation: rise-in 420ms var(--ease-soft) backwards; }
+.stagger-in > :nth-child(2) { animation-delay: 40ms; }
+.stagger-in > :nth-child(3) { animation-delay: 80ms; }
+.stagger-in > :nth-child(4) { animation-delay: 120ms; }
+.stagger-in > :nth-child(5) { animation-delay: 160ms; }
+.stagger-in > :nth-child(n + 6) { animation-delay: 200ms; }
+@keyframes rise-in { from { opacity: 0; translate: 0 8px; } }
+
+/* Photos arrive softly: a short fade with a hint of settle instead of popping in (FadeImage). */
+.photo-in { transition: opacity 500ms var(--ease-soft), scale 700ms var(--ease-soft); }
+.photo-in[data-loaded="false"] { opacity: 0; scale: 1.03; }
+
+/* Confirmation check (ConfirmCheck): the ring settles in, then the tick draws itself.
+   Both rest at their final state and use backwards fill, so if the animation never runs the check is still there. */
+.confirm-ring { animation: confirm-ring var(--duration-base) var(--ease-soft) backwards; }
+.confirm-tick { stroke-dasharray: 1; stroke-dashoffset: 0; animation: confirm-tick 280ms var(--ease-soft) 120ms backwards; }
+@keyframes confirm-ring { from { opacity: 0; scale: 0.6; } }
+@keyframes confirm-tick { from { stroke-dashoffset: 1; } }
+@keyframes confirm-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-iteration-count: 1 !important;
+  }
+  /* No scaling or drawing: the check just fades in. */
+  .confirm-ring, .confirm-tick { animation: confirm-fade var(--duration-base) linear backwards; }
+  /* Lists and photos: fade only, no rise or settle. */
+  .stagger-in > * { animation-name: confirm-fade; }
+  .photo-in[data-loaded="false"] { scale: 1; }
+}
+
+/* Motion durations from brand tokens (BRAND §11): Tailwind v4 has no duration namespace. */
+@utility duration-fast { transition-duration: var(--duration-fast); }
+@utility duration-base { transition-duration: var(--duration-base); }
+@utility duration-slow { transition-duration: var(--duration-slow); }
+
+/* Touch target floor (BRAND §12: ≥ 44px) for controls that are visually smaller: an invisible
+   hit area centred on the control, at least 44 × 44, without changing the layout. */
+@utility hit-44 {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+
+/* Semantic z-index scale (no arbitrary 999s). */
+@utility z-sticky { z-index: 20; }
+@utility z-nav { z-index: 30; }
+@utility z-demo { z-index: 40; }
+@utility z-overlay { z-index: 50; }
+@utility z-toast { z-index: 60; }
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--color-line-strong) transparent;
+    /* Keyboard focus and in-page jumps stop above the mobile bottom nav, not under it. */
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 1024px) {
+    html { scroll-padding-bottom: 1.5rem; }
+  }
+  body {
+    min-height: 100dvh;
+    font-feature-settings: "ss01" 0;
+  }
+  /* Fraunces optical size follows the rendered size. */
+  h1, h2, h3, .font-display { font-optical-sizing: auto; }
+  ::placeholder { color: var(--color-ink-3); opacity: 1; }
+  input, textarea, select { caret-color: var(--color-olive-600); }
+  a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  /* Mobile inputs at 16px so iOS doesn't zoom the page. */
+  input, textarea, select { font-size: max(16px, 1em); }
+  dialog::backdrop { background: transparent; }
+  [hidden] { display: none !important; }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  /* Photo grade: slightly desaturated and clean, to sit with the navy (BRAND §9). */
+  .photo-grade { filter: saturate(0.88) contrast(1.02); }
+}
+
+/* ==========================================================================
+   Landing v1.1 additions (APP_HANDOFF.md, Dec 14 2026)
+   ========================================================================== */
+
+/* Page background ("horizon", §4.1): a soft glow rising from the bottom of the screen,
+   with ONE paper grain on top (the landing's 64px data:image/png;base64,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). Static: never animated, never under a
+   full-screen backdrop-filter. Text never sits on it directly: it is always inside a tile. */
+html { background-color: var(--color-paper); }
+body { position: relative; isolation: isolate; background-color: var(--color-paper); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(128% 76% at 50% 6%, var(--color-paper) 46%, transparent 86%),
+    radial-gradient(118% 62% at 50% 106%, var(--bg-horizon-core) 0%, var(--bg-horizon-mid) 44%, transparent 78%),
+    radial-gradient(62% 50% at 8% 96%, var(--bg-horizon-side) 0%, transparent 72%),
+    radial-gradient(62% 50% at 92% 96%, var(--bg-horizon-side) 0%, transparent 72%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0.05; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAAMHklEQVR42lXZz3mkRrcG8F+3vffzyHutCkKwvhCAFMYOAToEe0IAbggehwCEcK0QoFK4nULfRR2Y+aTFaFrdqKrOe94/p27vjcnqgUVncZiRkSSsJqvVDY0NjWwxO7CB3izJFh0Wk8EqeWgwGCSbhGw0O7SoMN9ltRkvnV6n0soWuwWbmxY3iz4WtcmyNR5HMuPQGzQWA1ar1WiySbLWKGP00JpQmc3S7Z1kMciyXRerK7vOJoNFLUkmdTyGSRXnxC7rNLKkslp0WsxIevCwW1Umk9r3r+anX/jNQ2uTfPGvp5unBzZ/+vDhPxI+8cVswFdvfjdrtN48vPnwu2RTGTzNPn341Pjbwz+yL/6QzVq/+teb36LIzztajRm92uZhNiFbrGqDBW2seLKasQYCDq3dbHbIWpOEUQKtVRtIYtJYTVoMdknW395fbnqtpMYrwJb1Hna10UOSpXhg9rJKailKUKBZytibNTaNyiHrVTrwcqi93DSYoqzb3U3SOmSj3qo3yvFoGrNdDuQf+usU9qjwIser/XVK59J6D5PGHqBr3DQ2W/y+1f/0S+OLr54+fAZwNr3s059m2eR3f3uTPf0j+9s3T7/6xNPmm6en//PVpzcsslX2l29+9WnyzTdPbwYf/vVF9uaQvflVutvQyzrMWlnrgSTborO7eKW8L2utepVkNEry1ROVWhcAy2YMsdvs0EXL9ja7CY+7Pjp612KVtXZHHGEBS9JEWZJFbw72yLHkPeCXA3yjXo094Nuj8dBEu9PorFbLPR4x6qxRxWR205qtBp0tGG82ywYPvR2NJKstOkknWVSBm7KQVbJ6Xdy6meyxmSRJjtt7wWyWNVoPjdYcb6gcNqM2yGO50J8s6mDG8/2HycNo1nvEslpH0LXYHMkWBX1Id61ksEhR+2yNzs9mq97j+nBS2+MhncaotXroJb3VgNmijf2JxaarNEkbnJLNRkoJOnW83MtysHnSuBGyIaA2WO2XtKwqPCQP3QXFTjbLstaivZr6YcOD2MZDf9c6NJitdkkv2SyyTWWUJDcsXm4WWWVAjoOc7JItasvLIGsckh21WTJpjJooQoHoofG4W1VXlTqrWYVkl6wqD330Q2vX6eNYMw6bFYfFavPCatBgk9RqjBadLfZfgEnrJku3912tt5oMkiG4vlDyfilXkuSQ3zWo9vzMptHi4WWwBgP2OAxxWrtOG+iqvbS2Qtl3tWSVgsMms2QP/a+NWJADI8W6jAazpI0+H6wqozWa+iE5MAUpjYbolzr+XsFU4q6JPzDJwQhnOYpraUxhJBaLjMGs09hUWq1RJxsMOo3+Qn8f59d6mAzacAiLw6a3OFS39yXostiq047UXg5dHF8dRquSPEL/Gq0cXb6rNTZ7aFylt5plvcktFDUFQlZtnAH5p1+++ebN01++WK0ms3+Rffjqf/FU+cvgw4zWp2xUyVYfPvW+SbInnnqbzSH7W+vhzaaK3735RGXVypKn3+6h/klnNclqyWYy6yR1VL2NBirWYiGMy6QJ29EGwtvgukrnQNZb5ZCg2WrWhw1sbbf3xRq2sdM75BMeofxMoeKFfkeV6apnIaRDFaXa5XCTJ/EuBqshjAp7ALMsq/9ZZzRLVr3J5BEcdzZfZbg6vzNeUn3azgLgw6DGqnUQlDvI8erh5SaFkqbL4vX3ePgmm93iz6fohTXWnmRTHHzRiVbSShYwq+Lnh062WEwB6HKWm1tsbMZy/Sbf3kdrkOp59GcBEjZjeIQULo9ZH3svzRasrg33l8LCtQ5VVDyb7QZbdMOph3PJBTm4r4l0QB1L6X9Yd2G/Qi8utixyvOj08e8YRrSJJ8yXRzxFaYxmzvJdkvThdM831ISd7gO3JxsucegkN3sUgAm9Pkz8YLGHtW/DiLSyJjSm4GgtWvAKreuuhCN2+j33DGHIU9iMKez6iEpruDpFYONx0ZdIm5NBH36h08tFAO5avK62O03kFC3Uo9NfoKllWW00azzMDpXjouzip1qN2miMiFpEvrWaw/4U0G7au2x001nUl81odbImGOukn94i2a9CCQfQ26ItlyCjWg6qmnV61bUtWluc6GA0396XgNQpvo1KMl9hu8hHCeNV+GZGOQ66izw8mCJ85MuWF7C9VP/lAxet9nzXT7988c2o8mmOfwd/eLuYe/QMGtp8mD0lT5sPb7Jvcgjvfyx+982HwZtPv5n8IXn6kPyPMYxPcdurXMLOHaPKodHEAQ766PfiEYrxPKPZ2furhzaUsdVJGCJlrGFNFsmoMxg9Ik3PIeqRIm7vAiAFBYUDljBNUxBtCtR/j6KXrY7D3VXWoPXSLdkg21Xhfn7srFLuXjLfNZFwep2XbNDrIqJsMaSof3D1Q6Cilb1kldFodtMFa5LUDoxqlc34g10vQK7PuPJzcFXhp8KFm90Qs47bteo2xjJHHHqxF00QcxNMV8pTBT+0EWnm0NgyyslqL1MhpLsjGC9FeCpvHSJ8JLsjxGmKxWbJTR1SxawJ3jgC4UNgPkcfTVecOf3gKXvj3e0Sl0NjCR2cIm60YVMqg8FitZj0kiYeUUBcWySbOjIwU0zD+ggq5bNtLKPwTePxc+x8tKriw+VRmz0AuIbXq3T6AI/YfReCI5i/UFZlU6lCZ12McgSGCg1li/oeR/OQzQaN1qC2GK3h9qk1OCKqF9PZXtgpgabMEbrgzT1UYb92vGMzGEwOnaMMhX4mQFOosg2/3wWDLVc8LxVNV7Z7BD2vVumS6CWCWXaYQ/cWnSx7xbtSaOaiKxOS9IORyJH5+ghjQxzvGGyYAwHnxLAN23HOi7pgikMVu991JslwAW+w6tzUFts9WK/k4ikmI65Z52S16K2SKs5mNUUZSp8MkYTn2F8pXEkVEw5HzB/KuGuItE2tub2nGKJ0kV5SuP/5mgyvXMO7stAjQnsf3qELXmyu9iuT4yGKtP3XnDlrVOGqp7tsNQcTTmE789Umu0HrFh1cnHCyaVVWs84t4udssWm8THbtxQ3zZVOaoLNd5Qi67sqIpjD6y2COhiw1e6liMZPJpndowxl3YT63cDhFqPdrcHPuVGhAE9xa0NOjtuvuqmAp0QFzfOAWrm0PYsrXvIAh+mG0SY6oe3lHo3eE48llIm7R2EzR0HN8v9SWe/iX6pqLlNoeksMQxNPHMbeXS95lOc4iayN+J7PN4WY2RORtbJfl6TWmQNLhprGWEpzWvMSlxWAKKW7DFXSRasR07DSng8MajDhec+EzU81XT5VAVrJXDj3oKZZsvULWHi7wiFFbH5Pi0+uXGFumKM0VL3LwRqeN/80XI5TpwG6OoCYsi7NTbu+8rOFlzun2CaXzawlB6YMn51D4E4RTZOAtvHQXgXUKqC6mHxr0tPjZorsbVTENbC1BrLXRcpnLQktLxIqTBR6h/L30w9SsPCPF6LZQ7u7QWrxiHpccQX+D8fa+GK601gTCF12QRRm03/SEQpzWrI/w+bAH/ucYRp3XG0d0Vo7QPsf0uL5OctV/n5Kd/X6ElW7DD04RUUuaG67+b+NObAuOewVd5TD0ZXJ8RC7olIuR+XKEReJziWYlmK1BpsX3fp/+nFPwc1D3uILrHD8V0i2xdYm7lzGMWGm8SY62nq88ya76WRus1gUHtB6SWXNNtUuDuaS0EFVJ01XoW/aKEh0X4x/ai7Jz3MbU6C+lqVS3dz/cCuUQjUI936deQnrXH1RCTA3yRbBzDHUmq+4q0hrz5vIXzpKKTNXd3vvrhu/7XMdFzcWU1BeZTBEwzxuhE3TzdfHhasv2uqTaLn1o4xSa6LDqp1/+9qH1r8mbT7uvvqhMniZfffV04InDU/LN35JP/HMJzdPTXw6fkqdvV1M+ZU9veMPT5GGW/KlzePrQ3tUhP2WoVmads9rhCLp0uf3sIes84hZgifHGpLluis675e/yluP7HOGcNwu9w3R7P5U+h2P7fj9y3v/NwQv5Bwo9OW1yu3iuMGAfoS7Hwvtr3FPwUF7ZrSWo3GVDXDF3xoiPpDAUmzm6ZJNiUlZuz5q4rhiD9dPl91erLU6tbGaKoDdFMmpi+rZofo7HC1Zbrmu2yRDceOal4RKY/vI5W8CvjB3KfOiI4dUaz+iDWwWDdBfMB/n/ARGDeX9b7dIwAAAAAElFTkSuQmCC"); background-size: 64px 64px;
+}
+
+/* Tile washes (§4.2, as on the landing): two soft watercolor tints behind a card's content. Almost every
+   card gets one (.tile-wash-auto), cycling sand → olive → mist → clay → slate by position, so cards side by
+   side never share a tint. A card inside a washed card stays plain. Never on rows, inputs, buttons, chips,
+   sheets or toasts. Static. In the components layer, so position utilities (sticky, absolute) still win. */
+@layer components {
+  :root {
+    --wash-bg-sand:
+      radial-gradient(78% 92% at 18% 22%, var(--wash-sand-1) 0%, var(--wash-sand-1b) 46%, transparent 78%),
+      radial-gradient(64% 72% at 86% 84%, var(--wash-sand-2) 0%, transparent 74%);
+    --wash-bg-olive:
+      radial-gradient(76% 94% at 80% 24%, var(--wash-olive-1) 0%, var(--wash-olive-1b) 48%, transparent 78%),
+      radial-gradient(66% 74% at 16% 82%, var(--wash-olive-2) 0%, transparent 74%);
+    --wash-bg-mist:
+      radial-gradient(84% 90% at 50% 18%, var(--wash-mist-1) 0%, var(--wash-mist-1b) 50%, transparent 80%),
+      radial-gradient(64% 68% at 82% 86%, var(--wash-mist-2) 0%, transparent 76%);
+    --wash-bg-clay:
+      radial-gradient(76% 90% at 22% 76%, var(--wash-clay-1) 0%, var(--wash-clay-1b) 48%, transparent 78%),
+      radial-gradient(64% 72% at 84% 20%, var(--wash-clay-2) 0%, transparent 74%);
+    --wash-bg-slate:
+      radial-gradient(76% 92% at 78% 26%, var(--wash-slate-1) 0%, var(--wash-slate-1b) 48%, transparent 78%),
+      radial-gradient(62% 70% at 18% 84%, var(--wash-slate-2) 0%, transparent 74%);
+    --wash-bg-dark:
+      radial-gradient(78% 88% at 82% 18%, var(--wash-dark-1) 0%, var(--wash-dark-1b) 48%, transparent 76%),
+      radial-gradient(66% 74% at 16% 88%, var(--wash-dark-2) 0%, transparent 74%);
+  }
+  .tile-wash { position: relative; isolation: isolate; }
+  .tile-wash::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    border-radius: inherit; background: var(--tile-wash-bg);
+  }
+  .tile-wash-sand { --tile-wash-bg: var(--wash-bg-sand); }
+  .tile-wash-olive { --tile-wash-bg: var(--wash-bg-olive); }
+  .tile-wash-mist { --tile-wash-bg: var(--wash-bg-mist); }
+  .tile-wash-clay { --tile-wash-bg: var(--wash-bg-clay); }
+  .tile-wash-slate { --tile-wash-bg: var(--wash-bg-slate); }
+  .tile-wash-dark { --tile-wash-bg: var(--wash-bg-dark); }
+
+  .tile-wash-auto { --tile-wash-bg: var(--wash-bg-sand); }
+  .tile-wash-auto:nth-child(5n + 2) { --tile-wash-bg: var(--wash-bg-olive); }
+  .tile-wash-auto:nth-child(5n + 3) { --tile-wash-bg: var(--wash-bg-mist); }
+  .tile-wash-auto:nth-child(5n + 4) { --tile-wash-bg: var(--wash-bg-clay); }
+  .tile-wash-auto:nth-child(5n) { --tile-wash-bg: var(--wash-bg-slate); }
+  /* Cards wrapped one per element (li > card, div > card) take the cycle from their wrapper. */
+  :nth-child(5n + 2) > .tile-wash-auto:only-child { --tile-wash-bg: var(--wash-bg-olive); }
+  :nth-child(5n + 3) > .tile-wash-auto:only-child { --tile-wash-bg: var(--wash-bg-mist); }
+  :nth-child(5n + 4) > .tile-wash-auto:only-child { --tile-wash-bg: var(--wash-bg-clay); }
+  :nth-child(5n) > .tile-wash-auto:only-child { --tile-wash-bg: var(--wash-bg-slate); }
+  /* One layer of tint: a card inside a washed card stays plain. */
+  .tile-wash .tile-wash-auto::before { background: none; }
+}
+
+/* Luxury hover lift (§5.4): clickable cards that open something rise 6px with a slow glide in
+   (600ms, ease-lux) and a quicker settle out (420ms). Pointer devices only; with reduced motion only
+   the border and shadow change. Cards that hold controls use .tile-hover (border only). */
+.lift {
+  transition-property: translate, scale, box-shadow, border-color, background-color;
+  transition-duration: var(--dur-lux-out), var(--dur-fast), var(--dur-lux-out), var(--dur-lux-out), var(--dur-fast);
+  transition-timing-function: var(--ease-lux), var(--ease-soft), var(--ease-lux), var(--ease-lux), var(--ease-soft);
+}
+.tile-hover { transition: border-color var(--dur-lux-out) var(--ease-lux), box-shadow var(--dur-lux-out) var(--ease-lux); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:not(.bg-olive-700):hover, .tile-hover:not(.bg-olive-700):hover { border-color: var(--color-line-strong); }
+  .lift:hover, .tile-hover:hover { box-shadow: var(--shadow-card-hover); }
+  .lift:hover { transition-duration: var(--dur-lux-in), var(--dur-fast), var(--dur-lux-in), var(--dur-lux-in), var(--dur-fast); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lift:hover { translate: 0 -6px; }
+}
+
+/* Text reveal (§5.3): from a soft blur into focus with a small rise. Page titles and lead lines on every
+   screen change; section headings as they scroll into view (TextReveal.tsx). */
+@keyframes tx-lux-in {
+  from { opacity: 0; translate: 0 var(--tx-y, 0.28em); filter: blur(var(--tx-blur, 8px)); }
+}
+.tx-word { display: inline-block; }
+/* Section headings below the fold wait hidden only after the client marks them "ready" (never on the server). */
+[data-tx="ready"] .tx-word, .tx-block[data-tx="ready"] {
+  opacity: 0; translate: 0 var(--tx-y, 0.28em); filter: blur(var(--tx-blur, 8px));
+}
+[data-tx="play"] .tx-word {
+  animation: tx-lux-in var(--tx-dur, 650ms) var(--ease-lux) calc(var(--tx-delay, 0ms) + var(--wi, 0) * var(--tx-stagger, 44ms)) both;
+}
+.tx-block[data-tx="play"] {
+  --tx-y: 10px; --tx-blur: 6px;
+  animation: tx-lux-in var(--tx-dur, 620ms) var(--ease-lux) var(--tx-delay, 0ms) both;
+}
+
+/* Text reveal for every title, subtitle and paragraph (shell/useAutoReveal.ts): the whole block comes into
+   focus with a small rise. Paragraphs get a lighter blur and rise than headings. Staggered 40ms by data-tx-i. */
+[data-tx-auto] { --tx-y: 10px; --tx-blur: 6px; }
+p[data-tx-auto] { --tx-y: 6px; --tx-blur: 3px; }
+[data-tx-auto][data-tx="ready"] { opacity: 0; translate: 0 var(--tx-y); filter: blur(var(--tx-blur)); }
+[data-tx-auto][data-tx="play"] { animation: tx-lux-in 620ms var(--ease-lux) calc(var(--tx-i, 0) * 40ms) both; }
+p[data-tx-auto][data-tx="play"] { animation-duration: 560ms; }
+[data-tx-i="1"] { --tx-i: 1; } [data-tx-i="2"] { --tx-i: 2; } [data-tx-i="3"] { --tx-i: 3; }
+[data-tx-i="4"] { --tx-i: 4; } [data-tx-i="5"] { --tx-i: 5; } [data-tx-i="6"] { --tx-i: 6; }
+
+/* Small moments (§5.5). From-only keyframes: the resting state is the element's own. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; scale: 0.96; } }
+@keyframes swap-in { from { opacity: 0; translate: 0 6px; filter: blur(2px); } }
+@keyframes stamp-press { from { opacity: 0; scale: 1.22; } 60% { opacity: 1; } }
+@keyframes notify-in { from { opacity: 0; translate: 0 10px; scale: 0.97; } }
+@keyframes ping-once { from { opacity: 0.55; scale: 1; } to { opacity: 0; scale: 2.6; } }
+@keyframes route-draw { from { stroke-dashoffset: 1; } }
+@keyframes pin-pop { from { opacity: 0; scale: 0.7; } }
+@keyframes photo-place { from { opacity: 0; translate: 0 14px; rotate: -4deg; scale: 0.98; } }
+
+/* Dialogs, menus, popovers: fade + scale .96 → 1 (set transform-origin at the trigger). */
+.pop-in { animation: pop-in var(--dur-base) var(--ease-soft) both; }
+/* Content that changes in place (day switch, list ↔ map, tab panels): re-mount with a React key. */
+.swap-in { animation: swap-in 260ms var(--ease-soft) both; animation-delay: var(--d, 0ms); }
+/* A stamp pressed onto paper: success moments (saved, recognized, approved, confirmed). */
+.stamp-in { animation: stamp-press 280ms var(--ease-soft) both; animation-delay: var(--d, 0ms); }
+/* A notification arriving: new alert rows. */
+.notify-now { animation: notify-in 380ms var(--ease-soft) both; }
+/* One soft ring around a "new" dot, once. Put it on an absolutely positioned twin of the dot. */
+.ping-once { animation: ping-once 900ms var(--ease-soft) both; }
+/* An SVG route drawing itself (path with pathLength="1"). */
+.route-draw { stroke-dasharray: 1; animation: route-draw 700ms var(--ease-move) both; }
+.pin-pop { transform-box: fill-box; transform-origin: center; animation: pin-pop 260ms var(--ease-soft) both; animation-delay: var(--d, 0ms); }
+/* Empty states and onboarding illustrations only: a photo placed by hand. */
+.photo-place { animation: photo-place 520ms var(--ease-soft) both; }
+
+/* After a touch there is no keyboard focus to show (providers.tsx). Fields keep their own border and ring. */
+html[data-input="touch"] :focus-visible { outline-color: transparent; }
+
+/* Pace slider: only the thumb is native; the track, points and range band are drawn behind it (PaceSlider). */
+.pace-range { appearance: none; background: transparent; cursor: pointer; margin: 0; outline: none; }
+.pace-range::-webkit-slider-runnable-track { height: 100%; background: transparent; display: flex; align-items: center; }
+.pace-range::-moz-range-track { height: 100%; background: transparent; }
+.pace-range::-webkit-slider-thumb {
+  appearance: none; width: 24px; height: 24px; border-radius: 999px; background: var(--color-surface);
+  border: 2px solid var(--color-olive-600); box-shadow: var(--shadow-card); transition: scale var(--dur-fast) var(--ease-soft);
+}
+.pace-range::-moz-range-thumb {
+  box-sizing: border-box; width: 24px; height: 24px; border-radius: 999px; background: var(--color-surface);
+  border: 2px solid var(--color-olive-600); box-shadow: var(--shadow-card);
+}
+.pace-range:active::-webkit-slider-thumb { scale: 1.08; }
+.pace-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-olive-500); outline-offset: 2px; }
+.pace-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-olive-500); outline-offset: 2px; }
+
+/* Hold to reveal (§6, Trust): slow linear fill while held, fast snap back on release. */
+.hold-fill { clip-path: inset(0 100% 0 0); transition: clip-path 200ms var(--ease-soft); }
+.hold-button[data-holding="true"] .hold-fill { clip-path: inset(0 0 0 0); transition: clip-path 1000ms linear; }
+
+/* Reduced motion (§5.6): no travel, no stagger, no blur, short fades only. */
+@media (prefers-reduced-motion: reduce) {
+  [data-tx="play"] .tx-word, .tx-block[data-tx="play"],
+  .pop-in, .swap-in, .stamp-in, .notify-now, .pin-pop, .photo-place {
+    animation: fade-in var(--dur-base) ease both; animation-delay: 0ms;
+  }
+  .ping-once, .route-draw { animation: none; }
+  [data-tx="ready"] .tx-word, .tx-block[data-tx="ready"] { opacity: 1; translate: none; filter: none; }
+  [data-tx-auto][data-tx] { opacity: 1; translate: none; filter: none; animation: none; }
+}
+
+/* Reduced transparency: frosted and translucent surfaces turn solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop-blur-sm, .backdrop-blur-\[2px\] { backdrop-filter: none; }
+}
