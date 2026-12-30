@@ -1,60 +1,38 @@
 "use client";
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { useBrand, useBrandName, type BrandId } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { Photo } from "@/components/Photo";
-import { RovaiCompass, StelarisMark } from "@/components/BrandMarks";
 
-// Logo (BRAND §6). App header: the mark alone (28–32px) + the name in Fraunces.
-// The marks are the landing's vector traces (BrandMarks.tsx). Without a forced brand, both render and
-// CSS ([data-brand-only], globals.css) shows the active one, so the right mark is there from first paint.
-// The full Rovai lockup on auth screens is still the temporary raster until Paz sends the vector.
-export function BrandMark({ size = 32, white, brand, className }: { size?: number; white?: boolean; brand?: BrandId; className?: string }) {
-  const tone = cn("shrink-0", white ? "text-white" : "text-olive-600", className);
-  if (brand === "stelaris") return <StelarisMark size={size} className={tone} only={false} />;
-  if (brand === "rovai") return <RovaiCompass size={size} className={tone} only={false} />;
+/** The mark (BRAND §6): a four-point star in a fine ring. Placeholder until the final vector. The tab icon (app/icon.svg and favicon.ico) uses the same star. */
+export function BrandMark({ size = 32, white, className }: { size?: number; white?: boolean; className?: string }) {
   return (
-    <>
-      <RovaiCompass size={size} className={tone} />
-      <StelarisMark size={size} className={tone} />
-    </>
+    <svg viewBox="0 0 100 100" width={size} height={size} fill="none" aria-hidden focusable="false" className={cn("shrink-0", white ? "text-white" : "text-olive-600", className)}>
+      <circle cx="50" cy="50" r="46.2" stroke="currentColor" strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
+      <path d="M50 17C51.6 37 53 47 83 50C53 53 51.6 63 50 83C48.4 63 47 53 17 50C47 47 48.4 37 50 17Z" fill="currentColor" />
+    </svg>
   );
 }
 
+/** App header: the mark (28–32px) and the name in Fraunces. */
 export function BrandWordmark({ white, size = 32, className }: { white?: boolean; size?: number; className?: string }) {
-  const name = useBrandName();
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <BrandMark size={size} white={white} />
-      <span className={cn("font-display text-[1.375rem] leading-none tracking-[-0.02em]", white ? "text-white" : "text-ink")}>{name}</span>
+      <span className={cn("font-display text-[1.375rem] leading-none tracking-[-0.02em]", white ? "text-white" : "text-ink")}>{BRAND_NAME}</span>
     </span>
   );
 }
 
+/** Sign-in, onboarding and legal pages: the mark over the name. */
 export function BrandLockup({ white, width = 160, className }: { white?: boolean; width?: number; className?: string }) {
-  const brand = useBrand((s) => s.brand);
-  if (brand === "stelaris") {
-    return (
-      <span role="img" aria-label="Stelaris" className={cn("inline-flex flex-col items-center", className)} style={{ width, gap: width * 0.07 }}>
-        <BrandMark brand="stelaris" size={Math.round(width * 0.4)} white={white} />
-        <span aria-hidden className={cn("font-display leading-none tracking-[-0.02em]", white ? "text-white" : "text-ink")} style={{ fontSize: width * 0.2 }}>
-          Stelaris
-        </span>
-      </span>
-    );
-  }
   return (
-    <Image
-      src={white ? "/brand/rovai-logo-white.png" : "/brand/rovai-logo-olive.png"}
-      alt="Rovai"
-      width={668}
-      height={628}
-      loading="eager"
-      fetchPriority="high"
-      className={className}
-      style={{ width, height: "auto" }}
-    />
+    <span role="img" aria-label={BRAND_NAME} className={cn("inline-flex flex-col items-center", className)} style={{ width, gap: width * 0.07 }}>
+      <BrandMark size={Math.round(width * 0.4)} white={white} />
+      <span aria-hidden className={cn("font-display leading-none tracking-[-0.02em]", white ? "text-white" : "text-ink")} style={{ fontSize: width * 0.2 }}>
+        {BRAND_NAME}
+      </span>
+    </span>
   );
 }
 

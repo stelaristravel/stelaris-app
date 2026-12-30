@@ -1,7 +1,7 @@
 "use client";
 // RV · Review & save — PROTOTYPE_SPEC §7-E. Summary bento: trip · itinerary · hotel · transport · documents needed
 // (“Passport valid until at least Nov 2027”). Free: two paths — Plan it yourself [Save trip] → T2 `planned`,
-// toast “Trip saved.” · Let Rovai handle it (olive-700) → P1. Members: [Send to my advisor] → M1.
+// toast “Trip saved.” · Let Stelaris handle it (olive-700) → P1. Members: [Send to my advisor] → M1.
 import { ME, personKey } from "@/lib/people";
 import { usePeople } from "../_shared/people";
 import type { ReactNode } from "react";
@@ -23,7 +23,7 @@ import { useAction, useQuery } from "@/services/useQuery";
 import { FlowFrame } from "../_shared/FlowFrame";
 import { useReviewState, useRouteId } from "../_shared/hooks";
 import { FlowSkeleton } from "../HTHotels/HTHotels";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { Photo } from "@/components/Photo";
 import { TextReveal } from "@/components/TextReveal";
 
@@ -48,13 +48,12 @@ export function RVReview() {
 }
 
 function Review({ trip }: { trip: TripWithDestination }) {
-  const brandName = useBrandName();
   const router = useRouter();
   const review = useReviewState();
   const user = useCurrentUser();
   const docs = useQuery("wallet", walletService.list);
   const save = useAction(tripsService.save);
-  const send = useAction(memberService.sendToRovai);
+  const send = useAction(memberService.sendToTeam);
   const me = user.status === "success" ? user.data : null;
   const member = review === "member" || (review !== "free" && !!me && me.plan !== "free");
 
@@ -135,7 +134,7 @@ function Review({ trip }: { trip: TripWithDestination }) {
       </SummaryTile>
 
       {/* The choice */}
-      {trip.mode === "rovai" ? (
+      {trip.mode === "team" ? (
         <BentoTile tone="sunken" className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between lg:col-span-12">
           <p className="text-base text-ink-2">{trip.advisorName ?? "Your advisor"} is handling this trip. Follow each step on its status page.</p>
           <ButtonLink href={`/trips/${trip.id}/status`}>See status</ButtonLink>
@@ -161,9 +160,9 @@ function Review({ trip }: { trip: TripWithDestination }) {
             <Button onClick={onSave} loading={save.pending} className="mt-auto w-full sm:w-auto sm:self-start">Save trip</Button>
           </BentoTile>
           <div className="tile-wash tile-wash-dark flex flex-col rounded-lg bg-olive-700 p-5 text-white shadow-card-dark lg:col-span-6 lg:p-6">
-            <TextReveal as="h2" mode="scroll" className="text-2xl text-white">{`Let ${brandName} handle it`}</TextReveal>
+            <TextReveal as="h2" mode="scroll" className="text-2xl text-white">{`Let ${BRAND_NAME} handle it`}</TextReveal>
             <p className="mt-1 mb-5 text-base text-white/85">Our team plans, quotes and books it. You approve everything.</p>
-            <ButtonLink href={`/plans?trip=${trip.id}`} variant="inverse" className="mt-auto w-full sm:w-auto sm:self-start">Let {brandName} handle it</ButtonLink>
+            <ButtonLink href={`/plans?trip=${trip.id}`} variant="inverse" className="mt-auto w-full sm:w-auto sm:self-start">Let {BRAND_NAME} handle it</ButtonLink>
           </div>
         </>
       )}

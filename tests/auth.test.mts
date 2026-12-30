@@ -157,7 +157,7 @@ test("without Supabase the demo accounts still work", async () => {
   await assert.rejects(authService.signIn({ email: "gonzalo@example.com", password: "nope", remember: true }), /don't match/);
   await authService.signOut();
   assert.equal(useDb.getState().sessionUserId, null);
-  await authService.signIn({ email: "gonzalo@example.com", password: "rovai-demo", remember: true });
+  await authService.signIn({ email: "gonzalo@example.com", password: "stelaris-demo", remember: true });
   assert.equal(useDb.getState().sessionUserId, "u-gonzalo");
   assert.equal(await authService.signUp({ firstName: "Eve", lastName: "Diaz", email: "eve@example.com", password: "12345678" }), "signed-in");
   assert.equal(useDb.getState().users.at(-1)?.firstName, "Eve");

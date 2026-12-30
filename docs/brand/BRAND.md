@@ -1,9 +1,9 @@
-# ROVAI — Brand Parameters & Style Guide
+# Stelaris — Brand Parameters & Style Guide
 
 > **Document 1 of 3.** The single reference for how Rovai looks, sounds and behaves.
 > Values live in `src/styles/brand-tokens.css` — this file explains them.
-> Owner: Santiago Arias (ADDSTRATEGIC) with María Paz (Rovai). Version 1.0 — December 8, 2026.
-> Status: **proposed direction, pending Paz’s approval** (see §11).
+> Owner: Santiago Arias (ADDSTRATEGIC) with María Paz. Version 2.0 — December 30, 2026.
+> Status: **Stelaris is the only brand.** It replaces Rovai, the first working name. The logo is still a placeholder (see §6 and §13).
 
 ---
 
@@ -13,13 +13,14 @@
 docs/brand/BRAND.md             ← this guide: the rules
 docs/brand/references/          ← original mockups from Paz: STRUCTURE ONLY, not style
 src/styles/brand-tokens.css     ← the values: colors, type, radius, motion (Tailwind v4 @theme)
-public/brand/                   ← logo files (olive + white; vector pending from Paz)
+src/components/Brand.tsx        ← the logo, drawn in code (placeholder; vector pending)
+src/app/icon.svg, favicon.ico   ← the browser tab icon
 docs/specs/PROTOTYPE_SPEC.md    ← the prototype spec (Next.js app)
 ```
 
 The landing page lives in its own repository.
 
-**Rule:** colors, fonts, radii, shadows and motion come only from `tokens.css`. No hex values in components. If a value is missing, add it to `tokens.css` first.
+**Rule:** colors, fonts, radii, shadows and motion come only from `brand-tokens.css`. No hex values in components. If a value is missing, add it to `brand-tokens.css` first.
 
 ---
 
@@ -27,7 +28,7 @@ The landing page lives in its own repository.
 
 | | |
 |---|---|
-| **Name** | Rovai (always written “Rovai” in text; “ROVAI” only inside the logo lockup) |
+| **Name** | Stelaris (always written “Stelaris”). In code, use `BRAND_NAME` from `src/lib/brand.ts` |
 | **Tagline** | Your journey, perfectly mapped. |
 | **What it is** | A web app that keeps a whole trip in one place (AI-assisted planning, hotels and transport, a document wallet and a day-by-day timeline) with a real travel team behind it for members. |
 | **Who it is for** | U.S.-based travelers who take several trips a year and want them organized: busy professionals, couples and families, and people who used to rely on a travel agent. |
@@ -41,14 +42,14 @@ The landing page lives in its own repository.
 
 ## 3. Style concept — “Field Notes”
 
-Most travel brands look alike: saturated blue skies, sunset hero photos, teal and coral gradients, big shadows, emoji. **Rovai deliberately goes the other way.**
+Most travel brands look alike: saturated blue skies, sunset hero photos, teal and coral gradients, big shadows, emoji. **Stelaris deliberately goes the other way.**
 
-Rovai should feel like a **well-kept travel journal or a leather passport folder**: quiet, warm, tidy and trustworthy. It is minimal, homey (*casero*) and professional at the same time.
+Stelaris should feel like a **well-kept travel journal or a leather passport folder**: quiet, tidy and trustworthy. It is minimal, homey (*casero*) and professional at the same time.
 
-| Rovai is | Rovai is not |
+| Stelaris is | Stelaris is not |
 |---|---|
 | Calm, sober, warm | Loud, hype, “adventure awaits!” |
-| Olive, paper and ink | Teal/mint, ocean blue, neon, gradients |
+| Matte navy, mist paper and ink | Teal/mint, bright ocean blue, neon, gradients |
 | Bento grid of tidy tiles | Floating glass cards, heavy shadows |
 | Serif headings + clean sans | Generic geometric sans everywhere |
 | Real, natural photos used sparingly | Wall-to-wall stock sunsets |
@@ -56,60 +57,64 @@ Rovai should feel like a **well-kept travel journal or a leather passport folder
 
 ### Signature details (use them, but lightly)
 1. **Bento grid.** Content sits in tiles of different sizes on one grid. Tiles have a 1px hairline border, `rounded-lg` and a soft resting shadow (`shadow-card`) that lifts them off the paper.
-2. **Dashed route line.** It comes from the paper-plane path on the original logo. Use it to connect steps: how-it-works, the wizard stepper, the timeline, and the trip status.
+2. **Dashed route line.** Use it to connect steps: how-it-works, the wizard stepper, the timeline, and the trip status.
 3. **Passport stamp.** Small mono uppercase labels with an outlined border (`.stamp`). Use them for statuses, tags and “Early access”.
 4. **Postcard photos.** Photos sit in a thin surface-colored mat (6px), `rounded-md`, sometimes with a stamp overlapping a corner.
 5. **Monospace for codes.** Use mono for confirmation numbers, flight codes, passport numbers (masked) and booking references.
-6. **Paper grain.** A subtle texture. On the landing: `.paper-grain` on the hero and large empty areas. In the app: `.paper-texture` is the page background on every screen. Never inside tiles, cards or sheets: they stay clean surfaces on top of the paper.
+6. **Paper grain.** A subtle texture. In the app it is part of the page background on every screen. Never inside tiles, cards or sheets: they stay clean surfaces on top of the paper.
 
 ---
 
 ## 4. Color
 
-Olive and warm paper whites carry 90% of every screen. Ink is for text. Clay is the single warm accent.
+Matte navy and cool mist whites carry 90% of every screen. Ink is for text. Muted brass is the single warm accent.
+
+**Token names:** they come from the first palette and stay the same so components don’t change. `olive-*` is the navy scale, `clay` is brass and `sand` is champagne.
 
 | Role | Token | Hex | Use |
 |---|---|---|---|
-| Page background | `paper` | `#F6F4EE` | Every page and app background |
-| Card / tile | `surface` | `#FFFEFB` | Bento tiles, cards, sheets, inputs |
-| Well | `sunken` | `#EEEBE2` | Segmented control track, inactive areas, skeletons |
-| Hairline | `line` | `#E2DED3` | Borders and dividers (1px) |
-| Hairline strong | `line-strong` | `#CFCAB9` | Hover borders, input borders |
-| Text | `ink` | `#1E2117` | Headings and body |
-| Text secondary | `ink-2` | `#4A4E40` | Supporting text, icons |
-| Text meta | `ink-3` | `#686C5D` | Captions, timestamps, placeholders |
-| **Brand** | `olive-600` | `#565F2D` | Primary buttons, links, active nav, logo |
-| Brand core | `olive-500` | `#6C763A` | Illustrations, charts, progress |
-| Brand dark | `olive-700` | `#434A24` | Pressed state, dark brand blocks (footer, CTA band) |
-| Brand tints | `olive-50…200` | `#F3F4EA…#C9CFA6` | Selected rows, chips, highlights |
-| Accent | `clay` | `#B4643C` | Like/heart, “new” dot, one highlight per view. Never small text |
-| Stamp fill | `sand` | `#E4D8BF` | Stamp/tag fills, postcard mats on dark |
+| Page background | `paper` | `#F1F2F4` | Every page and app background |
+| Card / tile | `surface` | `#FCFCFD` | Bento tiles, cards, sheets, inputs |
+| Well | `sunken` | `#E7EAEE` | Segmented control track, inactive areas, skeletons |
+| Hairline | `line` | `#DADEE4` | Borders and dividers (1px) |
+| Hairline strong | `line-strong` | `#C3C9D2` | Hover borders, input borders |
+| Text | `ink` | `#141A24` | Headings and body |
+| Text secondary | `ink-2` | `#414957` | Supporting text, icons |
+| Text meta | `ink-3` | `#5F6775` | Captions, timestamps, placeholders |
+| **Brand** | `olive-600` | `#34486A` | Primary buttons, links, active nav, logo |
+| Brand core | `olive-500` | `#4D6180` | Illustrations, charts, progress |
+| Brand dark | `olive-700` | `#263857` | Pressed state, dark brand blocks (footer, CTA band) |
+| Brand tints | `olive-50…200` | `#EEF1F5…#BFC9D6` | Selected rows, chips, highlights |
+| Accent | `clay` | `#9C7A4C` | Like/heart, “new” dot, one highlight per view. Never small text |
+| Stamp fill | `sand` | `#E6E0D4` | Stamp/tag fills, postcard mats on dark |
 
 **Status:**
-- **success:** olive.
+- **success:** `#3D6656` on `#E0EBE5`.
 - **warning:** `#7D5D0E` on `#F5ECD6`.
 - **danger:** `#A33F2C` on `#F6E3DE`.
-- **info:** `#4F6070` on `#E5EAEE`.
+- **info:** `#4A5D78` on `#E3E8EF`.
 
 **Travel advisory levels:**
 
 | Level | Meaning | Color |
 |---|---|---|
-| 1 | Exercise normal precautions | olive |
+| 1 | Exercise normal precautions | green `#3D6656` |
 | 2 | Exercise increased caution | ochre |
-| 3 | Reconsider travel | clay |
+| 3 | Reconsider travel | terracotta `#B4643C` |
 | 4 | Do not travel | brick |
 
-**Proportion guide per screen:** ~70% paper/surface · ~20% ink · ~8% olive · ≤2% clay.
+**Proportion guide per screen:** ~70% paper/surface · ~20% ink · ~8% navy · ≤2% brass.
 
 **Contrast (checked, WCAG AA):**
-- ink/paper 14.9:1
-- ink-2/paper 7.8:1
-- ink-3/paper 4.9:1
-- white/olive-600 6.8:1
-- olive-600/paper 6.2:1
+- ink/paper 15.6:1
+- ink-2/paper 8.1:1
+- ink-3/paper 5.1:1
+- white/olive-600 9.2:1
+- olive-600/paper 8.2:1
 - warning 5.2:1
 - danger 5.1:1
+- success 5.3:1
+- info 5.5:1
 
 **Dark mode:** not in v1. The tokens are named by role, so a dark theme can be added later by remapping them.
 
@@ -138,24 +143,22 @@ All three are free on Google Fonts. In the Next.js projects, load them with `nex
 
 ## 6. Logo
 
-The mark is a **compass rose with a location pin**, inside a fine ring, with the **ROVAI** wordmark in spaced serif capitals.
+The current mark is a **placeholder drawn in code**: a four-point star inside a fine ring, with “Stelaris” set in Fraunces. It is not the final logo.
 
-| Version | File | Use on |
+| Piece | Component | Use |
 |---|---|---|
-| Olive | `logo/rovai-logo-olive.png` | paper, surface, any light background (default) |
-| White | `logo/rovai-logo-white.png` | olive-700/800, ink, photos with a dark overlay |
+| Mark | `BrandMark` | On its own, 24px or more |
+| Mark + name | `BrandWordmark` | App header and sidebar (mark 28–32px) |
+| Lockup | `BrandLockup` | Sign-in, onboarding and legal pages, 96px wide or more |
+| Tab icon | `src/app/icon.svg`, `favicon.ico` | White star on navy |
 
-- **Color change:** the original files are mint green. In this direction the logo is **olive-600**. Paz needs to approve this recolor.
-- **Files are temporary:** the current PNGs were recolored from a small raster. **We need the original vector (SVG/AI/PDF) from Paz** before launch.
-- **Clear space:** keep at least the height of the pin head on every side.
-- **Minimum size:** mark alone 24px; full lockup 96px wide.
-- **App header:** the mark alone (28–32px) plus “Rovai” set in Fraunces. Use the full lockup only on the landing hero, auth screens and footer.
+- **Color:** navy (`olive-600`) on light backgrounds, white on navy, ink and photos with a dark overlay.
+- **When the final vector arrives:** replace the drawing in `src/components/Brand.tsx` and the two icon files. Every screen follows.
+- **Clear space:** keep at least a quarter of the mark’s width on every side.
 - **Don’t:**
-  - use mint/teal or gradients;
-  - add shadows or outlines;
+  - use gradients, shadows or outlines;
   - stretch or rotate the logo;
-  - put it on busy photos without an overlay;
-  - recreate the wordmark in another font.
+  - put it on busy photos without an overlay.
 
 ---
 
@@ -177,7 +180,7 @@ The mark is a **compass rose with a location pin**, inside a fine ring, with the
   - inputs: `sm` (10px);
   - chips and avatars: `full`;
   - modals and hero tiles: `xl` (28px).
-- **Elevation:** two levels. `shadow-card` (≤8px blur) for tiles and cards resting on the paper: a soft relief with a polished top edge, light from the top-left and a short shadow down-right (`shadow-card-dark` on olive tiles); `shadow-overlay` for things that float: menus, sheets, dialogs, toasts and the swipe card. Never pair a border with a wide (16px+) shadow.
+- **Elevation:** two levels. `shadow-card` (≤8px blur) for tiles and cards resting on the paper: a soft relief with a polished top edge, light from the top-left and a short shadow down-right (`shadow-card-dark` on navy tiles); `shadow-overlay` for things that float: menus, sheets, dialogs, toasts and the swipe card. Never pair a border with a wide (16px+) shadow.
 - **Breakpoints:** 360 · 390 (design base for mobile) · 768 · 1024 (sidebar appears) · 1280 · 1440.
 
 ---
@@ -195,13 +198,13 @@ The mark is a **compass rose with a location pin**, inside a fine ring, with the
 | **Chip / filter** | `rounded-full border border-line px-3 h-8`; selected = `bg-olive-600 text-white` |
 | **Stamp** | `.stamp`, used for status tags, plan badges and “Early access” |
 | **Segmented control** | Track `bg-sunken rounded-full`; active segment `bg-surface` + hairline |
-| **Tabs** | Text tabs with a 2px olive underline on the active tab |
-| **Stepper** | Numbered circles joined by a dashed route line; done = olive fill + check |
+| **Tabs** | Text tabs with a 2px navy underline on the active tab |
+| **Stepper** | Numbered circles joined by a dashed route line; done = navy fill + check |
 | **List row** | 56–64px, leading icon in a 36px `bg-olive-50` circle, trailing chevron |
 | **Bento tile** | See §7 |
 | **Sheet / dialog** | `bg-surface rounded-xl shadow-overlay`; mobile sheets slide up from the bottom |
 | **Toast** | Ink background, white text, bottom-center, 4s (Sonner is fine) |
-| **Empty state** | Fraunces title + one line + one primary action + a small line illustration (olive, 1.5px stroke) |
+| **Empty state** | Fraunces title + one line + one primary action + a small line illustration (navy, 1.5px stroke) |
 | **Skeleton** | `bg-sunken` blocks with a soft shimmer (respects reduced motion) |
 
 - **Icons:** Lucide, 1.5px stroke, 20px (16px in dense lists), `ink-2`. Status icons sit in tinted circles (e.g. `bg-olive-50 text-olive-600`).
@@ -215,17 +218,17 @@ The mark is a **compass rose with a location pin**, inside a fine ring, with the
   - real travel photography with natural, warm light;
   - quiet places and textures (streets, tables, windows, landscapes);
   - people seen from behind or in detail, never posed stock smiles.
-- **Grade:** slightly desaturated (~15%) with a warm tone, so photos sit comfortably next to olive.
+- **Grade:** slightly desaturated (~12%) and clean, with no warm tint, so photos sit comfortably next to navy (`.photo-grade`).
 - **Framing:** postcard style inside tiles. Never full-bleed behind text unless there is an ink overlay at ≥60%.
 - **Prototype:** Unsplash placeholders, credited in code comments. Launch photos need licensing or Paz’s own photos.
-- **Maps:** a stylized flat SVG map (paper background, olive route, ink pins). No live map in the prototype.
-- **Illustrations:** thin line drawings (1.5px olive), sparse. No 3D, no blobs.
+- **Maps:** a stylized flat SVG map (paper background, navy route, ink pins). No live map in the prototype.
+- **Illustrations:** thin line drawings (1.5px navy), sparse. No 3D, no blobs.
 
 ---
 
 ## 10. Voice & copy
 
-Rovai speaks like **a well-traveled friend who keeps your papers in order**: calm, warm, precise and brief.
+Stelaris speaks like **a well-traveled friend who keeps your papers in order**: calm, warm, precise and brief.
 
 - **Short sentences.** Use “you” and “we”; the team is a real “we”.
 - **Avoid:**
@@ -244,7 +247,7 @@ Rovai speaks like **a well-traveled friend who keeps your papers in order**: cal
 - Plan a trip
 - Run itinerary
 - Save trip
-- Let Rovai handle it
+- Let Stelaris handle it
 - Approve
 - Request changes
 - Add document
@@ -289,12 +292,12 @@ Motion follows **Emil Kowalski’s principles**: fast, purposeful, never decorat
 ## 13. Decisions & materials needed from Paz
 
 **To approve:**
-1. The “Field Notes” direction: olive + paper, bento grid, serif headings.
-2. Recoloring the logo from mint to olive.
+1. The “Field Notes” direction in navy and mist: bento grid, serif headings.
+2. The final Stelaris logo.
 3. The fonts: Fraunces + Instrument Sans + JetBrains Mono.
 
 **To send:**
-4. Original logo files in vector (SVG, AI or PDF).
+4. The final logo in vector (SVG, AI or PDF).
 5. Founder photo and a short bio / founding story (landing “Who we are”).
 6. Photos she owns or prefers, or approval to use licensed stock.
 7. Contact email, social handles and the legal name for the footer.
@@ -305,37 +308,13 @@ Motion follows **Emil Kowalski’s principles**: fast, purposeful, never decorat
 
 ---
 
-## Alternate brand: Stelaris (preview)
-
-The prototype can be shown under a second name, **Stelaris**. Switch it in **Profile → Preferences → App brand**; Rovai stays the default. Only the name, the logo and the palette change. Layout, type, radii, motion, the shadows, the paper texture and every flow are shared.
-
-- **Palette:** matte navy instead of olive. The token names stay `olive-*`, so components don't change. The values live in `tokens.css` under `:root[data-brand="stelaris"]`.
-  - Primary navy: `#34486A`, pressed `#263857`.
-  - Cool mist paper: `#F1F2F4`, surface `#FCFCFD`.
-  - Ink: `#141A24`.
-  - Champagne chips: `#E6E0D4`.
-  - Muted brass accent: `#9C7A4C` (dots only, never text).
-  - Green success: `#3D6656`.
-  - The grain is tinted navy, and the shadows use navy-ink.
-- **Contrast (checked):**
-
-  | Pair | Ratio |
-  |---|---|
-  | ink-3 on paper | 5.1:1 |
-  | white on primary | 9.2:1 |
-  | primary on surface | 9.0:1 |
-  | stamp ink on surface | 11.5:1 |
-- **Logo:** a placeholder drawn in code: a thin ring around a four-point star, with "Stelaris" in Fraunces. It is not a final mark.
-
 ## Landing v1.1 in the app (Phase 10, Dec 14 2026)
 
-From `rovai-landing/brand/APP_HANDOFF.md`. What the app took, and where it differs from the landing:
+From the landing's `APP_HANDOFF.md`. What the app took, and where it differs from the landing:
 
-- **Second brand is Stelaris** (formerly Estelaris). `data-brand="stelaris"` on `<html>`, set before hydration in `instrumentation-client.ts`. The choice is saved under `rovai.brand`. A legacy `app-brand` / `"estelaris"` value is migrated.
-- **Marks:** the landing's vector traces (`BrandMarks.tsx`). Both are rendered and `[data-brand-only]` shows one. The full Rovai lockup on auth screens is still the raster.
-- **Background:** the "horizon" glow (`--bg-horizon-*`, per brand) on `body::before`. One paper grain (64px PNG at 5%) on `body::after`. This replaces the old `.paper-texture` feTurbulence grain.
-- **Tile washes:** `BentoTile` / `BentoLink` `wash` prop, using `--wash-*-1/2` per brand. At most one per group. They are now on Home (Wallet), Wallet (olive), Membership status (olive) and the Trip hub (partner sites).
-- **Elevation (app differs):** the landing keeps Rovai flat. The app keeps Rovai's raised cards and buttons (user decision, Phase 7). `--shadow-tile` points at `--shadow-card`.
+- **Background:** the "horizon" glow (`--bg-horizon-*`) on `body::before`. One paper grain (64px PNG at 5%) on `body::after`. This replaces the old `.paper-texture` feTurbulence grain.
+- **Tile washes:** `BentoTile` / `BentoLink` `wash` prop, using `--wash-*-1/2`. At most one per group. They are now on Home (Wallet), Wallet (dark), Membership status (dark) and the Trip hub (partner sites).
+- **Elevation (app differs):** the landing is flat. The app keeps its raised cards and buttons (user decision, Phase 7). `--shadow-tile` points at `--shadow-card`.
 - **Stagger (app differs):** 40ms (Phase 9), not the landing's 30ms.
 - **Motion:**
   - **TextReveal:** page titles word by word and lead lines as a block, on every page or section change. Section headings (TileHeader and the large h2s) reveal as they scroll into view, or right away if already on screen. User decision on 2026-12-14; the landing plays titles only on the first visit.
@@ -349,4 +328,4 @@ From `rovai-landing/brand/APP_HANDOFF.md`. What the app took, and where it diffe
 - **Hold to reveal:** passport and ID numbers in WL4. Hold 1s to show the number for 3s; this replaces Show/Hide.
 - **Email or phone:** `lib/contact.ts` (`detectContactType`, `normalizeContact`) validates the profile phone. Sign-in stays email-only per PROTOTYPE_SPEC §7-A.
 - **Text reveal everywhere** (user decision, Dec 14 2026): `shell/useAutoReveal.ts` reveals every h1–h4, p, dt/dd and span.block inside `<main>`, as a block from a soft blur. On screen when a page opens (2s window), it plays staggered 40ms (max 6 steps). Below the fold, it waits for scroll. Text that appears from an interaction shows at once. Skipped: controls, dialogs, live regions, swipe cards, chat threads and `[data-no-reveal]`. Reduced motion turns it off.
-- **Washes on almost every card (user decision, Dec 14 2026, as on the landing):** surface tiles and card surfaces get `.tile-wash-auto`, which cycles sand → olive → mist → clay → slate by position, so cards side by side never share a tint. Olive tiles get the dark wash. Cards inside a washed card stay plain. `wash="none"` turns it off and a named wash pins it. The wash values are the landing's, the same for both brands.
+- **Washes on almost every card (user decision, Dec 14 2026, as on the landing):** surface tiles and card surfaces get `.tile-wash-auto`, which cycles sand → olive → mist → clay → slate by position, so cards side by side never share a tint. Navy tiles get the dark wash. Cards inside a washed card stay plain. `wash="none"` turns it off and a named wash pins it. The wash values are the landing's.

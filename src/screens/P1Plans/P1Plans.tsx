@@ -17,12 +17,10 @@ import { PLANS, plansService } from "@/services/plans";
 import { useAction } from "@/services/useQuery";
 import { useDemo } from "@/store/demo";
 import { useReviewState } from "../_shared/hooks";
-import { useBranded, useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { TextReveal } from "@/components/TextReveal";
 
 export function P1Plans() {
-  const brandName = useBrandName();
-  const branded = useBranded();
   const params = useSearchParams();
   const review = useReviewState();
   const tripId = params.get("trip") ?? undefined;
@@ -48,7 +46,7 @@ export function P1Plans() {
       <InnerHeader title="Plans" back={back} />
       <div className="max-w-[46rem]">
         <TextReveal as="h2" className="text-[1.75rem] leading-tight text-balance lg:text-4xl">
-          {tripId ? `Let ${brandName} handle it` : "Choose how you travel"}
+          {tripId ? `Let ${BRAND_NAME} handle it` : "Choose how you travel"}
         </TextReveal>
         <TextReveal as="p" variant="block" delay={180} className="mt-2 text-base text-ink-2">
           A real travel team plans, quotes and books your trip. You approve every option before anything is booked.
@@ -93,7 +91,7 @@ export function P1Plans() {
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-2.5">
                     <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-olive-600" strokeWidth={2} />
-                    {branded(f)}
+                    {f}
                   </li>
                 ))}
               </ul>

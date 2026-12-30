@@ -183,7 +183,7 @@ export type Trip = {
   itinerary: ItineraryDay[];
   hotel?: Selection;
   transport: Selection[];
-  mode: "self" | "rovai";
+  mode: "self" | "team";
   status: TripStatus;
   statusHistory: { status: TripStatus; at: string }[];
   proposal?: Proposal;
@@ -226,7 +226,7 @@ export type WalletDoc = {
   scan?: { id: string; kind: "image" | "pdf"; name: string };
   /** Whose document it is: "me", a companion's id, or missing for someone else (then `holder` groups it). */
   personId?: string;
-  addedBy: "user" | "rovai";
+  addedBy: "user" | "team";
   addedAt: string;
   meta?: Record<string, string>; // e.g. flight, seat, gate for boarding passes
 };

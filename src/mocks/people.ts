@@ -1,7 +1,7 @@
 import type { Account, User } from "@/lib/types";
 
 // Demo people. Emails use example.com: nothing here is a real customer.
-export const DEMO_PASSWORD = "rovai-demo";
+export const DEMO_PASSWORD = "stelaris-demo";
 
 export const GONZALO: User = {
   id: "u-gonzalo",
@@ -41,11 +41,11 @@ export const ACCOUNTS: Account[] = [
   { userId: ALEX.id, email: ALEX.email, password: DEMO_PASSWORD },
 ];
 
-/** Rovai team members shown in member and premium flows. Photos pending (initials for now). */
-export const ADVISOR = { name: "Laura", fullName: "Laura Pérez", role: "Your Rovai advisor" };
+/** Stelaris team members shown in member and premium flows. Photos pending (initials for now). */
+export const ADVISOR = { name: "Laura", fullName: "Laura Pérez", role: "Your Stelaris advisor" };
 export const AGENT = {
   name: "Ana",
   fullName: "Ana Ruiz",
-  role: "Your Rovai agent",
+  role: "Your Stelaris agent",
   availability: "Write any time, any day.",
 };

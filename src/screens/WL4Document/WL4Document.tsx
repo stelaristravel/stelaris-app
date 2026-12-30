@@ -1,5 +1,5 @@
 "use client";
-// WL4 · Document detail — PROTOTYPE_SPEC §7-I. Large preview, fields, copy beside numbers, “Added by Rovai”.
+// WL4 · Document detail — PROTOTYPE_SPEC §7-I. Large preview, fields, copy beside numbers, “Added by Stelaris”.
 // [Share] (mock) · [Edit] · (Delete) with confirm. Boarding pass: full-screen “Show at the gate” with high contrast.
 import Link from "next/link";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
@@ -29,7 +29,7 @@ import { PassNotification } from "../_shared/PassNotification";
 import { PersonFields, holderError, usePeople, type Who } from "../_shared/people";
 import { ScanView } from "../_shared/ScanView";
 import { DocThumb, ExpiryStamp, docTypeLabel, expiryState } from "../_shared/WalletParts";
-import { useBrandName, useBranded } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 
 export function WL4Document() {
   const review = useReviewState();
@@ -57,13 +57,11 @@ export function WL4Document() {
         <ErrorState title="We couldn't find that document." body="It may have been deleted." onRetry={doc.retry} secondary={<Link href="/wallet" className="inline-flex h-11 items-center px-4 font-semibold text-olive-700">Go to Wallet</Link>} />
       </>
     );
-  const data: WalletDoc = review === "added-by-rovai" ? { ...doc.data, addedBy: "rovai" } : doc.data;
+  const data: WalletDoc = review === "added-by-team" ? { ...doc.data, addedBy: "team" } : doc.data;
   return <Detail key={data.id} doc={data} gateOpen={review === "boarding-pass" || (gate && data.type === "boarding_pass")} />;
 }
 
 function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
-  const branded = useBranded();
-  const brandName = useBrandName();
   const router = useRouter();
   const today = useToday();
   const trips = useQuery("trips", tripsService.list);
@@ -136,7 +134,7 @@ function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
         {/* Fields */}
         <div className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            {doc.addedBy === "rovai" && <Stamp tone="olive">Added by {brandName}</Stamp>}
+            {doc.addedBy === "team" && <Stamp tone="olive">Added by {BRAND_NAME}</Stamp>}
             <ExpiryStamp state={state} expiresAt={doc.expiresAt} />
             {trip && (
               <Link href={`/trips/${trip.id}?tab=documents`} className="rounded-xs">
@@ -165,7 +163,7 @@ function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
                   {showNumber ? full : doc.number}
                 </span>
               </Field>
-              {doc.issuedBy && <Field label="Issued by">{branded(doc.issuedBy)}</Field>}
+              {doc.issuedBy && <Field label="Issued by">{doc.issuedBy}</Field>}
               {doc.expiresAt && (
                 <Field label="Expires">
                   <span className="tabular">{formatDate(doc.expiresAt)}</span>
@@ -189,7 +187,7 @@ function Detail({ doc, gateOpen }: { doc: WalletDoc; gateOpen: boolean }) {
               </Field>
               <Field label="Added">
                 <span className="tabular">{formatDate(doc.addedAt.slice(0, 10))}</span>
-                {doc.addedBy === "rovai" && <span className="text-ink-3"> · filed by your {brandName} team</span>}
+                {doc.addedBy === "team" && <span className="text-ink-3"> · filed by your {BRAND_NAME} team</span>}
               </Field>
             </dl>
           </BentoTile>
@@ -271,7 +269,6 @@ function Barcode({ value, contrast }: { value: string; contrast?: boolean }) {
 }
 
 function BoardingPass({ doc, contrast }: { doc: WalletDoc; contrast?: boolean }) {
-  const branded = useBranded();
   const m = doc.meta ?? {};
   const rows: [string, string | undefined][] = [
     ["Flight", m.Flight],
@@ -286,7 +283,7 @@ function BoardingPass({ doc, contrast }: { doc: WalletDoc; contrast?: boolean })
   return (
     <div className={cn("overflow-hidden rounded-lg border", contrast ? "border-black bg-white" : "border-line bg-surface shadow-lift")}>
       <div className={cn("flex items-center justify-between px-5 py-3", contrast ? "border-b border-black" : "bg-olive-700 text-white")}>
-        <span className="text-sm font-semibold">{doc.issuedBy ? branded(doc.issuedBy) : "Boarding pass"}</span>
+        <span className="text-sm font-semibold">{doc.issuedBy || "Boarding pass"}</span>
         <span className={cn("stamp", contrast ? "text-black" : "text-white")}>Boarding pass</span>
       </div>
       <div className="px-5 pt-5">

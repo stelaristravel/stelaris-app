@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/Button";
 import { Banner } from "@/components/Feedback";
 import { safeNext } from "@/lib/accessRoutes";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { useWorld } from "@/store/world";
 import { useAuthForm } from "../hooks/useAuthForm";
 import { useGo } from "../hooks/useGo";
@@ -16,7 +16,6 @@ import { AuthHeading, AuthLayout } from "./AuthLayout";
 import { TermsCheckbox } from "./TermsCheckbox";
 
 export function AcceptTerms() {
-  const brandName = useBrandName();
   const go = useGo();
   const next = safeNext(useSearchParams().get("next"));
   const updated = useWorld((s) => s.account?.terms === "updated");
@@ -31,7 +30,7 @@ export function AcceptTerms() {
     <AuthLayout>
       <AuthHeading
         title={updated ? "We updated our terms" : "One last step"}
-        body={updated ? `Read and agree to them to keep using ${brandName}.` : `Read and agree to our terms to start using ${brandName}.`}
+        body={updated ? `Read and agree to them to keep using ${BRAND_NAME}.` : `Read and agree to our terms to start using ${BRAND_NAME}.`}
       />
       <form noValidate onSubmit={onSubmit} className="space-y-4">
         <TermsCheckbox {...field("consent")} />

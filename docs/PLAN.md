@@ -6,7 +6,7 @@
 |---|---|
 | Arquitectura | Una sola app Next.js en la raíz del repo. Empezamos simple y escalamos. |
 | Organización del código | Por funcionalidad, en `src/features/`, como en AddInvoice. |
-| Marca | Stelaris. Rovai queda descartada. |
+| Marca | Stelaris, la única. El logo actual es provisional. |
 | Base de datos, login y archivos | Supabase. |
 | Pagos e IA | Pendiente. |
 
@@ -114,8 +114,8 @@ Cada fase es un PR, salvo la 5 y la 8, que son varios.
       Preferences (ritmo e intereses).
 - [ ] **5. Resto del código por features:** un PR por feature. Mover sin cambiar comportamiento. El
       último PR agrega las reglas de ESLint.
-- [ ] **6. Marca Stelaris:** quitar el selector de marca, dejar Stelaris como única y actualizar
-      textos y `docs/brand/BRAND.md`. Necesita el logo definitivo.
+- [x] **6. Marca Stelaris:** sin selector de marca, con Stelaris como única en la app, los textos y
+      `docs/brand/BRAND.md`. Falta cambiar el logo provisional por el definitivo.
 - [ ] **7. Pantallas internas:** decidir si `/dev/*` y el panel Demo siguen visibles en producción.
 - [ ] **8. Datos reales:** conectar viajes, wallet y mensajes, uno por uno.
 

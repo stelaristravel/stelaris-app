@@ -17,7 +17,7 @@ import { HotelsByCountry } from "./HotelsByCountry";
 import { FlowFrame } from "../_shared/FlowFrame";
 import { MemberHotels } from "../_shared/MemberOptions";
 import { useReviewState, useRouteId } from "../_shared/hooks";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { TextReveal } from "@/components/TextReveal";
 
 export function HTHotels() {
@@ -40,11 +40,10 @@ export function HTHotels() {
 }
 
 function Hotels({ trip }: { trip: TripWithDestination }) {
-  const brandName = useBrandName();
   const review = useReviewState();
   const user = useCurrentUser();
   const member = review === "member" || (review !== "free" && user.status === "success" && user.data && user.data.plan !== "free");
-  if (member || trip.mode === "rovai") 
+  if (member || trip.mode === "team") 
     return (
       <div className="grid grid-cols-1 gap-6">
         <MemberHotels trip={trip} />
@@ -67,7 +66,7 @@ function Hotels({ trip }: { trip: TripWithDestination }) {
           <PartnerLink href={googleHotels(trip)} label="Google Hotels" />
           <PartnerLink href={expediaHotels(trip)} label="Expedia" />
         </div>
-        <p className="mt-3 text-sm text-ink-3">You&rsquo;ll book on their site. {brandName} doesn&rsquo;t charge you for it.</p>
+        <p className="mt-3 text-sm text-ink-3">You&rsquo;ll book on their site. {BRAND_NAME} doesn&rsquo;t charge you for it.</p>
       </BentoTile>
 
       <BentoTile tone="sunken" wash="clay" className="flex flex-col justify-between gap-4 lg:col-span-5">

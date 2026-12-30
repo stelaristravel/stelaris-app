@@ -30,7 +30,6 @@ import { usePeople } from "../_shared/people";
 import { TodayTile } from "./TodayTile";
 import { RecommendedTile } from "./RecommendedTile";
 import { tripDocProblems } from "../_shared/WalletParts";
-import { useBranded } from "@/store/brand";
 import { Photo } from "@/components/Photo";
 import { TextReveal } from "@/components/TextReveal";
 
@@ -283,7 +282,6 @@ function AlertsList({ items }: { items: AppNotification[] }) {
 }
 
 function AgentTile() {
-  const branded = useBranded();
   const thread = useQuery("agentThread", memberService.agentThread);
   const last = thread.status === "success" ? lastWritten(thread.data) : undefined;
   return (
@@ -293,14 +291,14 @@ function AgentTile() {
         <div className="min-w-0 flex-1">
           <h2 className="text-xl lg:text-2xl">{AGENT.fullName}</h2>
           <p className="text-sm text-ink-2">
-            {branded(AGENT.role)} · {AGENT.availability}
+            {AGENT.role} · {AGENT.availability}
           </p>
         </div>
       </div>
       {last && (
         <p className="rounded-md bg-sunken/70 px-4 py-3 text-sm text-ink-2">
           <span className="line-clamp-2">
-            <span className="font-medium text-ink">{last.from === "user" ? "You" : last.auto ? "Automatic reply" : AGENT.name}:</span> {branded(last.body)}
+            <span className="font-medium text-ink">{last.from === "user" ? "You" : last.auto ? "Automatic reply" : AGENT.name}:</span> {last.body}
           </span>
         </p>
       )}

@@ -9,7 +9,7 @@ import { Banner } from "@/components/Feedback";
 import { safeNext } from "@/lib/accessRoutes";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DEMO_PASSWORD, GONZALO } from "@/mocks/people";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { leaveDemo, useWorld } from "@/store/world";
 import { SignInForm } from "../forms/SignInForm";
 import { useGo } from "../hooks/useGo";
@@ -19,7 +19,6 @@ import { CheckEmail } from "./CheckEmail";
 import { SocialButtons } from "./SocialButtons";
 
 export function SignIn({ welcome = false }: { welcome?: boolean }) {
-  const brandName = useBrandName();
   const router = useRouter();
   const params = useSearchParams();
   const go = useGo();
@@ -38,7 +37,7 @@ export function SignIn({ welcome = false }: { welcome?: boolean }) {
   return (
     <AuthLayout>
       <AuthHeading
-        title={welcome ? `Welcome to ${brandName}` : "Sign in"}
+        title={welcome ? `Welcome to ${BRAND_NAME}` : "Sign in"}
         body={welcome ? "Your trips, bookings and documents in one place." : "Good to see you again."}
       />
 
@@ -69,7 +68,7 @@ export function SignIn({ welcome = false }: { welcome?: boolean }) {
       <SocialButtons mode="sign-in" next={next} />
 
       <p className="mt-7 text-center text-sm text-ink-2">
-        New to {brandName}?{" "}
+        New to {BRAND_NAME}?{" "}
         <Link href="/sign-up" className="font-semibold text-olive-600 hover:underline">
           Create an account
         </Link>

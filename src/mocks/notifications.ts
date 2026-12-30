@@ -17,7 +17,7 @@ export function makeNotifications(userId: string, now: Date, seeds: Seed[]): App
 }
 
 export const N = {
-  welcome: (link = "/profile"): Seed => ({ kind: "account", title: "Welcome to Rovai", body: "Your trips, bookings and documents now live in one place.", link, minutesAgo: 60 * 24 * 30, read: true }),
+  welcome: (link = "/profile"): Seed => ({ kind: "account", title: "Welcome to Stelaris", body: "Your trips, bookings and documents now live in one place.", link, minutesAgo: 60 * 24 * 30, read: true }),
   tripReminder: (city: string, days: number, link: string, minutesAgo = 60 * 5): Seed => ({ kind: "trip_reminder", title: `Your ${city} trip starts in ${days} days`, body: "Your itinerary and documents are ready in the trip hub.", link, minutesAgo }),
   weather: (city: string, when: string, link: string, minutesAgo = 60 * 30): Seed => ({ kind: "weather", title: `Rain expected ${when} in ${city}`, body: "Your outdoor plans that day might be better in the morning.", link, minutesAgo }),
   docExpiry: (doc: string, when: string, link: string, minutesAgo = 60 * 50): Seed => ({ kind: "doc_expiry", title: `Your ${doc} expires ${when}`, body: "Some countries require 6 months of validity after you leave.", link, minutesAgo }),

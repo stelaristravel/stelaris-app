@@ -1,5 +1,5 @@
 "use client";
-// M4 · Your agent (Premium) — PROTOTYPE_SPEC §7-G. Agent card (photo, name, “Your Rovai agent”, “Write any time,
+// M4 · Your agent (Premium) — PROTOTYPE_SPEC §7-G. Agent card (photo, name, “Your Stelaris agent”, “Write any time,
 // any day.”), the thread across all trips. [Send message] · (Request a call). No hours and no reply time promised.
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,7 +17,6 @@ import { walletService } from "@/services/wallet";
 import { useAction, useQuery } from "@/services/useQuery";
 import { useToday } from "../_shared/hooks";
 import { ChatHands, Composer, Thread } from "../_shared/Thread";
-import { useBranded } from "@/store/brand";
 
 export function M4Agent() {
   const user = useCurrentUser();
@@ -52,7 +51,6 @@ function AgentSkeleton() {
 }
 
 function Agent() {
-  const branded = useBranded();
   const today = useToday();
   const thread = useQuery("agentThread", memberService.agentThread);
   const docs = useQuery("wallet", walletService.list);
@@ -78,7 +76,7 @@ function Agent() {
           <Avatar name={AGENT.fullName} size={64} />
           <div className="min-w-0">
             <h2 className="text-2xl">{AGENT.fullName}</h2>
-            <p className="text-sm text-ink-2">{branded(AGENT.role)}</p>
+            <p className="text-sm text-ink-2">{AGENT.role}</p>
           </div>
         </div>
         <p className="mt-4 text-base font-medium text-ink">{AGENT.availability}</p>

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ROVAI — Brand tokens (single source of truth)
-   Style: "Field Notes" — minimalist bento grid, olive + paper whites.
+   STELARIS — Brand tokens (single source of truth)
+   Style: "Field Notes" — minimalist bento grid, matte navy + mist paper.
    Imported by src/styles/globals.css. Rules and rationale: docs/brand/BRAND.md.
    Every value below becomes a Tailwind utility, e.g. bg-paper, text-ink,
    bg-olive-600, border-line, rounded-lg, font-display, ease-soft.
@@ -9,50 +9,43 @@
 
 @theme {
   /* ---- Paper (backgrounds & surfaces) ---- */
-  --color-paper: #F6F4EE;        /* app / page background (warm off-white) */
-  --color-surface: #FFFEFB;      /* cards, bento tiles, sheets */
-  --color-sunken: #EEEBE2;       /* wells, input fills, inactive segments */
-  --color-line: #E2DED3;         /* 1px hairlines, card borders, dividers */
-  --color-line-strong: #CFCAB9;  /* hover borders, input borders */
-
-  /* ---- Brand picker swatches (Preferences → App brand): fixed, so each card shows its own brand whichever is on ---- */
-  --color-swatch-rovai-primary: #565F2D;
-  --color-swatch-rovai-paper: #F6F4EE;
-  --color-swatch-rovai-accent: #B4643C;
-  --color-swatch-stelaris-primary: #34486A;
-  --color-swatch-stelaris-paper: #F1F2F4;
-  --color-swatch-stelaris-accent: #9C7A4C;
+  --color-paper: #F1F2F4;        /* app / page background (cool mist) */
+  --color-surface: #FCFCFD;      /* cards, bento tiles, sheets */
+  --color-sunken: #E7EAEE;       /* wells, input fills, inactive segments */
+  --color-line: #DADEE4;         /* 1px hairlines, card borders, dividers */
+  --color-line-strong: #C3C9D2;  /* hover borders, input borders */
 
   /* ---- Ink (text & icons) ---- */
-  --color-ink: #1E2117;          /* primary text, headings */
-  --color-ink-2: #4A4E40;        /* secondary text, icons */
-  --color-ink-3: #686C5D;        /* meta text, placeholders */
+  --color-ink: #141A24;          /* primary text, headings */
+  --color-ink-2: #414957;        /* secondary text, icons */
+  --color-ink-3: #5F6775;        /* meta text, placeholders */
 
-  /* ---- Olive (brand) ---- */
-  --color-olive-50: #F3F4EA;
-  --color-olive-100: #E4E7D2;
-  --color-olive-200: #C9CFA6;
-  --color-olive-300: #A9B27A;
-  --color-olive-400: #8A9455;
-  --color-olive-500: #6C763A;    /* brand core */
-  --color-olive-600: #565F2D;    /* primary buttons, links, active states, logo */
-  --color-olive-700: #434A24;    /* pressed, dark brand blocks */
-  --color-olive-800: #31361B;
-  --color-olive-900: #222613;
+  /* ---- Brand: matte navy ----
+     The names stay "olive" from the first palette, so components don't change. */
+  --color-olive-50: #EEF1F5;
+  --color-olive-100: #DEE3EA;
+  --color-olive-200: #BFC9D6;
+  --color-olive-300: #97A6BA;
+  --color-olive-400: #6E819B;
+  --color-olive-500: #4D6180;    /* brand core */
+  --color-olive-600: #34486A;    /* primary buttons, links, active states, logo */
+  --color-olive-700: #263857;    /* pressed, dark brand blocks */
+  --color-olive-800: #1B2942;
+  --color-olive-900: #121C2F;
 
-  /* ---- Warm accents (use sparingly: max 1 per view) ---- */
-  --color-clay: #B4643C;         /* likes, highlights, dots, icons — not for small text */
-  --color-clay-50: #F7EAE2;
-  --color-sand: #E4D8BF;         /* stamp / tag fills, postcard mats */
+  /* ---- Warm accents (use sparingly: max 1 per view): muted brass and champagne ---- */
+  --color-clay: #9C7A4C;         /* likes, highlights, dots, icons — not for small text */
+  --color-clay-50: #F3EDE3;
+  --color-sand: #E6E0D4;         /* stamp / tag fills, postcard mats */
 
   /* ---- Status ---- */
-  --color-success: #565F2D;      --color-success-bg: #E4E7D2;
+  --color-success: #3D6656;      --color-success-bg: #E0EBE5;
   --color-warning: #7D5D0E;      --color-warning-bg: #F5ECD6;
   --color-danger: #A33F2C;       --color-danger-bg: #F6E3DE;
-  --color-info: #4F6070;         --color-info-bg: #E5EAEE;
+  --color-info: #4A5D78;         --color-info-bg: #E3E8EF;
 
   /* ---- Travel advisory levels (U.S. State Dept., 1–4) ---- */
-  --color-advisory-1: #565F2D;   /* Exercise normal precautions */
+  --color-advisory-1: #3D6656;   /* Exercise normal precautions */
   --color-advisory-2: #7D5D0E;   /* Exercise increased caution */
   --color-advisory-3: #B4643C;   /* Reconsider travel */
   --color-advisory-4: #A33F2C;   /* Do not travel */
@@ -88,28 +81,28 @@
      and a short shadow down-right. Every blur stays at or under 8px, so the hairline + shadow never turns into a ghost card. */
   --shadow-card:
     inset 0 1px 0 rgb(255 255 255 / 0.9),
-    -3px -3px 8px rgb(255 255 255 / 0.8),
-    0 1px 2px rgb(30 33 23 / 0.07),
-    3px 6px 8px -2px rgb(30 33 23 / 0.14);
+    -3px -3px 8px rgb(255 255 255 / 0.85),
+    0 1px 2px rgb(20 26 36 / 0.07),
+    3px 6px 8px -2px rgb(20 26 36 / 0.15);
   --shadow-card-hover:
     inset 0 1px 0 rgb(255 255 255 / 0.9),
-    -4px -4px 8px rgb(255 255 255 / 0.9),
-    0 2px 3px rgb(30 33 23 / 0.08),
-    4px 9px 8px -2px rgb(30 33 23 / 0.19);
-  /* Same relief for dark (olive) tiles: the top edge is a faint light line instead of white. */
+    -4px -4px 8px rgb(255 255 255 / 0.95),
+    0 2px 3px rgb(20 26 36 / 0.08),
+    4px 9px 8px -2px rgb(20 26 36 / 0.2);
+  /* Same relief for dark (navy) tiles: the top edge is a faint light line instead of white. */
   --shadow-card-dark:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    -3px -3px 8px rgb(255 255 255 / 0.8),
-    0 1px 2px rgb(30 33 23 / 0.10),
-    3px 6px 8px -2px rgb(30 33 23 / 0.24);
-  --shadow-overlay: 0 16px 40px -16px rgb(30 33 23 / 0.22), 0 2px 6px rgb(30 33 23 / 0.06);
-  --shadow-lift: 0 6px 18px -10px rgb(30 33 23 / 0.18);
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    -3px -3px 8px rgb(255 255 255 / 0.85),
+    0 1px 2px rgb(20 26 36 / 0.12),
+    3px 6px 8px -2px rgb(20 26 36 / 0.28);
+  --shadow-overlay: 0 16px 40px -16px rgb(20 26 36 / 0.24), 0 2px 6px rgb(20 26 36 / 0.06);
+  --shadow-lift: 0 6px 18px -10px rgb(20 26 36 / 0.2);
   /* Buttons: solid ones get a lit top edge and a short contact shadow, so they read as pressable objects;
      pressed, the shadow goes and the edge stays. */
-  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(30 33 23 / 0.2), 0 3px 6px -3px rgb(30 33 23 / 0.28);
-  --shadow-button-hover: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(30 33 23 / 0.22), 0 5px 8px -4px rgb(30 33 23 / 0.34);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(20 26 36 / 0.22), 0 3px 6px -3px rgb(20 26 36 / 0.3);
+  --shadow-button-hover: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(20 26 36 / 0.24), 0 5px 8px -4px rgb(20 26 36 / 0.36);
   --shadow-button-pressed: inset 0 1px 2px rgb(0 0 0 / 0.18);
-  --shadow-button-quiet: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(30 33 23 / 0.07);
+  --shadow-button-quiet: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(20 26 36 / 0.07);
 
   /* ---- Motion ---- */
   --ease-soft: cubic-bezier(0.23, 1, 0.32, 1);     /* default ease-out */
@@ -124,8 +117,8 @@
 
 /* ---- Landing v1.1 additions (APP_HANDOFF.md, Dec 14 2026) ----
    Durations aren't a Tailwind theme namespace: use them as duration-(--dur-fast) or in CSS.
-   Elevation hooks: the landing keeps Rovai flat; the app keeps Rovai raised (user decision, Phase 7),
-   so here the hooks point at the card and button shadows for both brands. */
+   Elevation hooks: the landing is flat; the app is raised (user decision, Phase 7),
+   so here the hooks point at the card and button shadows. */
 :root {
   --dur-fast: 150ms;    /* hover, press */
   --dur-base: 220ms;    /* enter/exit, toggles */
@@ -137,25 +130,19 @@
   --shadow-tile: var(--shadow-card);
   --shadow-tile-dark: var(--shadow-card-dark);
 
-  /* Page horizon: a soft glow rising from the bottom of the screen, per brand (static, never animated). */
-  --bg-horizon-core: rgb(128 142 82 / 0.3);
-  --bg-horizon-mid: rgb(196 204 156 / 0.24);
-  --bg-horizon-side: rgb(168 178 122 / 0.2);
+  /* Page horizon: a soft glow rising from the bottom of the screen (static, never animated). */
+  --bg-horizon-core: rgb(144 152 246 / 0.34);
+  --bg-horizon-mid: rgb(174 181 252 / 0.16);
+  --bg-horizon-side: rgb(156 164 248 / 0.22);
 
   /* Tile washes: two soft watercolor tints per wash, behind a card's content (.tile-wash-*).
-     Same values as the landing for both brands: the warm tints read as "paper" on mist too. */
+     Same values as the landing: the warm tints read as "paper" on mist too. */
   --wash-sand-1: rgb(228 192 132 / 0.24);  --wash-sand-1b: rgb(228 192 132 / 0.09);  --wash-sand-2: rgb(228 216 191 / 0.26);
   --wash-olive-1: rgb(134 150 92 / 0.17);  --wash-olive-1b: rgb(134 150 92 / 0.06);  --wash-olive-2: rgb(201 207 166 / 0.24);
   --wash-mist-1: rgb(202 209 224 / 0.24);  --wash-mist-1b: rgb(202 209 224 / 0.08);  --wash-mist-2: rgb(226 222 211 / 0.26);
   --wash-clay-1: rgb(216 160 134 / 0.2);   --wash-clay-1b: rgb(216 160 134 / 0.07);  --wash-clay-2: rgb(236 214 198 / 0.24);
   --wash-slate-1: rgb(138 152 232 / 0.17); --wash-slate-1b: rgb(138 152 232 / 0.06); --wash-slate-2: rgb(186 196 244 / 0.2);
   --wash-dark-1: rgb(201 207 166 / 0.16);  --wash-dark-1b: rgb(201 207 166 / 0.05);  --wash-dark-2: rgb(162 174 240 / 0.1);
-}
-:root[data-brand="stelaris"] {
-  --bg-horizon-core: rgb(144 152 246 / 0.34);
-  --bg-horizon-mid: rgb(174 181 252 / 0.16);
-  --bg-horizon-side: rgb(156 164 248 / 0.22);
-
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -198,65 +185,6 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
-  }
-}
-
-/* ---- Stelaris: alternate brand (preview) ----
-   Switched on with <html data-brand="stelaris"> from Profile → Preferences → App brand.
-   It swaps color and elevation only; layout, type, radii and motion stay the same.
-   Matte navy instead of olive (the token *names* stay "olive" so components don't change), a cool mist paper,
-   champagne chips and a muted brass accent. Contrast: ink-3 on paper ≈ 5:1, white on olive-600 ≈ 9:1. */
-@layer base {
-  :root[data-brand="stelaris"] {
-    --color-paper: #F1F2F4;
-    --color-surface: #FCFCFD;
-    --color-sunken: #E7EAEE;
-    --color-line: #DADEE4;
-    --color-line-strong: #C3C9D2;
-
-    --color-ink: #141A24;
-    --color-ink-2: #414957;
-    --color-ink-3: #5F6775;
-
-    --color-olive-50: #EEF1F5;
-    --color-olive-100: #DEE3EA;
-    --color-olive-200: #BFC9D6;
-    --color-olive-300: #97A6BA;
-    --color-olive-400: #6E819B;
-    --color-olive-500: #4D6180;
-    --color-olive-600: #34486A;   /* primary: matte navy */
-    --color-olive-700: #263857;
-    --color-olive-800: #1B2942;
-    --color-olive-900: #121C2F;
-
-    --color-clay: #9C7A4C;        /* muted brass accent */
-    --color-clay-50: #F3EDE3;
-    --color-sand: #E6E0D4;        /* champagne chips and photo mats */
-
-    --color-success: #3D6656;     --color-success-bg: #E0EBE5;
-    --color-info: #4A5D78;        --color-info-bg: #E3E8EF;
-    --color-advisory-1: #3D6656;
-
-    --shadow-card:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      -3px -3px 8px rgb(255 255 255 / 0.85),
-      0 1px 2px rgb(20 26 36 / 0.07),
-      3px 6px 8px -2px rgb(20 26 36 / 0.15);
-    --shadow-card-hover:
-      inset 0 1px 0 rgb(255 255 255 / 0.9),
-      -4px -4px 8px rgb(255 255 255 / 0.95),
-      0 2px 3px rgb(20 26 36 / 0.08),
-      4px 9px 8px -2px rgb(20 26 36 / 0.2);
-    --shadow-card-dark:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      -3px -3px 8px rgb(255 255 255 / 0.85),
-      0 1px 2px rgb(20 26 36 / 0.12),
-      3px 6px 8px -2px rgb(20 26 36 / 0.28);
-    --shadow-overlay: 0 16px 40px -16px rgb(20 26 36 / 0.24), 0 2px 6px rgb(20 26 36 / 0.06);
-    --shadow-lift: 0 6px 18px -10px rgb(20 26 36 / 0.2);
-    --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(20 26 36 / 0.22), 0 3px 6px -3px rgb(20 26 36 / 0.3);
-    --shadow-button-hover: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(20 26 36 / 0.24), 0 5px 8px -4px rgb(20 26 36 / 0.36);
-    --shadow-button-quiet: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(20 26 36 / 0.07);
   }
 }
 

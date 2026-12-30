@@ -1,6 +1,6 @@
 "use client";
 // P2 · Checkout (demo) — PROTOTYPE_SPEC §7-F. Banner “Demo checkout — no charge”, plan summary, monthly billing note,
-// a card form styled like Stripe Elements, cancellation text. [Start membership] → 1.2 s → “Welcome to Rovai Member”
+// a card form styled like Stripe Elements, cancellation text. [Start membership] → 1.2 s → “Welcome to Stelaris Member”
 // → the trip is sent → M1. Forced failure: “Your card was declined.”
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -20,12 +20,11 @@ import { tripsService } from "@/services/trips";
 import { useAction, useQuery } from "@/services/useQuery";
 import { ADVISOR, AGENT } from "@/mocks/people";
 import { useReviewState } from "../_shared/hooks";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 
 type Paid = Exclude<Plan, "free">;
 
 export function P2Checkout() {
-  const brandName = useBrandName();
   const router = useRouter();
   const params = useSearchParams();
   const review = useReviewState();
@@ -35,7 +34,7 @@ export function P2Checkout() {
   const user = useCurrentUser();
   const trips = useQuery("trips", tripsService.list);
   const trip = tripId && trips.status === "success" ? trips.data.find((t) => t.id === tripId) : undefined;
-  const send = useAction(memberService.sendToRovai);
+  const send = useAction(memberService.sendToTeam);
 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(review === "declined" ? MESSAGES.declined : null);
@@ -74,7 +73,7 @@ export function P2Checkout() {
       <BentoTile wash="olive" className="mt-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm text-ink-3">{brandName} {plan.name}</p>
+            <p className="text-sm text-ink-3">{BRAND_NAME} {plan.name}</p>
             <h2 className="mt-1 text-2xl">{formatPrice(plan.price, "month")}</h2>
           </div>
           <p className="max-w-[22ch] text-right text-sm text-ink-2">{plan.tagline}</p>
@@ -140,7 +139,7 @@ export function P2Checkout() {
       <Sheet
         open={done}
         onClose={() => router.push(tripId ? `/trips/${tripId}/review` : "/")}
-        title={`Welcome to ${brandName} ${plan.name}`}
+        title={`Welcome to ${BRAND_NAME} ${plan.name}`}
         size="sm"
         footer={
           <Button block onClick={onContinue} loading={send.pending}>

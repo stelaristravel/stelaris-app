@@ -67,7 +67,7 @@ export const SCREENS: ScreenMeta[] = [
   { id: "WL1", title: "Wallet", route: "/wallet", sample: "/wallet", group: "I · Travel Wallet", spec: "§7-I", phase: 3, chrome: "tab", nav: "wallet", states: ["default", "empty", "expiry-warning"], component: "WL1Wallet" },
   { id: "WL2", title: "Add document", route: "/wallet/add", sample: "/wallet/add", group: "I · Travel Wallet", spec: "§7-I", phase: 3, chrome: "focus", nav: "wallet", states: ["default", "reading", "upload-failed", "too-large"], component: "WL2AddDocument" },
   { id: "WL3", title: "Review detected info", route: "/wallet/review", sample: "/wallet/review", group: "I · Travel Wallet", spec: "§7-I", phase: 3, chrome: "focus", nav: "wallet", states: ["default", "unrecognized", "duplicate"], component: "WL3ReviewDocument" },
-  { id: "WL4", title: "Document detail", route: "/wallet/[docId]", sample: "/wallet/doc-passport", group: "I · Travel Wallet", spec: "§7-I", phase: 3, chrome: "inner", nav: "wallet", states: ["default", "added-by-rovai", "boarding-pass"], component: "WL4Document" },
+  { id: "WL4", title: "Document detail", route: "/wallet/[docId]", sample: "/wallet/doc-passport", group: "I · Travel Wallet", spec: "§7-I", phase: 3, chrome: "inner", nav: "wallet", states: ["default", "added-by-team", "boarding-pass"], component: "WL4Document" },
   // J · Notifications
   { id: "N1", title: "Notifications", route: "/notifications", sample: "/notifications", group: "J · Notifications", spec: "§7-J", phase: 2, chrome: "tab", nav: "notifications", states: ["default", "empty"], component: "N1Notifications" },
   // K · Profile

@@ -1,5 +1,5 @@
 NOTAS PARA EL BACKEND Y LAS APIS
-Prototipo del viajero (Rovai / Stelaris) - 28 de diciembre de 2026
+Prototipo del viajero (Stelaris) - 28 de diciembre de 2026
 
 Hoy todo es solo front-end. Los datos viven en el navegador de cada persona (localStorage e IndexedDB) y las
 respuestas son simuladas. Este archivo dice que falta para que cada parte funcione de verdad.

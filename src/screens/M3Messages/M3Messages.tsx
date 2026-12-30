@@ -16,10 +16,9 @@ import { walletService } from "@/services/wallet";
 import { useAction, useQuery } from "@/services/useQuery";
 import { useReviewState, useRouteId, useToday } from "../_shared/hooks";
 import { ChatHands, Composer, Thread } from "../_shared/Thread";
-import { useBrandName, useBranded } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 
 export function M3Messages() {
-  const branded = useBranded();
   const id = useRouteId();
   const trip = useQuery(`trip:${id}`, () => tripsService.get(id));
   const t = trip.status === "success" ? trip.data : null;
@@ -27,8 +26,8 @@ export function M3Messages() {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-0.75rem)] max-w-3xl flex-col lg:min-h-[calc(100dvh-4rem)]">
       <InnerHeader
-        title={t?.mode === "rovai" ? (advisor === ADVISOR.name ? ADVISOR.fullName : advisor) : "Messages"}
-        sub={t ? `${branded(ADVISOR.role)} · ${t.destination.city} trip` : undefined}
+        title={t?.mode === "team" ? (advisor === ADVISOR.name ? ADVISOR.fullName : advisor) : "Messages"}
+        sub={t ? `${ADVISOR.role} · ${t.destination.city} trip` : undefined}
         back={`/trips/${id}/status`}
       />
       {trip.status === "loading" && (
@@ -47,7 +46,6 @@ export function M3Messages() {
 }
 
 function Conversation({ trip, advisor }: { trip: TripWithDestination; advisor: string }) {
-  const brandName = useBrandName();
   const review = useReviewState();
   const today = useToday();
   const docs = useQuery("wallet", walletService.list);
@@ -61,11 +59,11 @@ function Conversation({ trip, advisor }: { trip: TripWithDestination; advisor: s
     if (unread) memberService.markMessagesRead(trip.id).catch(() => {});
   }, [unread, trip.id]);
 
-  if (trip.mode !== "rovai")
+  if (trip.mode !== "team")
     return (
       <EmptyState
         illustration="suitcase"
-        title={`Messages open when ${brandName} plans this trip.`}
+        title={`Messages open when ${BRAND_NAME} plans this trip.`}
         body="Send the trip to an advisor and you can talk to them here."
         action={<ButtonLink href={`/trips/${trip.id}/review`} variant="secondary">Review trip</ButtonLink>}
       />

@@ -85,7 +85,7 @@ export function stressDocs(addedAt: string): WalletDoc[] {
       numberFull: `X${String(9000000 + i * 1337)}`,
       issuedBy: i % 2 ? "United States of America" : "Argentina",
       expiresAt: type === "boarding_pass" || type === "booking" ? undefined : expires,
-      addedBy: i % 5 === 0 ? "rovai" : "user",
+      addedBy: i % 5 === 0 ? "team" : "user",
       addedAt,
     } as WalletDoc;
   });

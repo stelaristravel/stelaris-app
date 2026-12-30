@@ -20,7 +20,6 @@ import { coverage, memberService } from "@/services/member";
 import { travelersLabel } from "@/lib/labels";
 import { MEMBER_STEPS } from "@/services/trips";
 import { useAction } from "@/services/useQuery";
-import { useBranded } from "@/store/brand";
 import { Photo } from "@/components/Photo";
 
 // ---- Status timeline (M1) ----
@@ -76,13 +75,12 @@ export function StatusTimeline({ trip, className }: { trip: Trip; className?: st
 }
 
 export function AdvisorCard({ name = ADVISOR.fullName, role = ADVISOR.role, meta, className }: { name?: string; role?: string; meta?: ReactNode; className?: string }) {
-  const branded = useBranded();
   return (
     <div className={cn("flex items-center gap-3.5", className)}>
       <Avatar name={name} size={48} />
       <div className="min-w-0">
         <p className="truncate text-base font-semibold text-ink">{name}</p>
-        <p className="truncate text-sm text-ink-2">{branded(role)}</p>
+        <p className="truncate text-sm text-ink-2">{role}</p>
         {meta && <p className="truncate text-sm text-ink-3">{meta}</p>}
       </div>
     </div>

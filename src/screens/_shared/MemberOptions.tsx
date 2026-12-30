@@ -1,5 +1,5 @@
 "use client";
-// Member / Premium views of HT and TR — PROTOTYPE_SPEC §7-E (S4). Options loaded by the Rovai team, each with
+// Member / Premium views of HT and TR — PROTOTYPE_SPEC §7-E (S4). Options loaded by the Stelaris team, each with
 // Approve / Request changes (required note). HT: filter chips All / Luxury / Mid-range / Budget + (View on map).
 // TR: flight cards under “Getting there”, category chips Transfer · Car rental · Bikes · Public transport.
 import { useState } from "react";
@@ -21,7 +21,7 @@ import { TextReveal } from "@/components/TextReveal";
 /** No proposal yet: say where the trip is instead of an empty list. */
 function Waiting({ trip, what }: { trip: TripWithDestination; what: string }) {
   const advisor = trip.advisorName ?? ADVISOR.name;
-  if (trip.mode !== "rovai")
+  if (trip.mode !== "team")
     return (
       <EmptyState
         illustration="suitcase"

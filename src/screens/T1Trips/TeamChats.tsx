@@ -11,10 +11,8 @@ import { ButtonLink } from "@/components/Button";
 import { BentoTile, TileHeader } from "@/components/Layout";
 import { ADVISOR } from "@/mocks/people";
 import type { TripWithDestination } from "@/services/trips";
-import { useBranded } from "@/store/brand";
 
 export function TeamChats({ trips }: { trips: TripWithDestination[] }) {
-  const branded = useBranded();
   const chats = trips.filter(hasTeamChat);
   if (chats.length === 0) return null;
   const now = new Date().toISOString();
@@ -39,7 +37,7 @@ export function TeamChats({ trips }: { trips: TripWithDestination[] }) {
                     {name} · {t.destination.city}
                   </span>
                   <span className={unread ? "block truncate text-sm font-medium text-ink" : "block truncate text-sm text-ink-2"}>
-                    {last ? `${last.from === "user" ? "You: " : last.auto ? "Automatic: " : ""}${branded(last.body)}` : "No messages yet. Write any time, any day."}
+                    {last ? `${last.from === "user" ? "You: " : last.auto ? "Automatic: " : ""}${last.body}` : "No messages yet. Write any time, any day."}
                   </span>
                   <span className="block text-xs text-ink-3">
                     {unread > 0 ? `${unread} unread · ` : ""}

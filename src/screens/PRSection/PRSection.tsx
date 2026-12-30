@@ -26,16 +26,14 @@ import { usersService } from "@/services/users";
 import { useAction, useQuery } from "@/services/useQuery";
 import { PROFILE_SECTIONS } from "../PRProfile/PRProfile";
 import { AirportPicker } from "../_shared/AirportPicker";
-import { BrandPicker } from "../_shared/BrandPicker";
 import { useRouteId, useToday } from "../_shared/hooks";
-import { useBranded } from "@/store/brand";
 import { useWorld } from "@/store/world";
 
 type SectionId = (typeof PROFILE_SECTIONS)[number]["id"];
 const isSection = (s: string): s is SectionId => PROFILE_SECTIONS.some((x) => x.id === s);
 
 /** Placeholder until the support inbox exists (listed in the Phase 2 report). */
-const SUPPORT_EMAIL = "support@rovai.example";
+const SUPPORT_EMAIL = "support@stelaris.example";
 
 export function PRSection() {
   const section = useRouteId("section");
@@ -251,7 +249,6 @@ function demoInvoices(user: User, today: string) {
 }
 
 function Billing({ user }: { user: User }) {
-  const branded = useBranded();
   const today = useToday();
   const [confirm, setConfirm] = useState(false);
   const cancel = useAction(plansService.cancel);
@@ -281,7 +278,7 @@ function Billing({ user }: { user: User }) {
           {plan.features.map((f) => (
             <li key={f} className="flex gap-2">
               <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-olive-600" strokeWidth={1.5} />
-              {branded(f)}
+              {f}
             </li>
           ))}
         </ul>
@@ -494,11 +491,6 @@ function Preferences({ user }: { user: User }) {
           <Switch label="Account" description="Your plan, billing and sign-ins" checked={s.notify.account} onChange={(v) => setSettings({ ...s, notify: { ...s.notify, account: v } })} />
         </div>
       </BentoTile>
-      <BentoTile>
-        <TileHeader title="App brand" />
-        <p className="-mt-2 mb-4 text-sm text-ink-3">Preview the app under another name and palette. Only the look changes: your trips, documents and settings stay the same.</p>
-        <BrandPicker />
-      </BentoTile>
     </div>
   );
 }
@@ -574,14 +566,13 @@ function Security() {
 // ---- Help & support ----
 
 const FAQ = [
-  { q: "Does Rovai book for me?", a: "On the Free plan you book on partner sites like Google Flights and Expedia. With a membership, our team plans, quotes and books, and you approve everything first." },
+  { q: "Does Stelaris book for me?", a: "On the Free plan you book on partner sites like Google Flights and Expedia. With a membership, our team plans, quotes and books, and you approve everything first." },
   { q: "Who can see my documents?", a: "Only you. Members can share a document with their advisor for a booking, and you can stop sharing any time." },
   { q: "Are travel advisories official?", a: "They come from the U.S. Department of State. They're informational, so check official sources before you travel." },
   { q: "Can I change a trip after I save it?", a: "Yes. Edit dates or travelers from the trip's ⋯ menu, and change the itinerary any time before you go." },
 ];
 
 function Help() {
-  const branded = useBranded();
   return (
     <div className="space-y-4">
       <BentoTile>
@@ -590,10 +581,10 @@ function Help() {
           {FAQ.map((f) => (
             <details key={f.q} className="group py-1">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
-                {branded(f.q)}
+                {f.q}
                 <Plus aria-hidden className="size-4 shrink-0 text-ink-3 transition-transform duration-fast group-open:rotate-45" strokeWidth={1.75} />
               </summary>
-              <p className="swap-in max-w-[60ch] pb-3 text-base text-ink-2">{branded(f.a)}</p>
+              <p className="swap-in max-w-[60ch] pb-3 text-base text-ink-2">{f.a}</p>
             </details>
           ))}
         </div>

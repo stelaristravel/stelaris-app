@@ -17,14 +17,14 @@ export const PLANS: { id: Plan; name: string; price: number; tagline: string; fe
     name: "Member",
     price: 59.99,
     tagline: "Our team plans, quotes and books it. You approve everything.",
-    features: ["Everything in Free", "A Rovai advisor for each trip", "Proposals to approve or change", "Bookings filed in your Wallet"],
+    features: ["Everything in Free", "A Stelaris advisor for each trip", "Proposals to approve or change", "Bookings filed in your Wallet"],
   },
   {
     id: "premium",
     name: "Premium",
     price: 199.99,
     tagline: "A dedicated agent for all your trips.",
-    features: ["Everything in Member", "Your own Rovai agent", "Messages across all trips", "Write any time, any day"],
+    features: ["Everything in Member", "Your own Stelaris agent", "Messages across all trips", "Write any time, any day"],
   },
 ];
 

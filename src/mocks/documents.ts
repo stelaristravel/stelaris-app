@@ -105,7 +105,7 @@ export function santoriniDocs(addedAt: string, tripId: string): WalletDoc[] {
   ];
 }
 
-/** Confirmation docs Rovai files automatically when a member trip is confirmed (S4). */
+/** Confirmation docs Stelaris files automatically when a member trip is confirmed (S4). */
 export function londonConfirmationDocs(addedAt: string, tripId: string): WalletDoc[] {
   return [
     {
@@ -117,7 +117,7 @@ export function londonConfirmationDocs(addedAt: string, tripId: string): WalletD
       number: "RV8Q2L",
       issuedBy: "American Airlines",
       tripId,
-      addedBy: "rovai",
+      addedBy: "team",
       addedAt,
       meta: { Departs: "Jun 10, 2027 · 6:15 PM", Passengers: "2 adults" },
     },
@@ -128,9 +128,9 @@ export function londonConfirmationDocs(addedAt: string, tripId: string): WalletD
       title: "The Strand Townhouse",
       holder,
       number: "STH-480215",
-      issuedBy: "Rovai",
+      issuedBy: "Stelaris",
       tripId,
-      addedBy: "rovai",
+      addedBy: "team",
       addedAt,
       meta: { "Check-in": "Jun 11, 2027", "Check-out": "Jun 17, 2027", Includes: "Breakfast" },
     },
@@ -141,9 +141,9 @@ export function londonConfirmationDocs(addedAt: string, tripId: string): WalletD
       title: "Travel insurance",
       holder,
       number: "•••• 7731",
-      issuedBy: "Rovai partner insurer",
+      issuedBy: "Stelaris partner insurer",
       tripId,
-      addedBy: "rovai",
+      addedBy: "team",
       addedAt,
     },
   ];
@@ -164,8 +164,8 @@ export function confirmationCode(seed: string): string {
 }
 
 /**
- * Confirmations Rovai files when a member trip is confirmed (S4): one per approved option, plus travel insurance.
- * Marked “Added by Rovai”.
+ * Confirmations Stelaris files when a member trip is confirmed (S4): one per approved option, plus travel insurance.
+ * Marked “Added by Stelaris”.
  */
 export function confirmationDocsFor(addedAt: string, tripId: string, ownerId: string, holder: string, options: Option[]): WalletDoc[] {
   const docs: WalletDoc[] = options.map((o) => ({
@@ -175,9 +175,9 @@ export function confirmationDocsFor(addedAt: string, tripId: string, ownerId: st
     title: o.kind === "hotel" ? o.title : `${KIND_TITLE[o.kind]} · ${o.title}`,
     holder,
     number: confirmationCode(`${tripId}-${o.id}`),
-    issuedBy: "Rovai",
+    issuedBy: "Stelaris",
     tripId,
-    addedBy: "rovai",
+    addedBy: "team",
     addedAt,
     meta: { Details: o.subtitle },
   }));
@@ -189,9 +189,9 @@ export function confirmationDocsFor(addedAt: string, tripId: string, ownerId: st
     holder,
     number: "•••• 7731",
     numberFull: "TI-40217731",
-    issuedBy: "Rovai partner insurer",
+    issuedBy: "Stelaris partner insurer",
     tripId,
-    addedBy: "rovai",
+    addedBy: "team",
     addedAt,
   });
   return docs;

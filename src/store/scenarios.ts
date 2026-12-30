@@ -78,7 +78,7 @@ export const SCENARIOS: Scenario[] = [
     id: "S3",
     title: "Upgrade to Member",
     who: "Gonzalo (Free), London draft",
-    demonstrates: "Let Rovai handle it → plans → demo checkout → request received → advisor message",
+    demonstrates: "Let Stelaris handle it → plans → demo checkout → request received → advisor message",
     start: "/trips/london-2027/review",
     build: (now) => {
       const w = gonzaloWorld(now);
@@ -122,7 +122,7 @@ export const SCENARIOS: Scenario[] = [
         ...gonzaloWorld(now, "premium"),
         sessionUserId: GONZALO.id,
         agentThread: [
-          { id: "a1", from: "agent", author: AGENT.name, body: "Hi Gonzalo, I'm Ana, your Rovai agent. Message me about any trip, any time, any day.", at: new Date(now.getTime() - 3 * 86_400_000).toISOString() },
+          { id: "a1", from: "agent", author: AGENT.name, body: "Hi Gonzalo, I'm Ana, your Stelaris agent. Message me about any trip, any time, any day.", at: new Date(now.getTime() - 3 * 86_400_000).toISOString() },
         ],
       }),
       demo: BASE_DEMO,

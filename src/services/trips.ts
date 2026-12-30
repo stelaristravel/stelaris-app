@@ -196,7 +196,7 @@ const NEXT_STATUS: Partial<Record<TripStatus, TripStatus>> = {
 
 /** The member trip the Demo panel's "Advance member status" acts on, if any. */
 export function findAdvanceableTrip(trips: Trip[], userId: string | null): Trip | undefined {
-  return trips.find((t) => t.ownerId === userId && t.mode === "rovai" && NEXT_STATUS[t.status]);
+  return trips.find((t) => t.ownerId === userId && t.mode === "team" && NEXT_STATUS[t.status]);
 }
 
 export const KIND_LABEL: Record<OptionKind, string> = { flight: "Flight", hotel: "Hotel", car: "Car", transfer: "Transfer", bikes: "Bikes" };
@@ -247,16 +247,16 @@ export function demoAdvanceMemberStatus(): { from: TripStatus; to: TripStatus; c
     }
     if (to === "confirmed") {
       const approved = (patch.proposal ?? trip.proposal)?.options.filter((o) => o.state === "approved") ?? [];
-      // Confirmations are auto-filed in the Wallet, marked "Added by Rovai" (§7-G M2).
+      // Confirmations are auto-filed in the Wallet, marked "Added by Stelaris" (§7-G M2).
       const filed = confirmationDocsFor(at, trip.id, trip.ownerId, holder, approved);
       docs = [...docs.filter((d) => !filed.some((f) => f.id === d.id)), ...filed];
       const hotel = approved.find((o) => o.kind === "hotel");
-      if (hotel) patch.hotel = { id: hotel.id, kind: "hotel", title: hotel.title, subtitle: hotel.subtitle, url: hotel.url, partner: "Rovai", confirmation: confirmationCode(`${trip.id}-${hotel.id}`) };
+      if (hotel) patch.hotel = { id: hotel.id, kind: "hotel", title: hotel.title, subtitle: hotel.subtitle, url: hotel.url, partner: "Stelaris", confirmation: confirmationCode(`${trip.id}-${hotel.id}`) };
       patch.transport = [
         ...trip.transport.filter((x) => x.id === PICKUP_ID),
         ...approved
           .filter((o) => o.kind !== "hotel")
-          .map((o): Selection => ({ id: o.id, kind: o.kind, title: o.title, subtitle: o.subtitle, partner: "Rovai", confirmation: confirmationCode(`${trip.id}-${o.id}`) })),
+          .map((o): Selection => ({ id: o.id, kind: o.kind, title: o.title, subtitle: o.subtitle, partner: "Stelaris", confirmation: confirmationCode(`${trip.id}-${o.id}`) })),
       ];
       say("Everything is booked. Your confirmations are in your Wallet.", filed.map((d) => d.id));
       notify(N.bookingConfirmed("trip", city, `/trips/${trip.id}?tab=bookings`, 0));

@@ -24,7 +24,7 @@ import { ME } from "@/lib/people";
 import { useReviewState } from "../_shared/hooks";
 import { PersonFields, holderError, usePeople, whoFor, type Who } from "../_shared/people";
 import { DOC_TYPES, DocThumb, savedHref } from "../_shared/WalletParts";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { TextReveal } from "@/components/TextReveal";
 
 type Method = "scan" | "upload" | "manual";
@@ -47,7 +47,6 @@ const SAMPLES: { label: string; file: PickedFile }[] = [
 ];
 
 export function WL2AddDocument() {
-  const brandName = useBrandName();
   const router = useRouter();
   const params = useSearchParams();
   const review = useReviewState();
@@ -214,7 +213,7 @@ export function WL2AddDocument() {
             </span>
             <div className="flex-1">
               <h3 className="font-sans text-base font-semibold">Use your phone</h3>
-              <p className="mt-0.5 text-sm text-ink-2">Open {brandName} on your phone, go to Wallet and tap Scan. It shows up here when it&rsquo;s saved.</p>
+              <p className="mt-0.5 text-sm text-ink-2">Open {BRAND_NAME} on your phone, go to Wallet and tap Scan. It shows up here when it&rsquo;s saved.</p>
             </div>
             <Button variant="secondary" onClick={() => uploadRef.current?.click()}>
               Upload a photo instead

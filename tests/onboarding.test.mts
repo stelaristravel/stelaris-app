@@ -109,3 +109,15 @@ test("data saved by an earlier version keeps its airport", async () => {
     assert.equal("homeAirport" in me, false);
   }
 });
+
+test("data saved under the first brand opens as Stelaris", () => {
+  const trip = { id: "t", mode: "rovai", hotel: { partner: "Rovai" } };
+  const doc = { id: "d", addedBy: "rovai", issuedBy: "Rovai partner insurer" };
+  const accounts = [{ userId: "u", email: "a@b.co", password: "rovai-demo" }];
+  saved.set("rovai-db", JSON.stringify({ version: 3, state: { seeded: true, users: [], trips: [trip], docs: [doc], accounts } }));
+  openDemo();
+  const db = useDb.getState();
+  assert.deepEqual([db.trips[0].mode, db.trips[0].hotel?.partner], ["team", "Stelaris"]);
+  assert.deepEqual([db.docs[0].addedBy, db.docs[0].issuedBy], ["team", "Stelaris partner insurer"]);
+  assert.equal(db.accounts[0].password, "stelaris-demo");
+});

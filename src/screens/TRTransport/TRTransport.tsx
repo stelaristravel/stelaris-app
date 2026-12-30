@@ -88,7 +88,7 @@ function Transport({ trip }: { trip: TripWithDestination }) {
   const airports = me?.homeAirports ?? [];
   const [home, setHome] = useDeparture(airports);
   const member = review === "member" || (review !== "free" && me && me.plan !== "free");
-  if (member || trip.mode === "rovai") return <MemberTransport trip={trip} />;
+  if (member || trip.mode === "team") return <MemberTransport trip={trip} />;
 
   const d = trip.destination;
   const passengers = trip.travelers.adults + trip.travelers.children;

@@ -22,7 +22,7 @@ test("automatic replies fit the message, vary, and promise nothing", () => {
 });
 
 const msg = (from: string, at: string, auto?: string) => ({ id: at, from, at, auto, author: "", body: "" }) as unknown as Message;
-const team = (over: Partial<Trip>) => ({ mode: "rovai", status: "planning", messages: [], ...over }) as unknown as Trip;
+const team = (over: Partial<Trip>) => ({ mode: "team", status: "planning", messages: [], ...over }) as unknown as Trip;
 
 test("Trips dot: a message until read or answered, a proposal until decided", () => {
   const messages = [msg("user", "2026-12-01"), msg("advisor", "2026-12-02")];

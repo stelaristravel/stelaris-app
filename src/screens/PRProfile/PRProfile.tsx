@@ -14,7 +14,7 @@ import { useSignOut } from "@/features/auth";
 import { tripsService } from "@/services/trips";
 import { usersService } from "@/services/users";
 import { useQuery } from "@/services/useQuery";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 
 const PLAN_LABEL = { free: "Free", member: "Member", premium: "Premium" } as const;
 
@@ -29,7 +29,6 @@ export const PROFILE_SECTIONS = [
 ] as const;
 
 export function PRProfile() {
-  const brandName = useBrandName();
   const me = useQuery("me", usersService.me);
   const trips = useQuery("trips", tripsService.list);
   const [confirm, setConfirm] = useState(false);
@@ -102,7 +101,7 @@ export function PRProfile() {
         onClose={() => setConfirm(false)}
         onConfirm={onLogOut}
         loading={pending}
-        title={`Log out of ${brandName}?`}
+        title={`Log out of ${BRAND_NAME}?`}
         body={error ?? "Your trips and documents stay saved in your account."}
         confirmLabel="Log out"
       />

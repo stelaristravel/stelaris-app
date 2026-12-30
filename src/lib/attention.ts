@@ -5,7 +5,7 @@ import type { Trip } from "./types";
 type T = Pick<Trip, "mode" | "status" | "messages" | "messagesReadAt">;
 
 /** Trips with a conversation worth finding: the team plans them and they aren't over. */
-export const hasTeamChat = (t: T) => t.mode === "rovai" && t.status !== "completed";
+export const hasTeamChat = (t: T) => t.mode === "team" && t.status !== "completed";
 
 /** Messages from the team the member hasn't opened or answered. Automatic replies don't ask for anything. */
 export function unreadFromTeam(t: T): number {

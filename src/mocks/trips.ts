@@ -41,7 +41,7 @@ export function santoriniTrip(now: Date, status: TripStatus = "planned"): Trip {
   });
 }
 
-/** S3: a London draft that Gonzalo hands to Rovai. */
+/** S3: a London draft that Gonzalo hands to Stelaris. */
 export function londonDraftTrip(now: Date): Trip {
   return withItinerary({
     id: "london-2027",
@@ -75,7 +75,7 @@ export function londonMemberTrip(now: Date): Trip {
   ];
   return {
     ...base,
-    mode: "rovai",
+    mode: "team",
     status: "ready_for_review",
     statusHistory: history(now, ["draft", "request_received", "planning", "ready_for_review"]),
     advisorName: ADVISOR.name,

@@ -5,14 +5,13 @@ import { ArrowLeft } from "lucide-react";
 import { BrandLockup } from "@/components/Brand";
 import { Banner } from "@/components/Feedback";
 import { useRouteId } from "../_shared/hooks";
-import { useBranded } from "@/store/brand";
 import { TextReveal } from "@/components/TextReveal";
 
 const DOCS = {
   terms: {
     title: "Terms of Service",
     sections: [
-      ["Who we are", "Rovai helps you plan trips, keep travel documents in one place and, on paid plans, have our team plan and book trips for you."],
+      ["Who we are", "Stelaris helps you plan trips, keep travel documents in one place and, on paid plans, have our team plan and book trips for you."],
       ["Your account", "You're responsible for the information you add and for keeping your password private."],
       ["Bookings", "On the Free plan you book on partner sites under their terms. On paid plans our team books with your approval of every option."],
       ["Changes", "We'll tell you before these terms change in a way that affects you."],
@@ -30,7 +29,6 @@ const DOCS = {
 } as const;
 
 export function LGLegal() {
-  const branded = useBranded();
   const router = useRouter();
   const id = useRouteId("doc");
   const doc = DOCS[id as keyof typeof DOCS] ?? DOCS.terms;
@@ -53,7 +51,7 @@ export function LGLegal() {
         {doc.sections.map(([h, p]) => (
           <section key={h}>
             <TextReveal as="h2" mode="scroll" className="text-xl">{h}</TextReveal>
-            <p className="mt-2 max-w-[68ch] text-base text-ink-2">{branded(p)}</p>
+            <p className="mt-2 max-w-[68ch] text-base text-ink-2">{p}</p>
           </section>
         ))}
       </div>

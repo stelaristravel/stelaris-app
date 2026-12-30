@@ -13,7 +13,7 @@ Fixed by `docs/specs/PROTOTYPE_SPEC.md` §2: Next.js (App Router, `src/`), React
 U.S.-based travelers who take several trips a year and want them organized: busy professionals, couples and families, and people who used to rely on a travel agent. Design decisions optimize for this traveler first (confirmed by the owner, Dec 8, 2026).
 
 ## Product Purpose
-Rovai keeps a whole trip in one place: AI-assisted planning (wizard, activity swipe, generated itinerary), hotels and transport, a document wallet and a day-by-day timeline. Members also get a real travel team that plans, quotes and books for them.
+Stelaris keeps a whole trip in one place: AI-assisted planning (wizard, activity swipe, generated itinerary), hotels and transport, a document wallet and a day-by-day timeline. Members also get a real travel team that plans, quotes and books for them.
 
 Success for the traveler: the trip is planned, booked and documented without loose ends, and on the trip they can find the next thing (an item, a boarding pass, a passport) in one tap.
 
@@ -38,17 +38,17 @@ A real travel team stands behind the app, and the traveler approves everything b
 
 ## Brand Commitments
 Binding and owned by `docs/brand/BRAND.md` §3–§12 and `src/styles/brand-tokens.css`. Skills may not alter them. They include choices a generic detector may flag, and they stay as written:
-- "Field Notes" concept: olive + warm paper whites (`paper`, `surface`, `sand` tokens), ink text, clay as the single accent (at most once per view).
+- "Field Notes" concept: matte navy (`olive-*` tokens) + cool mist whites (`paper`, `surface`), ink text, muted brass (`clay`) as the single accent (at most once per view).
 - Bento grid of flat tiles with 1px hairlines; radii sm 10 · md 14 · lg 20 · xl 28 (modals and hero tiles).
 - Fraunces headings (weight 450), Instrument Sans UI, JetBrains Mono for codes.
 - Signature details: dashed route line, passport-stamp labels (mono uppercase, used as status and plan tags), postcard photo mats, and a very subtle paper grain on large empty areas only.
 - Voice: calm, warm, precise and brief; sentence case; no exclamation marks, emoji or travel clichés.
 - Motion per Emil Kowalski's principles: 150/220/320ms, `ease-soft`, transform and opacity only, reduced motion respected.
-- Logo: compass rose with pin, olive version. The recolor from mint and the vector files are pending Paz.
+- Logo: a four-point star in a fine ring, drawn in code. It is a placeholder until the final vector arrives (BRAND §6).
 
 ## Evidence on Hand
 - Paz's 11 original screens: `docs/brand/references/old-mockups-light.png`, `old-mockups-dark.png`. Structure and content only, not style.
-- Logos (temporary rasters): `public/brand/rovai-logo-olive.png`, `rovai-logo-white.png`.
+- Logo: placeholder in `src/components/Brand.tsx`. No final files yet.
 - Demo persona Gonzalo Monge; Santorini trip May 20–27, 2027; London member case (flight + hotel + car + bikes). These are demo data, not real customers.
 - Absent, and not to be fabricated: testimonials, customer counts, real prices from partners, licensed photography (Unsplash placeholders only), the founder's photo and bio, real advisory feed data.
 

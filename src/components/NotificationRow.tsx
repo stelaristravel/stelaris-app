@@ -7,7 +7,6 @@ import type { AppNotification, NotificationKind } from "@/lib/types";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { notificationsService } from "@/services/notifications";
-import { useBranded } from "@/store/brand";
 
 const ICON: Record<NotificationKind, { icon: typeof Luggage; tone: string }> = {
   checkin: { icon: PlaneTakeoff, tone: "bg-olive-50 text-olive-600" },
@@ -22,7 +21,6 @@ const ICON: Record<NotificationKind, { icon: typeof Luggage; tone: string }> = {
 };
 
 export function NotificationRow({ n, now, compact }: { n: AppNotification; now: string; compact?: boolean }) {
-  const branded = useBranded();
   const router = useRouter();
   const { icon: Icon, tone } = ICON[n.kind];
   const open = () => {
@@ -40,10 +38,10 @@ export function NotificationRow({ n, now, compact }: { n: AppNotification; now: 
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
-          <span className={cn("text-base text-ink", !n.read && "font-semibold", compact && "truncate")}>{branded(n.title)}</span>
+          <span className={cn("text-base text-ink", !n.read && "font-semibold", compact && "truncate")}>{n.title}</span>
           <span className="shrink-0 text-xs text-ink-3 tabular">{formatRelative(n.at, now)}</span>
         </span>
-        <span className={cn("mt-0.5 block text-sm text-ink-2", compact && "truncate")}>{branded(n.body)}</span>
+        <span className={cn("mt-0.5 block text-sm text-ink-2", compact && "truncate")}>{n.body}</span>
       </span>
       <span className="mt-2 flex w-2 shrink-0 justify-center">
         {/* Home (compact) keeps clay for the bell only: one clay use per view (BRAND §4). */}

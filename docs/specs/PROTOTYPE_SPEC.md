@@ -1,4 +1,4 @@
-# ROVAI — Prototype Flow Spec (traveler app)
+# Stelaris — Prototype Flow Spec (traveler app)
 
 > **Document 3 of 3.** Every screen, button, state and scenario of the clickable prototype.
 > Brand rules: `../brand/BRAND.md` · Values: `src/styles/brand-tokens.css` · Structure reference (not style): `../brand/references/old-mockups-light.png`.
@@ -62,7 +62,7 @@ public/brand/   (logos)
 The **Notifications** bell sits in the top header, with a clay dot when there are unread items.
 
 **Desktop sidebar:**
-- Rovai mark + “Rovai”;
+- Stelaris mark + “Stelaris”;
 - Home · Trips · Wallet · Notifications · Profile;
 - a **Plan a trip** button;
 - at the bottom: the plan stamp (FREE / MEMBER / PREMIUM) and the user’s avatar.
@@ -91,12 +91,12 @@ type Activity = { id; destinationId; title; area: string; category: Interest; du
 type TripStatus = 'draft'|'planned'            // self-service
   | 'request_received'|'planning'|'ready_for_review'|'changes_requested'|'booking'|'confirmed' // member
   | 'traveling'|'completed';
-type Trip = { id; destinationId; startDate; endDate; travelers: { adults: number; children: number; companionIds: string[] }; preferences: { interests: Interest[]; pace: 'relaxed'|'balanced'|'packed'; budget: '$'|'$$'|'$$$' }; likedActivityIds; skippedActivityIds; itinerary: ItineraryDay[]; hotel?: Selection; transport: Selection[]; mode: 'self'|'rovai'; status: TripStatus; statusHistory: { status; at }[]; proposal?: Proposal; messages: Message[] };
+type Trip = { id; destinationId; startDate; endDate; travelers: { adults: number; children: number; companionIds: string[] }; preferences: { interests: Interest[]; pace: 'relaxed'|'balanced'|'packed'; budget: '$'|'$$'|'$$$' }; likedActivityIds; skippedActivityIds; itinerary: ItineraryDay[]; hotel?: Selection; transport: Selection[]; mode: 'self'|'team'; status: TripStatus; statusHistory: { status; at }[]; proposal?: Proposal; messages: Message[] };
 type ItineraryDay = { date; items: ItineraryItem[] };
 type ItineraryItem = { id; time: string; kind: 'activity'|'meal'|'transfer'|'checkin'|'flight'|'free'; title; area?; activityId?; travelFromPrev?: string /* "12 min walk" */ };
 type Option = { id; kind: 'flight'|'hotel'|'car'|'transfer'|'bikes'; title; subtitle; price: number; unit: 'total'|'night'|'day'; perks?: string[]; photo?; state: 'pending'|'approved'|'changes_requested'; note?: string };
 type Proposal = { sentAt; advisorName: string; options: Option[] };
-type WalletDoc = { id; type: 'passport'|'visa'|'id'|'boarding_pass'|'booking'|'insurance'|'vaccine'|'loyalty'|'other'; title; holder; number /* stored masked for display */; issuedBy?; expiresAt?; tripId?; fileThumb; addedBy: 'user'|'rovai' };
+type WalletDoc = { id; type: 'passport'|'visa'|'id'|'boarding_pass'|'booking'|'insurance'|'vaccine'|'loyalty'|'other'; title; holder; number /* stored masked for display */; issuedBy?; expiresAt?; tripId?; fileThumb; addedBy: 'user'|'team' };
 type Notification = { id; kind: 'checkin'|'trip_reminder'|'weather'|'doc_expiry'|'advisory'|'proposal'|'booking_confirmed'|'message'|'account'; title; body; at; read: boolean; link: string };
 ```
 
@@ -122,7 +122,7 @@ Each scenario is a **starting state + starting route** for the same app.
 |---|---|---|---|---|
 | **S1** | **First trip (Free, self-service)** | New visitor, no account | `/welcome` | Sign up → onboarding → empty home → wizard → swipe → run → itinerary → hotels (partner links) → transport → Save trip → trip hub → timeline → add passport by scan → notifications |
 | **S2** | **Returning traveler (Free)** | Gonzalo, Santorini May 20–27 planned | `/sign-in` | Sign in → populated home → trip hub → itinerary list/map → edit an item → wallet |
-| **S3** | **Upgrade to Member** | Gonzalo (Free), London draft | `/trips/london/review` | “Let Rovai handle it” → plans → demo checkout → request sent → status “Request received” → advisor message arrives |
+| **S3** | **Upgrade to Member** | Gonzalo (Free), London draft | `/trips/london/review` | “Let Stelaris handle it” → plans → demo checkout → request sent → status “Request received” → advisor message arrives |
 | **S4** | **Member proposal review** *(Paz’s London case)* | Member, London: flight + hotel + car + bikes, status `ready_for_review` | `/notifications` | Proposal ready → review options → approve flight & hotel, request changes on car → status `changes_requested` → (Demo: advance) → `booking` → `confirmed` → confirmations auto-filed in Wallet |
 | **S5** | **Premium agent** | Premium user | `/` | Agent tile on home → message the agent → labeled automatic replies, any time, any day |
 | **S6** | **On the trip** | Santorini, today = day 2, status `traveling` | `/` | Home switches to “Today” → next item → check-in in 24h banner → weather → boarding pass in one tap |
@@ -161,7 +161,7 @@ Each scenario is a **starting state + starting route** for the same app.
                      │
       ┌──────────────┴───────────────┐
       ▼                              ▼
- Save trip (Free, book       Let Rovai handle it ─► Plans ─► Checkout (demo)
+ Save trip (Free, book       Let Stelaris handle it ─► Plans ─► Checkout (demo)
  on partner sites)                   │  (or “Opening soon” if paid plans off)
       │                              ▼
       │                   Request received ─► Planning ─► Ready for review
@@ -312,7 +312,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **(Already booked?) [Add booking]** → WL2 (upload confirmation).
 
 *Member / Premium (S4):*
-- **List of options loaded by the Rovai team:**
+- **List of options loaded by the Stelaris team:**
   - filter chips: All / Luxury / Mid-range / Budget;
   - cards with photo, name, area, perks stamps (e.g. `BREAKFAST`, `VIP`), price per night and a state stamp.
 - **Buttons per option:** **[Approve]** · [Request changes], which opens a sheet with a required note.
@@ -339,7 +339,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 | Path | Content | Button | Goes to |
 |---|---|---|---|
 | Plan it yourself | “Save your trip and book on partner sites.” | **[Save trip]** | Trip hub, status `planned`, toast “Trip saved.” |
-| Let Rovai handle it | Olive-700 tile: “Our team plans, quotes and books it. You approve everything.” | [Let Rovai handle it] | P1 |
+| Let Stelaris handle it | Olive-700 tile: “Our team plans, quotes and books it. You approve everything.” | [Let Stelaris handle it] | P1 |
 
 - **Members** see a single button **[Send to my advisor]** → M1.
 
@@ -356,7 +356,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
   - plan summary, a monthly billing note and a mock card form styled like Stripe Elements;
   - cancellation text.
 - **Buttons:**
-  - **[Start membership]** → 1.2s → success sheet “Welcome to Rovai Member” → the trip is sent → M1;
+  - **[Start membership]** → 1.2s → success sheet “Welcome to Stelaris Member” → the trip is sent → M1;
   - (Back).
 - **Error state:** “Your card was declined.” (forced failure).
 
@@ -390,7 +390,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Buttons:**
   - **[Send response]**, enabled when every option has a decision;
   - the result: status → `changes_requested` (if any) or `booking`, and a toast.
-- **Demo:** **Advance status** → `confirmed`, which auto-adds the confirmation docs to Wallet (marked “Added by Rovai”) and fires a `booking_confirmed` notification.
+- **Demo:** **Advance status** → `confirmed`, which auto-adds the confirmation docs to Wallet (marked “Added by Stelaris”) and fires a `booking_confirmed` notification.
 
 **M3 · Messages** `/trips/:id/messages`
 - **Content:**
@@ -401,7 +401,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 
 **M4 · Your agent (Premium)** `/agent`
 - **Content:**
-  - agent card: photo, name, “Your Rovai agent”, “Write any time, any day.” No hours and no reply time;
+  - agent card: photo, name, “Your Stelaris agent”, “Write any time, any day.” No hours and no reply time;
   - the thread (same as M3, but across all trips).
 - **Buttons:** **[Send message]** · (Request a call), which shows a toast saying nobody calls in the demo.
 
@@ -467,7 +467,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 - **Buttons:** **[Save to wallet]** → WL1 + toast · (Discard).
 
 **WL4 · Document detail** `/wallet/:docId`
-- **Content:** a large preview, the saved photo or PDF (hidden until asked for; kept only on the device), fields, a copy button next to numbers, and “Added by Rovai” when it applies.
+- **Content:** a large preview, the saved photo or PDF (hidden until asked for; kept only on the device), fields, a copy button next to numbers, and “Added by Stelaris” when it applies.
 - **Buttons:** [Share] (mock) · [Edit] · (Delete) with a confirm dialog.
 - **Boarding pass:** a full-screen view with a high-contrast toggle “Show at the gate”. On flight day, a phone notification that opens it, and a bar inside the app when notifications aren’t possible. The web can’t pin a notification.
 
@@ -489,7 +489,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 | proposal | “Laura sent your London proposal.” | M2 |
 | booking_confirmed | “Your hotel in London is confirmed.” | Trip > Bookings |
 | message | “New message from Laura.” | M3 |
-| account | “Welcome to Rovai.” | Profile |
+| account | “Welcome to Stelaris.” | Profile |
 
 - **Empty state:** “You’re all caught up.”
 

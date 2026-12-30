@@ -13,7 +13,7 @@ import type { Plan } from "@/lib/types";
 import { Avatar, BrandWordmark } from "../Brand";
 import { ButtonLink } from "../Button";
 import { Stamp } from "../Stamp";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 
 const PLAN_LABEL: Record<Plan, string> = { free: "Free", member: "Member", premium: "Premium" };
 
@@ -93,7 +93,6 @@ export function Sidebar({
   unread: number;
   user?: { name: string; plan: Plan } | null;
 }) {
-  const brandName = useBrandName();
   const items = [ITEMS.home, ITEMS.trips, ITEMS.wallet, ITEMS.notifications, ITEMS.profile];
   const pathname = usePathname();
   // Clay once per view (BRAND §4): Notifications already shows clay unread dots, Swipe has the clay Keep button.
@@ -101,7 +100,7 @@ export function Sidebar({
   const slide = useSlide();
   return (
     <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line px-4 py-6 lg:flex">
-      <Link href="/" className="mb-8 flex items-center rounded-md px-2 py-1" aria-label={`${brandName} home`}>
+      <Link href="/" className="mb-8 flex items-center rounded-md px-2 py-1" aria-label={`${BRAND_NAME} home`}>
         <BrandWordmark />
       </Link>
       <nav aria-label="Main" className="flex flex-col gap-1">

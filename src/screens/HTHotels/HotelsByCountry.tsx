@@ -8,10 +8,9 @@ import { TextReveal } from "@/components/TextReveal";
 import { countryName } from "@/lib/airportSearch";
 import { hotelCountries, hotelsIn } from "@/lib/hotels";
 import type { Destination } from "@/lib/types";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 
 export function HotelsByCountry({ destination }: { destination: Pick<Destination, "city" | "countryCode"> }) {
-  const brandName = useBrandName();
   const [code, setCode] = useState(destination.countryCode);
   const hotels = hotelsIn(code, destination.city);
   const countries = hotelCountries();
@@ -22,7 +21,7 @@ export function HotelsByCountry({ destination }: { destination: Pick<Destination
         <div className="min-w-0">
           <TextReveal as="h2" mode="scroll" className="text-xl lg:text-2xl">Hotels by country</TextReveal>
           <p className="mt-1 max-w-[60ch] text-base text-ink-2">
-            Well-known hotels, linked to their own websites. This isn&rsquo;t a ranking, and {brandName} hasn&rsquo;t checked rooms or prices for your dates.
+            Well-known hotels, linked to their own websites. This isn&rsquo;t a ranking, and {BRAND_NAME} hasn&rsquo;t checked rooms or prices for your dates.
           </p>
         </div>
         <Select label="Country" value={code} onChange={(e) => setCode(e.target.value)} className="shrink-0 sm:w-60">

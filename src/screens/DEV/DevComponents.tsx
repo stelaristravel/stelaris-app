@@ -54,14 +54,14 @@ export function DevComponents() {
           <IconButton label="Notifications" tone="surface" dot><Wallet className="size-5" strokeWidth={1.5} /></IconButton>
         </div>
         <div className="mt-3 inline-flex rounded-lg bg-olive-700 p-4">
-          <Button variant="inverse">Let Rovai handle it</Button>
+          <Button variant="inverse">Let Stelaris handle it</Button>
         </div>
       </Section>
 
       <Section title="Inputs">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Input label="Email" type="email" placeholder="you@example.com" />
-          <Input label="Password" type="password" defaultValue="rovai-demo" helper="At least 8 characters." />
+          <Input label="Password" type="password" defaultValue="stelaris-demo" helper="At least 8 characters." />
           <Input label="Email" defaultValue="gonzalo@" error="Enter a full email address, like name@example.com." />
           <Input label="Search" hideLabel placeholder="Search documents, numbers, trips" leading={<Search className="size-[18px]" strokeWidth={1.5} />} />
           <Input label="Passport number" disabled defaultValue="•••• 4821" />

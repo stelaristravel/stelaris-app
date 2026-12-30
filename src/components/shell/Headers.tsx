@@ -1,5 +1,5 @@
 "use client";
-// Screen headers (PROTOTYPE_SPEC §3). Tab screens: mark + "Rovai" and the bell (clay dot when unread).
+// Screen headers (PROTOTYPE_SPEC §3). Tab screens: mark + "Stelaris" and the bell (clay dot when unread).
 // Inner screens: back arrow · title · optional action on the right.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { useUnreadCount } from "@/services/session";
 import { BrandWordmark } from "../Brand";
 import { IconButton } from "../Button";
-import { useBrandName } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { TextReveal } from "../TextReveal";
 
 export function BellButton({ className }: { className?: string }) {
@@ -49,11 +49,10 @@ export function PageTop({
   actions?: ReactNode;
   className?: string;
 }) {
-  const brandName = useBrandName();
   return (
     <header className={cn("mb-5 lg:mb-8", className)}>
       <div className="-mx-1 mb-4 flex items-center justify-between lg:hidden">
-        <Link href="/" aria-label={`${brandName} home`} className="rounded-md px-1">
+        <Link href="/" aria-label={`${BRAND_NAME} home`} className="rounded-md px-1">
           <BrandWordmark size={28} />
         </Link>
         <BellButton />

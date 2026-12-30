@@ -1,6 +1,6 @@
-# Rovai — traveler app prototype
+# Stelaris — traveler app
 
-A clickable prototype of the Rovai traveler app, built for the Tuesday reviews with Paz.
+A clickable prototype of the Stelaris traveler app, built for the Tuesday reviews with Paz.
 Accounts are real when Supabase is set up. Everything else (trips, wallet, payments, AI, maps) still runs on typed
 mock data through mocked services, saved in the browser. The spec is [`docs/specs/PROTOTYPE_SPEC.md`](docs/specs/PROTOTYPE_SPEC.md); the brand is
 [`docs/brand/BRAND.md`](docs/brand/BRAND.md) and [`src/styles/brand-tokens.css`](src/styles/brand-tokens.css).
@@ -22,7 +22,7 @@ npm test           # logic tests (node --test)
 
 What still needs a backend is in [`docs/specs/NOTAS_API_BACKEND.txt`](docs/specs/NOTAS_API_BACKEND.txt) (Spanish).
 
-**Without Supabase** the whole app is the demo. Sign in with `gonzalo@example.com` / `rovai-demo`. A first visit starts
+**Without Supabase** the whole app is the demo. Sign in with `gonzalo@example.com` / `stelaris-demo`. A first visit starts
 signed in as Gonzalo, as in S2.
 
 **With Supabase** (see [`CONTRIBUTING.md`](CONTRIBUTING.md)) people create real accounts, which start empty. The demo opens
@@ -73,7 +73,6 @@ src/
   lib/          Pure logic: dates and prices, linkBuilders.ts (§8), itinerary.ts (§9, deterministic),
                 travel.ts (today on a trip, check-in window), weather.ts (mock).
   styles/       globals.css + brand-tokens.css (brand colors, type, radii and motion).
-public/brand/   Logos.
 tests/          Logic tests (node --test).
 docs/
   brand/        Brand guide and Paz's reference mockups.

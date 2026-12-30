@@ -144,15 +144,15 @@ export const memberService = {
       { network: true, latency: 900 },
     ),
 
-  /** S3 / RV member: hand the trip to a Rovai advisor. An automatic hello arrives ~4 s later (brief [A]). */
-  sendToRovai: (tripId: string) =>
+  /** S3 / RV member: hand the trip to a Stelaris advisor. An automatic hello arrives ~4 s later (brief [A]). */
+  sendToTeam: (tripId: string) =>
     request(
       (db) => {
         const trip = ownTrip(tripId);
         const uid = sessionUserId(db);
         const at = new Date().toISOString();
         const status: TripStatus = "request_received";
-        patchTrip(tripId, (t) => ({ mode: "rovai", status, advisorName: ADVISOR.name, statusHistory: [...t.statusHistory, { status, at }] }));
+        patchTrip(tripId, (t) => ({ mode: "team", status, advisorName: ADVISOR.name, statusHistory: [...t.statusHistory, { status, at }] }));
         const city = destinationById(trip.destinationId)?.city ?? "your";
         later(4000, () => {
           const now = new Date();

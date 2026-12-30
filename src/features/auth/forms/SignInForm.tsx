@@ -15,7 +15,7 @@ export function SignInForm({ onDone, onUnconfirmed }: { onDone: () => Promise<vo
   const forcedWrong = useReviewState() === "wrong-password";
   const { form, field, submit, pending, serverError } = useAuthForm(signInSchema, {
     email: forcedWrong ? GONZALO.email : "",
-    password: forcedWrong ? "rovai-demo1" : "",
+    password: forcedWrong ? "stelaris-demo1" : "",
     remember: true,
   });
   const { setError } = form;

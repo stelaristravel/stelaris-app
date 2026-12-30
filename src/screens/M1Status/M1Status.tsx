@@ -17,7 +17,7 @@ import { tripsService, type TripWithDestination } from "@/services/trips";
 import { useQuery } from "@/services/useQuery";
 import { useReviewState, useRouteId } from "../_shared/hooks";
 import { AdvisorCard, StatusTimeline } from "../_shared/MemberParts";
-import { useBrandName, useBranded } from "@/store/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { TextReveal } from "@/components/TextReveal";
 
 export function M1Status() {
@@ -29,7 +29,7 @@ export function M1Status() {
   // Review state “ready-for-review” renders the proposal step on any member trip.
   const shown: TripWithDestination | null =
     t && review === "ready-for-review" && t.status !== "ready_for_review"
-      ? { ...t, mode: "rovai", status: "ready_for_review", statusHistory: [...t.statusHistory, { status: "ready_for_review", at: twoHoursAgo }] }
+      ? { ...t, mode: "team", status: "ready_for_review", statusHistory: [...t.statusHistory, { status: "ready_for_review", at: twoHoursAgo }] }
       : t;
 
   return (
@@ -51,16 +51,14 @@ export function M1Status() {
 
 /** Timeline + advisor + actions. Shared with the trip hub's Status tab. */
 export function StatusPanel({ trip }: { trip: Trip }) {
-  const branded = useBranded();
-  const brandName = useBrandName();
-  if (trip.mode !== "rovai")
+  if (trip.mode !== "team")
     return (
       <BentoTile>
         <EmptyState
           compact
           illustration="suitcase"
           title="You're planning this trip yourself."
-          body={`Want a real team to plan, quote and book it? Send it to ${brandName} from the review step.`}
+          body={`Want a real team to plan, quote and book it? Send it to ${BRAND_NAME} from the review step.`}
           action={<ButtonLink href={`/trips/${trip.id}/review`} variant="secondary">Review trip</ButtonLink>}
         />
       </BentoTile>
@@ -106,7 +104,7 @@ export function StatusPanel({ trip }: { trip: Trip }) {
               </span>
               <div>
                 <h2 className="font-sans text-base font-semibold">Everything is booked</h2>
-                <p className="mt-0.5 text-sm text-ink-2">Your confirmations are in your Wallet, marked “Added by {brandName}”.</p>
+                <p className="mt-0.5 text-sm text-ink-2">Your confirmations are in your Wallet, marked “Added by {BRAND_NAME}”.</p>
                 <Link href="/wallet?tab=bookings" className="mt-2 inline-block text-sm font-semibold text-olive-700 underline-offset-4 hover:underline">
                   Open Wallet
                 </Link>
@@ -118,7 +116,7 @@ export function StatusPanel({ trip }: { trip: Trip }) {
           <AdvisorCard name={advisorFull} meta={lastUpdate ? `Last update ${formatRelative(lastUpdate, now).toLowerCase()}` : undefined} />
           {lastAdvisorMsg && (
             <Link href={`/trips/${trip.id}/messages`} className="mt-4 block rounded-md bg-sunken/70 px-4 py-3 text-sm text-ink-2 transition-colors duration-fast hover:bg-sunken">
-              <span className="line-clamp-3">“{branded(lastAdvisorMsg.body)}”</span>
+              <span className="line-clamp-3">“{lastAdvisorMsg.body}”</span>
               <span className="mt-1 block text-xs text-ink-3">{formatRelative(lastAdvisorMsg.at, now)}</span>
             </Link>
           )}

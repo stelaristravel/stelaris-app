@@ -62,19 +62,28 @@ function severalAirports(s: DbState): DbState {
   return { ...s, users: s.users.map(({ homeAirport, ...u }: Old) => ({ ...u, homeAirports: u.homeAirports ?? (homeAirport ? [homeAirport] : []) })) };
 }
 
+/** Version 3 still had the first brand, Rovai: in texts, in the demo password and as the value for "our team". */
+function stelarisBrand(s: DbState): DbState {
+  return JSON.parse(
+    JSON.stringify(s).replaceAll('"rovai"', '"team"').replaceAll('"rovai-demo"', '"stelaris-demo"').replaceAll("Rovai", "Stelaris"),
+  ) as DbState;
+}
+
 function migrate(saved: DbState, version: number): DbState {
   let s = saved;
   if (version < 2) s = agesFromBirthYear(s);
   if (version < 3) s = severalAirports(s);
+  if (version < 4) s = stelarisBrand(s);
   return s;
 }
 
+// The demo keeps its first storage names (here, in demo.ts and in world.ts): renaming them would lose what is saved.
 export const DEMO_DB_KEY = "rovai-db";
 
 export const useDb = create<DbState>()(
   persist(() => EMPTY_DB, {
     name: DEMO_DB_KEY,
-    version: 3,
+    version: 4,
     migrate: (saved, version) => migrate(saved as DbState, version),
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,

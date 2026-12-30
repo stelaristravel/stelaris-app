@@ -11,7 +11,6 @@ import { isHandoff, withPerson } from "@/lib/handoff";
 import { Avatar } from "@/components/Brand";
 import { Button } from "@/components/Button";
 import { DocIcon } from "./WalletParts";
-import { useBranded } from "@/store/brand";
 
 const time = (at: string) => new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
@@ -43,7 +42,6 @@ export function Thread({
   todayIso: string;
   className?: string;
 }) {
-  const branded = useBranded();
   const endRef = useRef<HTMLDivElement>(null);
   const count = messages.length + (typing ? 1 : 0);
   const first = useRef(true);
@@ -82,7 +80,7 @@ export function Thread({
                       mine ? "rounded-br-sm bg-olive-700 text-white" : "rounded-bl-sm border border-line bg-surface text-ink",
                     )}
                   >
-                    {branded(m.body)}
+                    {m.body}
                   </p>
                   {attached.length > 0 && (
                     <ul aria-label="Attachments" className={cn("mt-1.5 flex flex-wrap gap-1.5", mine && "justify-end")}>

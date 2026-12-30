@@ -58,7 +58,7 @@ function Hub({ trip }: { trip: TripWithDestination }) {
   const params = useSearchParams();
   const review = useReviewState();
   const [advisory, setAdvisory] = useState(false);
-  const member = trip.mode === "rovai";
+  const member = trip.mode === "team";
   // Member trips that are still being planned open on Status (where the proposal and Laura's updates live),
   // and Status comes first so it is never the tab cut off at the edge on a phone.
   const inPlanning = member && !["planned", "traveling", "completed"].includes(trip.status);

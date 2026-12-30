@@ -11,7 +11,6 @@ import { ErrorState } from "@/components/Feedback";
 import { openSession } from "@/features/auth";
 import { errorMessage } from "@/services/core";
 import { useUi } from "@/store/demo";
-import { applyBrand, BRANDS, useBrand } from "@/store/brand";
 
 export function Providers({ children }: { children: ReactNode }) {
   const params = useSearchParams();
@@ -21,10 +20,10 @@ export function Providers({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([openSession(), useBrand.persist.rehydrate()]).then(() => {
+    openSession().then(() => {
       if (!alive) return;
       const embedded = new URLSearchParams(window.location.search).get("demo") === "embed";
-      useUi.setState({ hydrated: true, demoHidden: embedded || sessionStorage.getItem("rovai-demo-hidden") === "1" });
+      useUi.setState({ hydrated: true, demoHidden: embedded || sessionStorage.getItem("stelaris-demo-hidden") === "1" });
     }, (e) => alive && setFailed(errorMessage(e)));
     return () => {
       alive = false;
@@ -50,31 +49,12 @@ export function Providers({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // App brand (Preferences): palette on <html>, name in the tab title (the metadata template says "Rovai"),
-  // and the browser chrome color follows the paper.
-  const brand = useBrand((s) => s.brand);
-  useEffect(() => {
-    applyBrand(brand);
-    const name = BRANDS[brand].name;
-    const other = Object.values(BRANDS).map((b) => b.name).filter((n) => n !== name);
-    const fixTitle = () => {
-      const next = other.reduce((t, n) => t.replaceAll(n, name), document.title);
-      if (next !== document.title) document.title = next;
-    };
-    fixTitle();
-    const meta = document.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim());
-    const obs = new MutationObserver(fixTitle);
-    obs.observe(document.head, { subtree: true, childList: true, characterData: true });
-    return () => obs.disconnect();
-  }, [brand]);
-
   // ?demo=off hides the Demo panel for this tab; ?demo=on brings it back.
   // ?demo=embed hides it without remembering (previews inside /dev/screens).
   useEffect(() => {
     if (demoParam === "embed") useUi.setState({ demoHidden: true });
-    if (demoParam === "off") sessionStorage.setItem("rovai-demo-hidden", "1");
-    if (demoParam === "on") sessionStorage.removeItem("rovai-demo-hidden");
+    if (demoParam === "off") sessionStorage.setItem("stelaris-demo-hidden", "1");
+    if (demoParam === "on") sessionStorage.removeItem("stelaris-demo-hidden");
     if (demoParam === "off" || demoParam === "on") useUi.setState({ demoHidden: demoParam === "off" });
   }, [demoParam]);
 
