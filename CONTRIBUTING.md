@@ -5,19 +5,52 @@ controles en verde y la aprobación de otra persona del equipo. Nadie sube cambi
 
 ## Preparar el proyecto
 
-Requiere Node 22 o superior.
+Requiere Node 22 o superior y [Docker Desktop](https://www.docker.com/products/docker-desktop/), para la base de datos local.
 
 ```bash
 git clone git@github.com:stelaristravel/stelaris-app.git
 cd stelaris-app
 npm ci
+npm run db:start   # la primera vez descarga varias imágenes
+cp .env.example .env.local
 npm run dev        # http://localhost:3000
 ```
+
+En `.env.local` pega la clave **Publishable** que muestra `npm run db:start`. Sin esas variables la app
+funciona igual, solo con datos de demostración.
 
 Usa `npm ci` para instalar lo que ya está definido. Usa `npm install <paquete>` solo para agregar
 una dependencia, y sube `package.json` y `package-lock.json` juntos.
 
 Dónde va cada cosa y qué sigue: [`docs/PLAN.md`](docs/PLAN.md).
+
+## Base de datos
+
+Supabase corre en tu equipo con Docker. Cada persona tiene su propia base y nadie toca la de otro.
+
+| Comando | Qué hace |
+|---|---|
+| `npm run db:start` | Enciende la base, el login y el correo de prueba |
+| `npm run db:stop` | Los apaga y conserva los datos |
+| `npm run db:reset` | Borra tus datos locales y aplica todas las migraciones |
+| `npm run db:test` | Prueba los permisos |
+| `npm run db:types` | Actualiza los tipos de TypeScript |
+
+Las tablas se ven en http://localhost:54323. Los correos de prueba no se envían: se leen en
+http://localhost:54324.
+
+**Para cambiar la base:**
+
+1. Crea una migración: `npx supabase migration new nombre_del_cambio`.
+2. Escribe el SQL en el archivo nuevo de `supabase/migrations/`.
+3. Corre `npm run db:reset`, `npm run db:test` y `npm run db:types`.
+4. Sube la migración, las pruebas y los tipos en el mismo PR.
+
+**Reglas:**
+
+- Nunca edites una migración que ya está en `main`. Crea otra.
+- Nunca cambies tablas desde el panel de Supabase.
+- Toda tabla nueva activa RLS y da permisos de forma explícita. Si no, la app no podrá leerla.
 
 ## Hacer un cambio
 
@@ -108,5 +141,7 @@ Para volver a desplegar sin cambios, usa **Redeploy** en Vercel. No hagas un com
 ## Datos y claves
 
 - Las claves van en las variables de entorno de Vercel y en tu `.env.local`. Nunca en el repo.
+- La clave **Secret** de Supabase se salta todos los permisos. Solo se usa en el servidor y nunca lleva el
+  prefijo `NEXT_PUBLIC_`.
 - Si una clave llega a subirse, cámbiala de inmediato. Borrar el commit no basta.
 - No uses documentos ni datos de personas reales en el prototipo.
