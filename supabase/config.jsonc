@@ -264,7 +264,7 @@
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // "require_current_password": true,
+      "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1s",
       // Number of characters used in the email OTP.
@@ -283,22 +283,24 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
-
-      // Uncomment to customize notification email template
-      // "notification": {
-      //   "password_changed": {
-      //     "enabled": true,
-      //     "subject": "Your password has been changed",
-      //     "content_path": "./supabase/templates/password_changed_notification.html"
-      //   }
-      // },
+      // Stelaris emails. In a hosted project, paste the same subjects and files in Authentication > Emails.
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your email for Stelaris",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your Stelaris password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
+      "notification": {
+        "password_changed": {
+          "enabled": true,
+          "subject": "Your Stelaris password was changed",
+          "content_path": "./supabase/templates/password_changed.html"
+        }
+      }
     },
 
     "sms": {
@@ -306,7 +308,8 @@
       // To block new signups only, set enable_signup = false under [auth] instead.
       "enabled": false,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": false,
+      // Stelaris: on even without SMS. Only with both confirmations on does Auth hide that an email is already registered.
+      "enable_confirmations": true,
       // Template for sending OTP to users
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
@@ -387,6 +390,14 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Stelaris: to turn Google on, set "enabled" to true, export both variables, restart Supabase and set
+      // NEXT_PUBLIC_GOOGLE_SIGN_IN=true in .env.local. In Google, allow the redirect URI
+      // http://127.0.0.1:54321/auth/v1/callback.
+      "google": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+      },
       "apple": {
         "enabled": false,
         "client_id": "",

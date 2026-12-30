@@ -27,7 +27,10 @@ Pantalla  →  service/ de la feature
 
 - `src/proxy.ts` renueva la sesión antes de cada página.
 - `src/lib/supabase/client.ts` se usa en el navegador y `server.ts` en el servidor.
-- Las features que aún no se conectan siguen con datos simulados.
+- Las features que aún no se conectan siguen con datos simulados, guardados en el navegador. Cada cuenta real
+  tiene los suyos, aparte de los de otra cuenta y de los de la demo (`src/store/world.ts`).
+- **Demo:** sin las variables de Supabase, toda la app es la demo. Con ellas, la demo se abre y se cierra
+  desde el panel Demo, sin tocar la cuenta real.
 
 | Tabla | Guarda | El viajero puede |
 |---|---|---|
@@ -63,14 +66,15 @@ features/wallet/
 ├── schemas/
 ├── types/
 ├── lib/
-└── index.ts        Lo que otras partes de la app pueden usar.
+├── index.ts        Lo que otras partes de la app pueden usar.
+└── server.ts       Lo mismo, para código que solo corre en el servidor. Solo si hace falta.
 ```
 
 ## Reglas
 
 1. **La dependencia va en un solo sentido:** `app` → `features` → `components`, `hooks`, `lib`.
    Lo compartido nunca importa de una feature.
-2. **Entre features se importa solo por el `index.ts`.** Nunca un archivo interno.
+2. **Entre features se importa solo por el `index.ts`** (o `server.ts` en el servidor). Nunca un archivo interno.
 3. **Todo lo de una feature vive en su carpeta**, incluidos sus diálogos.
 4. **Los datos pasan por `service/`.** Las pantallas no importan de `mocks/` ni de `store/`.
 5. **Nombres:** componentes en `PascalCase.tsx`, hooks en `useAlgo.ts`, carpetas en `kebab-case`.
@@ -103,8 +107,11 @@ Cada fase es un PR, salvo la 5 y la 8, que son varios.
 - [x] **0. Flujo de trabajo:** controles automáticos, plantilla de PR y `CONTRIBUTING.md`.
 - [x] **1. Raíz limpia:** la app en la raíz, un solo `.claude`, documentación en `docs/`.
 - [x] **2. Supabase en local:** tablas, permisos, pruebas y conexión con Next.js.
-- [ ] **3. Login:** `features/auth`. Correo con confirmación, Google y recuperar contraseña.
-- [ ] **4. Onboarding:** `features/onboarding`. Los tres pasos guardados en la base.
+- [x] **3. Login:** `features/auth`. Correo con confirmación y recuperar contraseña. Google está listo, pero
+      apagado hasta tener credenciales.
+- [ ] **4. Onboarding:** `features/onboarding`. Los tres pasos guardados en la base. Hoy solo se abre al
+      confirmar el correo o al aceptar los términos por primera vez; al guardar `onboarding_completed_at`,
+      quien no lo terminó podrá retomarlo. También pasa a la base lo que se edita en Personal information.
 - [ ] **5. Resto del código por features:** un PR por feature. Mover sin cambiar comportamiento. El
       último PR agrega las reglas de ESLint.
 - [ ] **6. Marca Stelaris:** quitar el selector de marca, dejar Stelaris como única y actualizar
@@ -112,9 +119,29 @@ Cada fase es un PR, salvo la 5 y la 8, que son varios.
 - [ ] **7. Pantallas internas:** decidir si `/dev/*` y el panel Demo siguen visibles en producción.
 - [ ] **8. Datos reales:** conectar viajes, wallet y mensajes, uno por uno.
 
+## Login: qué hay que saber
+
+- **Términos:** al registrarse se guarda la versión aceptada. Quien entra con Google los acepta en
+  `/accept-terms` antes de usar la app. Si cambian los textos, sube `TERMS_VERSION` en
+  `features/auth/lib/terms.ts` y la app los pedirá de nuevo a todos.
+- **Cambiar la contraseña** pide la actual, y la comprueba la app: Supabase no lo hace si la sesión se abrió
+  desde un enlace de correo.
+- **Falta:** cambiar el correo de una cuenta y borrarla.
+
+**Al crear el proyecto de Supabase en la nube**, copia lo que en local está en `supabase/config.jsonc`:
+
+- Las dos URL de la app: la principal y `/auth/confirm` y `/auth/callback` como redirecciones permitidas.
+- Los asuntos y plantillas de `supabase/templates/`.
+- Confirmación de correo **y de teléfono** activas, aunque no haya SMS. Sin las dos, el registro revela qué
+  correos ya tienen cuenta.
+- Contraseña de 8 caracteres o más y contraseña actual obligatoria para cambiarla.
+- Un servicio de correo propio (SMTP), con el seguimiento de enlaces apagado: cada enlace sirve una sola vez.
+
 ## Pendiente de decidir
 
 - Proyectos de Supabase para pruebas y producción, y cómo llegan las migraciones a cada uno.
 - Dominio y servicio de correo, necesarios para el login en producción.
+- Credenciales de Google para "Continue with Google".
+- Textos legales definitivos. Los usuarios reales aceptarán la versión que esté publicada.
 - Logo definitivo de Stelaris en vector.
 - Si `design-taste-frontend` sigue en el repo: son 1631 archivos y 35 MB, y se puede reinstalar.

@@ -2,7 +2,6 @@
 // PR · Profile — PROTOTYPE_SPEC §7-K. Header tile (avatar, name, email, plan stamp, stats Trips · Countries ·
 // Activities), rows → /profile/:section, (Log out) with a confirm dialog → /welcome.
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { CreditCard, HeartHandshake, KeyRound, LifeBuoy, LogOut, SlidersHorizontal, Star, UserRound } from "lucide-react";
 import { Avatar } from "@/components/Brand";
 import { Button } from "@/components/Button";
@@ -11,10 +10,10 @@ import { BentoTile, ListRow, RowList } from "@/components/Layout";
 import { ConfirmDialog } from "@/components/Overlay";
 import { Stamp } from "@/components/Stamp";
 import { PageTop } from "@/components/shell/Headers";
-import { authService } from "@/features/auth";
+import { useSignOut } from "@/features/auth";
 import { tripsService } from "@/services/trips";
 import { usersService } from "@/services/users";
-import { useAction, useQuery } from "@/services/useQuery";
+import { useQuery } from "@/services/useQuery";
 import { useBrandName } from "@/store/brand";
 
 const PLAN_LABEL = { free: "Free", member: "Member", premium: "Premium" } as const;
@@ -31,11 +30,10 @@ export const PROFILE_SECTIONS = [
 
 export function PRProfile() {
   const brandName = useBrandName();
-  const router = useRouter();
   const me = useQuery("me", usersService.me);
   const trips = useQuery("trips", tripsService.list);
   const [confirm, setConfirm] = useState(false);
-  const signOut = useAction(authService.signOut);
+  const { signOut, pending, error } = useSignOut();
 
   const stats =
     trips.status === "success"
@@ -47,9 +45,7 @@ export function PRProfile() {
       : null;
 
   const onLogOut = async () => {
-    await signOut.run();
-    setConfirm(false);
-    router.push("/welcome");
+    await signOut();
   };
 
   return (
@@ -105,9 +101,9 @@ export function PRProfile() {
         open={confirm}
         onClose={() => setConfirm(false)}
         onConfirm={onLogOut}
-        loading={signOut.pending}
+        loading={pending}
         title={`Log out of ${brandName}?`}
-        body="Your trips and documents stay saved in your account."
+        body={error ?? "Your trips and documents stay saved in your account."}
         confirmLabel="Log out"
       />
     </>

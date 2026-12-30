@@ -1,57 +1,39 @@
 "use client";
 // A1 · Welcome / Sign in — PROTOTYPE_SPEC §7-A. Email · password (show/hide) · Remember me ·
-// [Sign in] → Home · (Forgot password?) → A3 · social → Home or Onboarding · (Create an account) → A2.
+// [Sign in] → Home · (Forgot password?) → A3 · Google → Home or Onboarding · (Create an account) → A2.
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/Button";
-import { Checkbox, Input } from "@/components/Field";
 import { Banner } from "@/components/Feedback";
-import { authService } from "../service/auth";
-import { MESSAGES } from "@/services/core";
-import { useAction } from "@/services/useQuery";
-import { useDb } from "@/store/db";
+import { safeNext } from "@/lib/accessRoutes";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { DEMO_PASSWORD, GONZALO } from "@/mocks/people";
-import { AuthHeading, AuthLayout, OrDivider } from "./AuthLayout";
-import { SocialButtons } from "./SocialButtons";
-import { useReviewState } from "@/screens/_shared/hooks";
 import { useBrandName } from "@/store/brand";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { leaveDemo, useWorld } from "@/store/world";
+import { SignInForm } from "../forms/SignInForm";
+import { useGo } from "../hooks/useGo";
+import { authService } from "../service/auth";
+import { AuthHeading, AuthLayout } from "./AuthLayout";
+import { CheckEmail } from "./CheckEmail";
+import { SocialButtons } from "./SocialButtons";
 
 export function SignIn({ welcome = false }: { welcome?: boolean }) {
   const brandName = useBrandName();
   const router = useRouter();
-  const review = useReviewState();
-  const forcedWrong = review === "wrong-password";
-  const [email, setEmail] = useState(forcedWrong ? GONZALO.email : "");
-  const [password, setPassword] = useState(forcedWrong ? "rovai-demo1" : "");
-  const [remember, setRemember] = useState(true);
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [passwordError, setPasswordError] = useState<string | null>(forcedWrong ? MESSAGES.auth : null);
-  const signIn = useAction(authService.signIn);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
+  const params = useSearchParams();
+  const go = useGo();
+  const demo = useWorld((s) => s.demo);
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
+  const next = safeNext(params.get("next"));
 
-  const validateEmail = (v: string) => (!v.trim() ? "Enter your email." : !EMAIL_RE.test(v.trim()) ? "Enter a full email address, like name@example.com." : null);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const eErr = validateEmail(email);
-    const pErr = password ? null : "Enter your password.";
-    setEmailError(eErr);
-    setPasswordError(pErr);
-    if (eErr) return emailRef.current?.focus();
-    if (pErr) return passwordRef.current?.focus();
-    const uid = await signIn.run(email, password);
-    if (uid) router.push(useDb.getState().onboardingPending ? "/onboarding/1" : "/");
-    else passwordRef.current?.focus();
-  };
-
-  // Wrong password shows inline under the password field (§7-A); other failures (offline, forced) above the button.
-  const authFailed = signIn.error === MESSAGES.auth;
-  const shownPasswordError = passwordError ?? (authFailed ? MESSAGES.auth : null);
-  const otherError = signIn.error && !authFailed ? signIn.error : null;
+  if (unconfirmed) {
+    return (
+      <AuthLayout>
+        <CheckEmail email={unconfirmed} sent={false} onChangeEmail={() => setUnconfirmed(null)} />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout>
@@ -60,69 +42,31 @@ export function SignIn({ welcome = false }: { welcome?: boolean }) {
         body={welcome ? "Your trips, bookings and documents in one place." : "Good to see you again."}
       />
 
-      <form noValidate onSubmit={submit} className="space-y-4">
-        <Input
-          ref={emailRef}
-          label="Email"
-          type="email"
-          name="email"
-          autoComplete="email"
-          inputMode="email"
-          placeholder="you@example.com"
-          value={email}
-          error={emailError}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (emailError) setEmailError(null);
-            signIn.clearError();
-          }}
-          onBlur={() => email && setEmailError(validateEmail(email))}
-        />
-        <div>
-          <Input
-            ref={passwordRef}
-            label="Password"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            value={password}
-            error={shownPasswordError}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              setPasswordError(null);
-              signIn.clearError();
-            }}
-          />
-          <div className="mt-1 flex items-center justify-between gap-3">
-            <Checkbox label="Remember me" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            <Link href="/forgot-password" className="rounded-sm py-2 text-sm font-medium text-olive-600 hover:underline">
-              Forgot password?
-            </Link>
-          </div>
-        </div>
+      {params.get("password") === "updated" && (
+        <Banner tone="success" role="status" className="mb-5">Your new password is saved. Sign in with it.</Banner>
+      )}
+      {params.get("error") === "google" && (
+        <Banner tone="danger" role="alert" className="mb-5">We couldn&rsquo;t sign you in with Google. Try again, or use your email.</Banner>
+      )}
 
-        {otherError && <Banner tone="danger" role="alert">{otherError}</Banner>}
-
-        <Button type="submit" block loading={signIn.pending}>
-          Sign in
-        </Button>
-      </form>
+      <SignInForm onDone={() => go(next)} onUnconfirmed={setUnconfirmed} />
 
       {/* Temporary skip button for testing without credentials */}
-      <Button
-        variant="secondary"
-        block
-        className="mt-3"
-        onClick={() => {
-          authService.skipSignIn();
-          router.push("/");
-        }}
-      >
-        Skip
-      </Button>
+      {demo && (
+        <Button
+          variant="secondary"
+          block
+          className="mt-3"
+          onClick={() => {
+            authService.skipSignIn();
+            router.push("/");
+          }}
+        >
+          Skip
+        </Button>
+      )}
 
-      <OrDivider />
-      <SocialButtons mode="sign-in" />
+      <SocialButtons mode="sign-in" next={next} />
 
       <p className="mt-7 text-center text-sm text-ink-2">
         New to {brandName}?{" "}
@@ -131,13 +75,20 @@ export function SignIn({ welcome = false }: { welcome?: boolean }) {
         </Link>
       </p>
 
-      <div className="mt-8 rounded-md bg-sunken px-4 py-3 text-sm text-ink-2">
-        <p>This is a demo, without real accounts. Use Skip to go straight in.</p>
-        <p className="mt-1.5">An account you create here only works in this browser, until the demo data is reset. Google, Apple and Facebook aren&rsquo;t connected: they open a sample traveler.</p>
-        <p className="mt-1.5 text-ink-3">
-          Demo account: <span className="font-mono text-ink-2">{GONZALO.email}</span> · <span className="font-mono text-ink-2">{DEMO_PASSWORD}</span>
-        </p>
-      </div>
+      {demo && (
+        <div className="mt-8 rounded-md bg-sunken px-4 py-3 text-sm text-ink-2">
+          <p>This is a demo, without real accounts. Use Skip to go straight in.</p>
+          <p className="mt-1.5">An account you create here only works in this browser, until the demo data is reset. Google isn&rsquo;t connected: it opens a sample traveler.</p>
+          <p className="mt-1.5 text-ink-3">
+            Demo account: <span className="font-mono text-ink-2">{GONZALO.email}</span> · <span className="font-mono text-ink-2">{DEMO_PASSWORD}</span>
+          </p>
+          {isSupabaseConfigured && (
+            <Button variant="ghost" size="sm" className="mt-1 -ml-3.5" onClick={leaveDemo}>
+              Leave the demo
+            </Button>
+          )}
+        </div>
+      )}
     </AuthLayout>
   );
 }

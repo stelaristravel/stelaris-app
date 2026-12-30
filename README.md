@@ -1,8 +1,8 @@
 # Rovai — traveler app prototype
 
-A clickable, **front-end-only** prototype of the Rovai traveler app, built for the Tuesday reviews with Paz.
-There is no backend, no real accounts, no payments, no AI and no maps. Everything runs on typed mock data
-through mocked services. The spec is [`docs/specs/PROTOTYPE_SPEC.md`](docs/specs/PROTOTYPE_SPEC.md); the brand is
+A clickable prototype of the Rovai traveler app, built for the Tuesday reviews with Paz.
+Accounts are real when Supabase is set up. Everything else (trips, wallet, payments, AI, maps) still runs on typed
+mock data through mocked services, saved in the browser. The spec is [`docs/specs/PROTOTYPE_SPEC.md`](docs/specs/PROTOTYPE_SPEC.md); the brand is
 [`docs/brand/BRAND.md`](docs/brand/BRAND.md) and [`src/styles/brand-tokens.css`](src/styles/brand-tokens.css).
 
 How the team works: [`CONTRIBUTING.md`](CONTRIBUTING.md). Structure and next steps: [`docs/PLAN.md`](docs/PLAN.md) (both in Spanish).
@@ -22,7 +22,11 @@ npm test           # logic tests (node --test)
 
 What still needs a backend is in [`docs/specs/NOTAS_API_BACKEND.txt`](docs/specs/NOTAS_API_BACKEND.txt) (Spanish).
 
-Demo sign-in: `gonzalo@example.com` / `rovai-demo`. A first visit starts signed in as Gonzalo, as in S2.
+**Without Supabase** the whole app is the demo. Sign in with `gonzalo@example.com` / `rovai-demo`. A first visit starts
+signed in as Gonzalo, as in S2.
+
+**With Supabase** (see [`CONTRIBUTING.md`](CONTRIBUTING.md)) people create real accounts, which start empty. The demo opens
+from the Demo panel by choosing a scenario, and **Leave the demo** goes back to the account. Neither sees the other's data.
 
 ## The Demo panel
 
@@ -63,7 +67,8 @@ src/
   services/     The only layer that reads or writes data. Mocked (see below).
   mocks/        Typed seed data: people, destinations, activities, hotels/transport options,
                 documents, notifications, trips, and stress.ts (worst-case data).
-  store/        db.ts (the persisted mock database), demo.ts (Demo panel state),
+  store/        db.ts (the persisted mock database), world.ts (whose data is open: the demo or a real account),
+                demo.ts (Demo panel state),
                 scenarios.ts (S1–S11 + Stress), actions.ts (load and reset).
   lib/          Pure logic: dates and prices, linkBuilders.ts (§8), itinerary.ts (§9, deterministic),
                 travel.ts (today on a trip, check-in window), weather.ts (mock).

@@ -1,49 +1,36 @@
 "use client";
-// Social sign-in (A1, A2): mocked, 800 ms → Home, or → Onboarding for a new user.
+// Google sign-in (A1, A2), with its "or" divider. Real accounts show it only once Google is set up; the demo always
+// does, mocked: 800 ms → Home, or → Onboarding for a new user.
 // Monochrome on purpose: no multicolor provider logos (BRAND §8).
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/Button";
 import { Banner } from "@/components/Feedback";
+import { isGoogleEnabled } from "@/lib/supabase/env";
+import { useAction } from "@/services/useQuery";
+import { useWorld } from "@/store/world";
+import { useGo } from "../hooks/useGo";
 import { authService } from "../service/auth";
-import { errorMessage } from "@/services/core";
+import { OrDivider } from "./AuthLayout";
 
-const PROVIDERS = [
-  { id: "google", label: "Continue with Google" },
-  { id: "apple", label: "Continue with Apple" },
-  { id: "facebook", label: "Continue with Facebook" },
-] as const;
-
-export function SocialButtons({ mode }: { mode: "sign-in" | "sign-up" }) {
-  const router = useRouter();
-  const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const go = async (provider: (typeof PROVIDERS)[number]["id"]) => {
-    setPending(provider);
-    setError(null);
-    try {
-      const { isNew } = await authService.socialSignIn(provider, mode);
-      router.push(isNew ? "/onboarding/1" : "/");
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setPending(null); // this screen can stay mounted: the buttons must work on the next visit
-    }
-  };
+export function SocialButtons({ mode, next }: { mode: "sign-in" | "sign-up"; next: string }) {
+  const go = useGo();
+  const demo = useWorld((s) => s.demo);
+  const google = useAction(async () => {
+    const { isNew } = await authService.googleSignIn(mode, next);
+    await go(isNew ? "/onboarding/1" : next);
+  });
+  if (!demo && !isGoogleEnabled) return null;
 
   return (
-    <div className="space-y-2.5">
-      {error && (
+    <>
+      <OrDivider />
+      {google.error && (
         <Banner tone="danger" role="alert" className="mb-3">
-          {error}
+          {google.error}
         </Banner>
       )}
-      {PROVIDERS.map((p) => (
-        <Button key={p.id} variant="secondary" block loading={pending === p.id} disabled={pending !== null && pending !== p.id} onClick={() => go(p.id)}>
-          {p.label}
-        </Button>
-      ))}
-    </div>
+      <Button variant="secondary" block loading={google.pending} onClick={() => google.run()}>
+        Continue with Google
+      </Button>
+    </>
   );
 }

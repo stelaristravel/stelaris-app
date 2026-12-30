@@ -1,29 +1,31 @@
 "use client";
-// Loads the persisted demo db after mount (no hydration mismatch, SPEC §2), seeds a first visit,
+// Opens the session after mount (no hydration mismatch, SPEC §2): the real account, or the demo and its saved data
 // (the shell keeps pages hidden behind a skeleton until then),
 // reads ?demo=off and mounts the toaster (BRAND §8: ink, white text, bottom-center, 4s).
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Toaster } from "sonner";
 import { TriangleAlert } from "lucide-react";
 import { ConfirmCheck } from "@/components/ConfirmCheck";
-import { useDb } from "@/store/db";
-import { useDemo, useUi } from "@/store/demo";
+import { ErrorState } from "@/components/Feedback";
+import { openSession } from "@/features/auth";
+import { errorMessage } from "@/services/core";
+import { useUi } from "@/store/demo";
 import { applyBrand, BRANDS, useBrand } from "@/store/brand";
-import { ensureSeeded } from "@/store/actions";
 
 export function Providers({ children }: { children: ReactNode }) {
   const params = useSearchParams();
   const demoParam = params.get("demo");
 
+  const [failed, setFailed] = useState<string | null>(null);
+
   useEffect(() => {
     let alive = true;
-    Promise.all([useDb.persist.rehydrate(), useDemo.persist.rehydrate(), useBrand.persist.rehydrate()]).then(() => {
+    Promise.all([openSession(), useBrand.persist.rehydrate()]).then(() => {
       if (!alive) return;
-      ensureSeeded();
       const embedded = new URLSearchParams(window.location.search).get("demo") === "embed";
       useUi.setState({ hydrated: true, demoHidden: embedded || sessionStorage.getItem("rovai-demo-hidden") === "1" });
-    });
+    }, (e) => alive && setFailed(errorMessage(e)));
     return () => {
       alive = false;
     };
@@ -78,7 +80,13 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {children}
+      {failed ? (
+        <main id="main" className="flex min-h-dvh items-center justify-center px-4">
+          <ErrorState title="We couldn't open your account." body={failed} onRetry={() => window.location.reload()} />
+        </main>
+      ) : (
+        children
+      )}
       <Toaster
         position="bottom-center"
         duration={4000}

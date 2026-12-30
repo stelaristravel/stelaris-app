@@ -8,11 +8,10 @@ Los proveedores nombrados son ejemplos para comparar, no decisiones. Precios y c
 
 
 1. CUENTAS E INICIO DE SESION            (src/features/auth)
-Hoy: una cuenta creada solo existe en ese navegador. Google, Apple y Facebook NO estan conectados: abren una
-     persona de ejemplo. La contrasena de la demo no es segura; no usar una real.
-Falta: servicio de autenticacion (por ejemplo Auth0, Clerk, Supabase Auth o Firebase Auth), OAuth de Google,
-     Apple y Facebook, correo de verificacion y de "olvide mi contrasena", y sesiones en el servidor.
-     Apple pide una cuenta de Apple Developer.
+Hoy: registro, confirmacion por correo, entrada y recuperar contrasena funcionan con Supabase. Sin sus
+     variables, la app usa el login de demostracion: no usar ahi una contrasena real.
+Falta: credenciales de Google, dominio y servicio de correo para produccion, cambiar el correo y borrar la
+     cuenta. Apple y Facebook estan ocultos; Apple pide una cuenta de Apple Developer.
 
 2. BASE DE DATOS                         (src/store/db.ts, src/lib/types.ts)
 Hoy: viajes, documentos, mensajes y valoraciones se guardan en localStorage. No se ven en otro telefono.

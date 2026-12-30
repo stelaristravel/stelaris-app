@@ -10,10 +10,13 @@ import { ArrowRight, LayoutGrid, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Plan } from "@/lib/types";
 import { formatDate } from "@/lib/format";
+import { loadPage } from "@/lib/loadPage";
 import { useDb } from "@/store/db";
 import { setDemo, useDemo, useUi } from "@/store/demo";
 import { SCENARIOS } from "@/store/scenarios";
 import { loadScenario, resetData, setCurrentPlan } from "@/store/actions";
+import { leaveDemo, resetAccountData, useWorld } from "@/store/world";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { demoAdvanceMemberStatus, findAdvanceableTrip, MEMBER_STEPS } from "@/services/trips";
 import { demoAdvisoryChange, demoJumpTripDay, findTravelingTrip, type TripJump } from "@/services/demoActions";
 import { DEMO_PASSWORD } from "@/mocks/people";
@@ -74,6 +77,7 @@ function Panel({ bare, onClose }: { bare: boolean; onClose: () => void }) {
   const reduce = useReducedMotion();
   const titleId = useId();
   const demo = useDemo();
+  const inDemo = useWorld((s) => s.demo);
   const sessionUserId = useDb((s) => s.sessionUserId);
   const user = useDb((s) => s.users.find((u) => u.id === s.sessionUserId));
   const advanceable = useDb((s) => findAdvanceableTrip(s.trips, s.sessionUserId));
@@ -86,12 +90,16 @@ function Panel({ bare, onClose }: { bare: boolean; onClose: () => void }) {
   };
 
   const onScenario = (id: (typeof SCENARIOS)[number]["id"]) => {
+    const fromAccount = !inDemo;
     const route = loadScenario(id);
     onClose();
+    // Leaves nothing of the real account on screen or in memory.
+    if (fromAccount) return loadPage(route);
     go(route, `Loaded ${id} · ${SCENARIOS.find((s) => s.id === id)?.title}`);
   };
 
   const onReset = () => {
+    if (!inDemo) return void resetAccountData();
     const route = resetData();
     go(route, "Demo data reset.");
   };
@@ -148,7 +156,7 @@ function Panel({ bare, onClose }: { bare: boolean; onClose: () => void }) {
         </div>
 
         <h3 className="font-sans text-sm font-semibold tracking-normal text-ink-2">Scenarios</h3>
-        <p className="mb-2 text-xs text-ink-3">Each one replaces the trips and documents you have now.</p>
+        <p className="mb-2 text-xs text-ink-3">{inDemo ? "Each one replaces the trips and documents you have now." : "Each one opens the demo in this browser. Real accounts stay as they are."}</p>
         <ul className="-mx-2 mb-4">
           {SCENARIOS.map((s) => {
             const current = demo.scenarioId === s.id;
@@ -177,6 +185,11 @@ function Panel({ bare, onClose }: { bare: boolean; onClose: () => void }) {
         <Button variant="secondary" size="sm" block onClick={onReset} icon={<RotateCcw className="size-4" strokeWidth={1.5} />}>
           Reset data{demo.scenarioId ? ` (${demo.scenarioId})` : ""}
         </Button>
+        {inDemo && isSupabaseConfigured && (
+          <Button variant="ghost" size="sm" block className="mt-2" onClick={leaveDemo}>
+            Leave the demo
+          </Button>
+        )}
 
         <hr className="my-5 border-line" />
 
@@ -261,8 +274,12 @@ function Panel({ bare, onClose }: { bare: boolean; onClose: () => void }) {
           <ArrowRight aria-hidden className="ml-auto size-4" strokeWidth={1.5} />
         </Link>
         <p className="mt-3 rounded-md bg-sunken px-3 py-2 text-xs text-ink-2">
-          Demo sign-in: <span className="font-mono">gonzalo@example.com</span> · <span className="font-mono">{DEMO_PASSWORD}</span>
-          <br />
+          {inDemo && (
+            <>
+              Demo sign-in: <span className="font-mono">gonzalo@example.com</span> · <span className="font-mono">{DEMO_PASSWORD}</span>
+              <br />
+            </>
+          )}
           Add <span className="font-mono">?demo=off</span> to any URL to hide this panel.
         </p>
       </div>

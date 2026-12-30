@@ -18,6 +18,7 @@ import { INTERESTS, RELATIONS, TRAVEL_STYLES } from "@/lib/labels";
 import { usersService } from "@/services/users";
 import { useAction, useQuery } from "@/services/useQuery";
 import { useDb } from "@/store/db";
+import { useUi } from "@/store/demo";
 import { AirportPicker } from "../_shared/AirportPicker";
 import { useRouteId } from "../_shared/hooks";
 
@@ -30,9 +31,11 @@ export function A4Onboarding() {
   const signedIn = useDb((s) => s.sessionUserId !== null);
   const me = useQuery("me", usersService.me);
 
+  // The page mounts before the session is open: until then nobody looks signed in.
+  const hydrated = useUi((s) => s.hydrated);
   useEffect(() => {
-    if (!signedIn) router.replace("/welcome");
-  }, [signedIn, router]);
+    if (hydrated && !signedIn) router.replace("/welcome");
+  }, [hydrated, signedIn, router]);
 
   return (
     <main id="main" className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pt-8 pb-10 sm:pt-12">

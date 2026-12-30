@@ -3,6 +3,7 @@
 import type { Plan } from "@/lib/types";
 import { clearScans } from "@/lib/scanStore";
 import { replaceDb, useDb, writeDb } from "./db";
+import { enterDemo } from "./world";
 import { DEFAULT_DEMO, setDemo, useDemo } from "./demo";
 import { ALEX, GONZALO } from "@/mocks/people";
 import { STRESS_USER } from "@/mocks/stress";
@@ -10,8 +11,9 @@ import { defaultWorld, scenarioById, type ScenarioId } from "./scenarios";
 
 const SEED_USERS = new Set([GONZALO.id, ALEX.id, STRESS_USER.id]);
 
-/** Load a scenario's seed + demo settings. Returns the route it starts at. */
+/** Load a scenario's seed + demo settings. Returns the route it starts at. On a real account it switches to the demo first. */
 export function loadScenario(id: ScenarioId, keepAccounts = true): string {
+  enterDemo();
   const scenario = scenarioById(id);
   const { db, demo } = scenario.build(new Date());
   // Accounts created in this browser can still sign in after switching scenarios; only Reset data removes them.
@@ -33,6 +35,12 @@ export function resetData(): string {
   replaceDb(db);
   useDemo.setState({ ...DEFAULT_DEMO, ...demo }, true);
   return "/";
+}
+
+/** From a real account to the demo, as it was left. */
+export function openSavedDemo() {
+  enterDemo();
+  ensureSeeded();
 }
 
 /** First visit with nothing saved: seed the default world. */

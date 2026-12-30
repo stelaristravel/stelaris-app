@@ -25,12 +25,15 @@ export const DEFAULT_DEMO: DemoState = {
   time: null,
 };
 
+export const DEMO_SETTINGS_KEY = "rovai-demo";
+
 export const useDemo = create<DemoState>()(
   persist(() => DEFAULT_DEMO, {
-    name: "rovai-demo",
+    name: DEMO_SETTINGS_KEY,
     version: 1,
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
+    merge: (saved) => ({ ...DEFAULT_DEMO, ...(saved as Partial<DemoState> | undefined) }),
   }),
 );
 

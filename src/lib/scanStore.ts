@@ -5,11 +5,16 @@ import { newId } from "./ids";
 
 type Scan = NonNullable<WalletDoc["scan"]>;
 const STORE = "scans";
+/** One per account, like the simulated database (store/world.ts). */
+let dbName = "rovai-scans";
+export const openScans = (name: string) => {
+  dbName = name;
+};
 const MAX_SIDE = 2000;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("rovai-scans", 1);
+    const req = indexedDB.open(dbName, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

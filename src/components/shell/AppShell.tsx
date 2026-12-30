@@ -8,6 +8,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCurrentUser, useUnreadCount } from "@/services/session";
 import { useDemo, useUi } from "@/store/demo";
 import { useDb } from "@/store/db";
+import { isPublicPath, withNext } from "@/lib/accessRoutes";
+import { useWorld } from "@/store/world";
 import { chromeForPath, screenForPath } from "@/screens/registry";
 import { needsMember } from "@/lib/attention";
 import { cn } from "@/lib/cn";
@@ -46,7 +48,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname, reduce, hydrated]);
   useAutoReveal(mainRef, hydrated, pathname);
 
-  // Signed-out visitors go to Welcome; there is no real auth (SPEC §1).
+  // An account without the current terms can't use the app until it accepts them (Google sign-up doesn't ask).
+  const termsPending = useWorld((s) => s.account !== null && s.account.terms !== "ok") && !isPublicPath(pathname) && pathname !== "/accept-terms";
+  useEffect(() => {
+    if (termsPending) router.replace(withNext("/accept-terms", pathname));
+  }, [termsPending, router, pathname]);
+
+  // Signed-out visitors go to Welcome. With real accounts proxy.ts already did it.
   // A scenario switch from the Demo panel navigates on its own: don't race it.
   const navTarget = useUi((s) => s.navTarget);
   useEffect(() => {
@@ -76,6 +84,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </>
     );
   }
+
+  if (termsPending) return null;
 
   if (bare) {
     return (

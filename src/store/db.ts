@@ -39,12 +39,16 @@ export const EMPTY_DB: DbState = {
   rev: 0,
 };
 
+export const DEMO_DB_KEY = "rovai-db";
+
 export const useDb = create<DbState>()(
   persist(() => EMPTY_DB, {
-    name: "rovai-db",
+    name: DEMO_DB_KEY,
     version: 1,
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
+    // Opening another database (store/world.ts) keeps nothing from the one before.
+    merge: (saved, current) => ({ ...EMPTY_DB, ...(saved as Partial<DbState> | undefined), rev: current.rev + 1 }),
   }),
 );
 

@@ -3,6 +3,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { SESSION_ONLY_COOKIE, sessionCookieOptions } from "./cookies";
 import type { Database } from "./database.types";
 import { supabaseEnv } from "./env";
 
@@ -14,7 +15,7 @@ export async function createClient() {
       getAll: () => store.getAll(),
       setAll: (all) => {
         try {
-          all.forEach(({ name, value, options }) => store.set(name, value, options));
+          all.forEach(({ name, value, options }) => store.set(name, value, sessionCookieOptions(options, store.has(SESSION_ONLY_COOKIE))));
         } catch {
           // Server Components can't write cookies. proxy.ts already refreshed the session.
         }

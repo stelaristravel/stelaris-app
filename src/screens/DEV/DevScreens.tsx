@@ -8,7 +8,10 @@ import { OVERLAYS, SCREENS } from "@/screens/registry";
 import { BrandWordmark } from "@/components/Brand";
 import { Stamp } from "@/components/Stamp";
 import { Switch } from "@/components/Field";
-import { buttonClass } from "@/components/Button";
+import { Button, buttonClass } from "@/components/Button";
+import { Banner } from "@/components/Feedback";
+import { openSavedDemo } from "@/store/actions";
+import { useWorld } from "@/store/world";
 import { useDemo } from "@/store/demo";
 
 const groups = [...new Set(SCREENS.map((s) => s.group))];
@@ -17,6 +20,7 @@ const BUILT_UP_TO = 5; // current phase; screens from later phases show as stubs
 export function DevScreens() {
   const [live, setLive] = useState(false);
   const scenario = useDemo((s) => s.scenarioId);
+  const inDemo = useWorld((s) => s.demo);
   const withState = (url: string, state: string, i: number) => (i === 0 ? url : `${url}${url.includes("?") ? "&" : "?"}state=${state}`);
 
   return (
@@ -43,6 +47,27 @@ export function DevScreens() {
           </Link>
         </div>
       </header>
+
+      {!inDemo && (
+        <Banner
+          className="mb-8"
+          title="These screens need the demo data."
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                openSavedDemo();
+                window.location.reload();
+              }}
+            >
+              Open the demo
+            </Button>
+          }
+        >
+          Real accounts stay as they are. You can leave the demo from its panel.
+        </Banner>
+      )}
 
       {groups.map((group) => (
         <section key={group} className="mb-12" aria-labelledby={`g-${group}`}>

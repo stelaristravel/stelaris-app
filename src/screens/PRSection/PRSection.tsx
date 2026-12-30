@@ -18,6 +18,7 @@ import { InnerHeader } from "@/components/shell/Headers";
 import { formatDate, formatPrice } from "@/lib/format";
 import { INTERESTS, RELATIONS, relationLabel } from "@/lib/labels";
 import { PaceSlider } from "@/components/PaceSlider";
+import { authService } from "@/features/auth";
 import { PLANS, plansService } from "@/services/plans";
 import { usersService } from "@/services/users";
 import { useAction, useQuery } from "@/services/useQuery";
@@ -26,6 +27,7 @@ import { AirportPicker } from "../_shared/AirportPicker";
 import { BrandPicker } from "../_shared/BrandPicker";
 import { useRouteId, useToday } from "../_shared/hooks";
 import { useBranded } from "@/store/brand";
+import { useWorld } from "@/store/world";
 
 type SectionId = (typeof PROFILE_SECTIONS)[number]["id"];
 const isSection = (s: string): s is SectionId => PROFILE_SECTIONS.some((x) => x.id === s);
@@ -75,6 +77,7 @@ export function PRSection() {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function Personal({ user }: { user: User }) {
+  const demo = useWorld((s) => s.demo);
   const [f, setF] = useState({ firstName: user.firstName, lastName: user.lastName, email: user.email, phone: user.phone ?? "" });
   const [airport, setAirport] = useState(user.homeAirport);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
@@ -104,7 +107,8 @@ function Personal({ user }: { user: User }) {
           <Input id="pi-firstName" label="First name" autoComplete="given-name" value={f.firstName} error={errors.firstName} onChange={(e) => setF({ ...f, firstName: e.target.value })} />
           <Input id="pi-lastName" label="Last name" autoComplete="family-name" value={f.lastName} error={errors.lastName} onChange={(e) => setF({ ...f, lastName: e.target.value })} />
         </div>
-        <Input id="pi-email" label="Email" type="email" autoComplete="email" value={f.email} error={errors.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        {/* On a real account this is the sign-in email. Changing it needs its own confirmation, not built yet. */}
+        <Input id="pi-email" label="Email" type="email" autoComplete="email" readOnly={!demo} helper={demo ? undefined : "You sign in with this email."} value={f.email} error={errors.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <Input id="pi-phone" label="Phone" type="tel" autoComplete="tel" optional helper="Your advisor only calls about your trips." value={f.phone} error={errors.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
       </BentoTile>
       <BentoTile>
@@ -522,11 +526,18 @@ function Preferences({ user }: { user: User }) {
 // ---- Security ----
 
 function Security() {
+  const demo = useWorld((s) => s.demo);
   const [f, setF] = useState({ current: "", next: "", confirm: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [confirmOut, setConfirmOut] = useState(false);
-  const change = useAction(usersService.changePassword);
-  const signOutOthers = useAction(usersService.signOutOtherDevices);
+  const change = useAction(async (current: string, next: string) => {
+    await authService.changePassword(current, next);
+    return true;
+  });
+  const signOutOthers = useAction(async () => {
+    await authService.signOutOtherDevices();
+    return true;
+  });
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -564,7 +575,7 @@ function Security() {
       </BentoTile>
       <BentoTile>
         <TileHeader title="Devices" />
-        <p className="mb-4 text-base text-ink-2">Signed in on this device and 1 other.</p>
+        <p className="mb-4 text-base text-ink-2">{demo ? "Signed in on this device and 1 other." : "Lost a device or used a shared one? Close your account there."}</p>
         <Button variant="secondary" onClick={() => setConfirmOut(true)}>Sign out of other devices</Button>
       </BentoTile>
       <ConfirmDialog

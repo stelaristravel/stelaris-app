@@ -5,11 +5,13 @@ import { useDb, writeDb, type DbState } from "@/store/db";
 import { setDemo, useDemo } from "@/store/demo";
 import { localToday } from "@/lib/format";
 
-export type ServiceErrorCode = "forced" | "offline" | "not_found" | "invalid" | "auth" | "declined";
+export type ServiceErrorCode = "forced" | "offline" | "not_found" | "invalid" | "auth" | "declined" | "unconfirmed" | "expired" | "rate_limited";
 
 export class ServiceError extends Error {
-  constructor(public code: ServiceErrorCode, message: string) {
+  code: ServiceErrorCode;
+  constructor(code: ServiceErrorCode, message: string) {
     super(message);
+    this.code = code;
     this.name = "ServiceError";
   }
 }
@@ -21,6 +23,9 @@ export const MESSAGES: Record<ServiceErrorCode, string> = {
   invalid: "Check the highlighted fields.",
   auth: "That email and password don't match.",
   declined: "Your card was declined.",
+  unconfirmed: "Confirm your email before you sign in.",
+  expired: "That link has expired or was already used. Ask for a new one.",
+  rate_limited: "Too many attempts. Wait a few minutes and try again.",
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

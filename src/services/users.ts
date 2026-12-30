@@ -63,18 +63,4 @@ export const usersService = {
     request(() => patchMe((u) => ({ loyalty: [...u.loyalty, { ...input, id: newId("l") }] })), { latency: 400 }),
 
   removeLoyalty: (id: string) => request(() => patchMe((u) => ({ loyalty: u.loyalty.filter((l) => l.id !== id) })), { latency: 400 }),
-
-  /** Mock: always succeeds after checking the current password. */
-  changePassword: (current: string, next: string) =>
-    request(
-      (db) => {
-        const uid = sessionUserId(db);
-        const account = db.accounts.find((a) => a.userId === uid);
-        if (account && account.password !== current) throw new ServiceError("auth", "That's not your current password.");
-        return write((s) => ({ accounts: s.accounts.map((a) => (a.userId === uid ? { ...a, password: next } : a)) }));
-      },
-      { network: true },
-    ),
-
-  signOutOtherDevices: () => request(() => true, { network: true }),
 };

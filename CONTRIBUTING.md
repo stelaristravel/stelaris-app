@@ -52,6 +52,25 @@ http://localhost:54324.
 - Nunca cambies tablas desde el panel de Supabase.
 - Toda tabla nueva activa RLS y da permisos de forma explícita. Si no, la app no podrá leerla.
 
+## Login
+
+Con las variables de Supabase, las cuentas son reales, pero viven en tu equipo.
+
+1. Crea una cuenta en `/sign-up` con un correo inventado, por ejemplo `ana@example.test`.
+2. Abre el correo en http://localhost:54324 y pulsa el enlace.
+
+Para ver los datos de ejemplo, abre el panel **Demo** y elige un escenario. **Leave the demo** te devuelve a tu cuenta.
+
+Si cambias `supabase/config.jsonc` o una plantilla de `supabase/templates/`, corre `npm run db:stop` y
+`npm run db:start` para que se aplique.
+
+**Para activar Google:**
+
+1. En Google Cloud crea un cliente OAuth web con la URI `http://127.0.0.1:54321/auth/v1/callback`.
+2. Define `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` y `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` en tu terminal.
+3. En `supabase/config.jsonc` pon `enabled: true` en `google` y reinicia Supabase.
+4. En `.env.local` pon `NEXT_PUBLIC_GOOGLE_SIGN_IN=true` y reinicia la app.
+
 ## Hacer un cambio
 
 **1. Crea una rama desde `main` actualizada.**
