@@ -1,7 +1,7 @@
 # ROVAI — Prototype Flow Spec (traveler app)
 
 > **Document 3 of 3.** Every screen, button, state and scenario of the clickable prototype.
-> Brand rules: `../brand/BRAND.md` · Values: `../brand/tokens.css` · Structure reference (not style): `../brand/references/old-mockups-light.png`.
+> Brand rules: `../brand/BRAND.md` · Values: `src/styles/brand-tokens.css` · Structure reference (not style): `../brand/references/old-mockups-light.png`.
 > Stack: Next.js (App Router) · React · TypeScript · Tailwind CSS v4.
 > Scope: **front end only.** There is no backend, no real accounts, payments, AI or maps: everything runs on mock data.
 
@@ -26,7 +26,7 @@ It is **one app with one continuous flow**. Scenarios are just different startin
 - **Stack:** **Next.js (App Router)** · React · TypeScript · Tailwind CSS v4. Node 22+.
 - **Routing:** Next.js file-based routes in `src/app/`. Route params in this spec are written `/trips/:id`; in Next.js that is `src/app/trips/[id]/page.tsx`. Keep `page.tsx` files thin: they render a screen component from `src/screens/`.
 - **Front end only in Next.js terms:** no API routes, no Server Actions, no database, no middleware auth. Screens that use the store are Client Components (`'use client'`). The persisted store loads from `localStorage` **after mount**, to avoid hydration mismatches.
-- **Brand files:** Next.js should not import CSS from outside the project. A script `scripts/sync-brand.mjs` copies `../brand/tokens.css` → `src/styles/brand-tokens.css` and `../brand/logo/*` → `public/brand/`. It runs automatically through `predev` and `prebuild` in `package.json`. `brand/tokens.css` stays the master; never edit the copy.
+- **Brand files:** the values live in `src/styles/brand-tokens.css` and the logos in `public/brand/`. Both are edited in place; there are no copies.
 - **Fonts:** `next/font/google` (Fraunces with the `opsz`, `SOFT` and `WONK` axes, Instrument Sans, JetBrains Mono), exposed as CSS variables and mapped to `--font-display`, `--font-sans` and `--font-mono`.
 - **Images:** `next/image`, with `images.remotePatterns` allowing `images.unsplash.com` for the placeholders.
 - **Icons:** `lucide-react`.
@@ -36,13 +36,11 @@ It is **one app with one continuous flow**. Scenarios are just different startin
 - **Design base:** mobile 390px. On desktop (≥1024px) the same screens get a left sidebar and a wider bento layout, as in the reference mockups.
 
 ```
-prototype/
-  scripts/sync-brand.mjs
-  public/brand/ (logos, copied by the sync script)
+public/brand/   (logos)
   src/
   app/          (Next.js routes + layout.tsx with providers, AppShell and DemoPanel)
   screens/      (one folder per screen ID below; imported by the page.tsx files)
-  styles/       (globals.css, brand-tokens.css ← synced copy)
+  styles/       (globals.css, brand-tokens.css)
   components/   (Button, Input, Chip, Stamp, BentoTile, Stepper, SegmentedControl, Tabs, Sheet, Dialog, ListRow, EmptyState, Skeleton, SwipeCard, RouteLine, StylizedMap, ...)
   services/     (auth, trips, itinerary, wallet, notifications, plans, advisories, links) ← mocked
   mocks/        (destinations, activities, hotels, transport, documents, notifications, users, trips)

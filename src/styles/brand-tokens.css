@@ -1,13 +1,7 @@
 /* ==========================================================================
    ROVAI — Brand tokens (single source of truth)
    Style: "Field Notes" — minimalist bento grid, olive + paper whites.
-   Used by:  rovai/landing  and  rovai/prototype
-   How to use (Next.js + Tailwind CSS v4): each project copies this file to
-   src/styles/brand-tokens.css with scripts/sync-brand.mjs (runs on predev/prebuild),
-   then in src/styles/globals.css:
-       @import "tailwindcss";
-       @import "./brand-tokens.css";
-   This file is the master. Never edit the synced copy.
+   Imported by src/styles/globals.css. Rules and rationale: docs/brand/BRAND.md.
    Every value below becomes a Tailwind utility, e.g. bg-paper, text-ink,
    bg-olive-600, border-line, rounded-lg, font-display, ease-soft.
    Do NOT hard-code hex values in components. Change them here only.

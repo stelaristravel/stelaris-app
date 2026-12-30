@@ -4,7 +4,7 @@
     {
       "name": "rovai-prototype",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "stelaris/prototype", "run", "dev", "--", "--port", "3100"],
+      "runtimeArgs": ["run", "dev", "--", "--port", "3100"],
       "port": 3100
     }
   ]

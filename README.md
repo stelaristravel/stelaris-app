@@ -2,8 +2,10 @@
 
 A clickable, **front-end-only** prototype of the Rovai traveler app, built for the Tuesday reviews with Paz.
 There is no backend, no real accounts, no payments, no AI and no maps. Everything runs on typed mock data
-through mocked services. The spec is [`PROTOTYPE_SPEC.md`](PROTOTYPE_SPEC.md); the brand is
-[`../brand/BRAND.md`](../brand/BRAND.md) and [`../brand/tokens.css`](../brand/tokens.css).
+through mocked services. The spec is [`docs/specs/PROTOTYPE_SPEC.md`](docs/specs/PROTOTYPE_SPEC.md); the brand is
+[`docs/brand/BRAND.md`](docs/brand/BRAND.md) and [`src/styles/brand-tokens.css`](src/styles/brand-tokens.css).
+
+How the team works: [`CONTRIBUTING.md`](CONTRIBUTING.md). Structure and next steps: [`docs/PLAN.md`](docs/PLAN.md) (both in Spanish).
 
 ## Run it
 
@@ -18,11 +20,7 @@ npm run lint
 npm test           # logic tests (node --test)
 ```
 
-`predev` and `prebuild` run `scripts/sync-brand.mjs`. It copies `../brand/tokens.css` to
-`src/styles/brand-tokens.css` and `../brand/logo/*` to `public/brand/`.
-**Edit the brand files, never the copies.**
-
-What still needs a backend is in [`NOTAS_API_BACKEND.txt`](NOTAS_API_BACKEND.txt) (Spanish).
+What still needs a backend is in [`docs/specs/NOTAS_API_BACKEND.txt`](docs/specs/NOTAS_API_BACKEND.txt) (Spanish).
 
 Demo sign-in: `gonzalo@example.com` / `rovai-demo`. A first visit starts signed in as Gonzalo, as in S2.
 
@@ -68,7 +66,14 @@ src/
                 scenarios.ts (S1–S11 + Stress), actions.ts (load and reset).
   lib/          Pure logic: dates and prices, linkBuilders.ts (§8), itinerary.ts (§9, deterministic),
                 travel.ts (today on a trip, check-in window), weather.ts (mock).
-  styles/       globals.css + brand-tokens.css (synced copy; do not edit).
+  styles/       globals.css + brand-tokens.css (brand colors, type, radii and motion).
+public/brand/   Logos.
+tests/          Logic tests (node --test).
+docs/
+  brand/        Brand guide and Paz's reference mockups.
+  specs/        Prototype spec and backend notes.
+  archive/      How the prototype was built: kit, prompt and phase reviews. Paths there are the old ones.
+.claude/        Shared Claude Code skills, agents and launch config.
 ```
 
 Screens never read the store. They call services through `useQuery(key, fetcher)` and `useAction(fn)`.
@@ -97,5 +102,5 @@ Only `src/services/` needs to change.
 
 ## Review notes
 
-`review/phase-N/` holds each phase's brief (decisions, assumptions marked [A], verification) and
-screenshots at 390 px and 1440 px. `review/scenarios/` has one set per scenario.
+`docs/archive/review/phase-N/` holds each phase's brief (decisions, assumptions marked [A], verification) and
+screenshots at 390 px and 1440 px. `docs/archive/review/scenarios/` has one set per scenario.

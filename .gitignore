@@ -40,6 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# brand copies (synced from ../brand by scripts/sync-brand.mjs)
-/src/styles/brand-tokens.css
-/public/brand/
+# per-person tool settings
+/.impeccable/config.local.json
+/.claude/settings.local.json

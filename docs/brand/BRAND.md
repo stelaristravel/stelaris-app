@@ -1,7 +1,7 @@
 # ROVAI — Brand Parameters & Style Guide
 
 > **Document 1 of 3.** The single reference for how Rovai looks, sounds and behaves.
-> Used by `rovai/landing` and `rovai/prototype`. Values live in `brand/tokens.css` — this file explains them.
+> Values live in `src/styles/brand-tokens.css` — this file explains them.
 > Owner: Santiago Arias (ADDSTRATEGIC) with María Paz (Rovai). Version 1.0 — December 8, 2026.
 > Status: **proposed direction, pending Paz’s approval** (see §11).
 
@@ -10,17 +10,14 @@
 ## 1. Where everything lives
 
 ```
-rovai/
-├── brand/                     ← shared brand foundation (this folder)
-│   ├── BRAND.md               ← this guide: the rules
-│   ├── tokens.css             ← the values: colors, type, radius, motion (Tailwind v4 @theme)
-│   ├── logo/                  ← logo files (olive + white; vector pending from Paz)
-│   └── references/            ← original mockups from Paz: STRUCTURE ONLY, not style
-├── landing/                   ← marketing site + waitlist (already built, separate project)
-├── prototype/                 ← clickable front-end prototype of the app
-│   └── PROTOTYPE_SPEC.md      ← the prototype spec (Next.js app)
-└── prompts/RUN_PROTOTYPE.md   ← the execution prompt
+docs/brand/BRAND.md             ← this guide: the rules
+docs/brand/references/          ← original mockups from Paz: STRUCTURE ONLY, not style
+src/styles/brand-tokens.css     ← the values: colors, type, radius, motion (Tailwind v4 @theme)
+public/brand/                   ← logo files (olive + white; vector pending from Paz)
+docs/specs/PROTOTYPE_SPEC.md    ← the prototype spec (Next.js app)
 ```
+
+The landing page lives in its own repository.
 
 **Rule:** colors, fonts, radii, shadows and motion come only from `tokens.css`. No hex values in components. If a value is missing, add it to `tokens.css` first.
 

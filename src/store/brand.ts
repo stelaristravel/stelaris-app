@@ -1,6 +1,6 @@
 "use client";
 // Which brand the prototype wears (Profile → Preferences → App brand). Rovai is the default and the real brand;
-// Stelaris is a preview: same flow and layout, its own name, logo and navy palette (brand/tokens.css).
+// Stelaris is a preview: same flow and layout, its own name, logo and navy palette (styles/brand-tokens.css).
 // Persisted on its own key so "Reset data" and the demo scenarios never change it.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";

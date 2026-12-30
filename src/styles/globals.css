@@ -1,8 +1,9 @@
-@import "tailwindcss";
+/* Look for classes in src/ only: the repo root also holds docs/ and .claude/. */
+@import "tailwindcss" source("../");
 @import "./brand-tokens.css";
 
 /* Map the next/font families (layout.tsx) onto the brand font tokens (BRAND §5).
-   The fallbacks repeat brand/tokens.css so the stack degrades the same way. */
+   The fallbacks repeat brand-tokens.css so the stack degrades the same way. */
 @theme {
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;

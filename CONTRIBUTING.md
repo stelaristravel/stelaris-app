@@ -5,17 +5,19 @@ controles en verde y la aprobación de otra persona del equipo. Nadie sube cambi
 
 ## Preparar el proyecto
 
-Requiere Node 22 o superior. La app está en `stelaris/prototype`.
+Requiere Node 22 o superior.
 
 ```bash
 git clone git@github.com:stelaristravel/stelaris-app.git
-cd stelaris-app/stelaris/prototype
+cd stelaris-app
 npm ci
 npm run dev        # http://localhost:3000
 ```
 
 Usa `npm ci` para instalar lo que ya está definido. Usa `npm install <paquete>` solo para agregar
 una dependencia, y sube `package.json` y `package-lock.json` juntos.
+
+Dónde va cada cosa y qué sigue: [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Hacer un cambio
 
@@ -43,7 +45,7 @@ feat: add country filter to hotels
 fix: keep selected dates when going back
 ```
 
-**3. Comprueba antes de subir**, desde `stelaris/prototype`:
+**3. Comprueba antes de subir:**
 
 ```bash
 npm run lint
