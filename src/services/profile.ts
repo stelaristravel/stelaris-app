@@ -7,7 +7,7 @@ import type { Companion, User } from "@/lib/types";
 import { MESSAGES, ServiceError } from "./core";
 
 /** The part of `User` that is saved in the database. The rest is still simulated. */
-export type SavedProfile = Pick<User, "firstName" | "lastName" | "phone" | "homeAirport" | "travelStyle" | "pace" | "interests" | "companions">;
+export type SavedProfile = Pick<User, "firstName" | "lastName" | "phone" | "homeAirports" | "travelStyle" | "pace" | "interests" | "companions">;
 
 type Result<T> = { data: T; error: unknown; status: number };
 
@@ -40,7 +40,7 @@ export async function loadProfile(id: string): Promise<(SavedProfile & { onboard
     firstName: p.first_name,
     lastName: p.last_name,
     phone: p.phone ?? undefined,
-    homeAirport: p.home_airport ?? undefined,
+    homeAirports: p.home_airports,
     travelStyle: p.travel_style ?? undefined,
     pace: p.pace ?? undefined,
     interests: p.interests,
@@ -53,7 +53,7 @@ const COLUMNS = {
   firstName: "first_name",
   lastName: "last_name",
   phone: "phone",
-  homeAirport: "home_airport",
+  homeAirports: "home_airports",
   travelStyle: "travel_style",
   pace: "pace",
   interests: "interests",

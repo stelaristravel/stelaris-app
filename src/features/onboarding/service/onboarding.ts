@@ -22,7 +22,7 @@ export const onboardingService = {
     return savedRows(usersService.companions(), today);
   },
 
-  saveHomeAirport: (homeAirport: string | undefined) => usersService.update({ homeAirport }),
+  saveHomeAirports: (homeAirports: string[]) => usersService.update({ homeAirports }),
 
   /** From here on it doesn't open by itself again. */
   finish: usersService.finishOnboarding,

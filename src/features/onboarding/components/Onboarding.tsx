@@ -1,6 +1,6 @@
 "use client";
 // A4 · Onboarding — PROTOTYPE_SPEC §7-A. Three short skippable steps on the dashed-route stepper:
-// 1 pace, in hours a day · 2 who you travel with (+ companions, with the age of minors) · 3 home airport (pre-fills the partner flight links).
+// 1 pace, in hours a day · 2 who you travel with (+ companions, with the age of minors) · 3 the airports near them (pre-fill the partner flight links).
 // [Continue] · (Skip) · last step [Start planning] → Home. Answers are saved per step.
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ import { onboardingService } from "../service/onboarding";
 import { CompanionsStep, rowId } from "./CompanionsStep";
 import { PaceStep } from "./PaceStep";
 
-const STEPS = ["Pace", "Companions", "Home airport"];
+const STEPS = ["Pace", "Companions", "Airports"];
 
 export function Onboarding() {
   const router = useRouter();
@@ -63,7 +63,7 @@ function StepBody({ step, user }: { step: number; user: User }) {
   const [style, setStyle] = useState(user.travelStyle);
   const [rows, setRows] = useState(() => savedRows(user.companions, today));
   const [errors, setErrors] = useState<Record<string, CompanionErrors>>({});
-  const [airport, setAirport] = useState(user.homeAirport);
+  const [airports, setAirports] = useState(user.homeAirports);
 
   const save = useAction(async () => {
     if (step === 1) return onboardingService.savePace(pace);
@@ -71,7 +71,7 @@ function StepBody({ step, user }: { step: number; user: User }) {
       setRows(await onboardingService.saveCompanions(style, rows, today));
       return true;
     }
-    return onboardingService.saveHomeAirport(airport);
+    return onboardingService.saveHomeAirports(airports);
   });
   const finish = useAction(onboardingService.finish);
   const error = save.error ?? finish.error;
@@ -98,11 +98,11 @@ function StepBody({ step, user }: { step: number; user: User }) {
     else if (await finish.run()) router.push("/");
   };
 
-  const title = ["How full do you like your days?", "Who do you usually travel with?", "Where do you usually fly from?"][step - 1];
+  const title = ["How full do you like your days?", "Who do you usually travel with?", "Which airports do you fly from?"][step - 1];
   const body = [
     "Hours of activities a day. You can change it on each trip.",
     "We'll set up your trips for the right number of people.",
-    "We use it to pre-fill flight searches on partner sites.",
+    "Pick all the ones near you. We use them to pre-fill flight searches on partner sites.",
   ][step - 1];
 
   return (
@@ -113,7 +113,7 @@ function StepBody({ step, user }: { step: number; user: User }) {
       <div className="mt-7 flex-1">
         {step === 1 && <PaceStep value={pace} onChange={setPace} />}
         {step === 2 && <CompanionsStep style={style} setStyle={setStyle} rows={rows} setRows={setRows} errors={errors} />}
-        {step === 3 && <AirportPicker value={airport} onChange={setAirport} />}
+        {step === 3 && <AirportPicker value={airports} onChange={setAirports} />}
       </div>
 
       {error && <Banner tone="danger" role="alert" className="mt-6">{error}</Banner>}

@@ -99,7 +99,7 @@ const account = (id: string, profile: Partial<RealAccount["profile"]> = {}): Rea
   plan: "free",
   terms: "ok",
   onboarded: true,
-  profile: { firstName: id, lastName: "Test", interests: [], companions: [], ...profile },
+  profile: { firstName: id, lastName: "Test", homeAirports: [], interests: [], companions: [], ...profile },
 });
 
 beforeEach(() => {
@@ -117,7 +117,7 @@ test("each real account has its own data, apart from the demo's and from each ot
   assert.deepEqual([useDb.getState().trips, useDb.getState().docs, useDb.getState().accounts], [[], [], []]);
   assert.equal(useDb.getState().sessionUserId, "ana");
   assert.equal(useDemo.getState().today, null); // the demo's date doesn't follow her
-  writeDb((s) => ({ wizard: { destinationId: "london" } as never, users: s.users.map((u) => ({ ...u, homeAirport: "MIA", taste: { liked: ["london"], skipped: [] } })) }));
+  writeDb((s) => ({ wizard: { destinationId: "london" } as never, users: s.users.map((u) => ({ ...u, homeAirports: ["MIA"], taste: { liked: ["london"], skipped: [] } })) }));
 
   openAccount(account("leo"));
   assert.equal(useDb.getState().wizard ?? null, null);
@@ -128,8 +128,8 @@ test("each real account has its own data, apart from the demo's and from each ot
 
   // Coming back keeps what she did, and shows one welcome, not one per visit.
   // Her profile comes from Supabase, also when she changed it on another device.
-  openAccount({ ...account("ana", { homeAirport: "BOG" }), email: "new@example.com" });
-  assert.equal(useDb.getState().users[0].homeAirport, "BOG");
+  openAccount({ ...account("ana", { homeAirports: ["BOG", "MDE"] }), email: "new@example.com" });
+  assert.deepEqual(useDb.getState().users[0].homeAirports, ["BOG", "MDE"]);
   assert.deepEqual(useDb.getState().users[0].taste?.liked, ["london"]);
 
   // A page that writes while the account is still loading waits for it: the demo's data stays as it was.

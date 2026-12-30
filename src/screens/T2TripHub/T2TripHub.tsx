@@ -29,6 +29,7 @@ import { walletService } from "@/services/wallet";
 import { useAction, useQuery } from "@/services/useQuery";
 import { TripTimeline, TimelineSkeleton } from "../TLTimeline/TLTimeline";
 import { StatusPanel } from "../M1Status/M1Status";
+import { DepartureAirport, useDeparture } from "../_shared/DepartureAirport";
 import { useReviewState, useRouteId, useToday } from "../_shared/hooks";
 import { ME, foldersOf, travelsOn } from "@/lib/people";
 import { usePeople } from "../_shared/people";
@@ -230,7 +231,8 @@ function SelectionRow({ s }: { s: Selection }) {
 
 function BookingsTab({ trip }: { trip: TripWithDestination }) {
   const user = useCurrentUser();
-  const home = user.status === "success" ? user.data?.homeAirport : undefined;
+  const airports = (user.status === "success" && user.data?.homeAirports) || [];
+  const [home, setHome] = useDeparture(airports);
   const free = user.status === "success" && user.data?.plan === "free";
   const items = [...(trip.hotel ? [trip.hotel] : []), ...trip.transport];
   return (
@@ -252,12 +254,13 @@ function BookingsTab({ trip }: { trip: TripWithDestination }) {
             <PartnerLink href={expediaHotels(trip)} label="Expedia" />
             {home ? (
               <>
+                <DepartureAirport airports={airports} value={home} onChange={setHome} className="col-span-2 mt-2" />
                 <PartnerLink href={googleFlights(trip, home)} label="Google Flights" />
                 <PartnerLink href={skyscanner(trip, home)} label="Skyscanner" />
               </>
             ) : (
               <Link href="/profile/personal" className="col-span-2 rounded-md bg-sunken px-3 py-2.5 text-sm text-ink-2 hover:text-ink">
-                Add your home airport to search flights.
+                Add your airports to search flights.
               </Link>
             )}
           </div>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ageToday, companionAge, draftErrors, isMinor, newDraft, toDraft, toInput, withRelation } from "@/lib/companions";
 import { rowChanges, rowErrors, type CompanionRow } from "@/features/onboarding/lib/companionRows";
+import { MAX_HOME_AIRPORTS, toggleAirport } from "@/lib/homeAirports";
 import type { Companion } from "@/lib/types";
 
 const saved = new Map<string, string>();
@@ -87,4 +88,24 @@ test("the demo keeps the answers, and the next trip starts from them", async () 
   const { id, ageOn } = me().companions[0];
   await usersService.updateCompanion(id, { name: "Leo D", relation: "friend", age: 12 });
   assert.deepEqual([me().companions[0].name, me().companions[0].ageOn], ["Leo D", ageOn]);
+});
+
+test("several airports: kept in order, up to five, and tapping one again removes it", () => {
+  assert.deepEqual(toggleAirport(["MIA"], "FLL"), ["MIA", "FLL"]);
+  assert.deepEqual(toggleAirport(["MIA", "FLL"], "MIA"), ["FLL"]);
+  const five = ["MIA", "FLL", "PBI", "RSW", "TPA"];
+  assert.equal(five.length, MAX_HOME_AIRPORTS);
+  assert.deepEqual(toggleAirport(five, "MCO"), five);
+  assert.deepEqual(toggleAirport(five, "PBI"), ["MIA", "FLL", "RSW", "TPA"]);
+});
+
+test("data saved by an earlier version keeps its airport", async () => {
+  const user = (extra: object) => ({ id: "u", firstName: "Ana", lastName: "R", email: "a@b.co", plan: "free", interests: [], companions: [], loyalty: [], ...extra });
+  for (const [version, extra, expected] of [[1, { homeAirport: "MIA" }, ["MIA"]], [2, { homeAirport: "BOG" }, ["BOG"]], [2, {}, []]] as const) {
+    saved.set("rovai-db", JSON.stringify({ version, state: { seeded: true, sessionUserId: "u", users: [user(extra)] } }));
+    openDemo();
+    const me = useDb.getState().users[0];
+    assert.deepEqual(me.homeAirports, expected);
+    assert.equal("homeAirport" in me, false);
+  }
 });

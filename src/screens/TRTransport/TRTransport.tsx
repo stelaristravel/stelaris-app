@@ -1,6 +1,6 @@
 "use client";
 // TR · Transport — PROTOTYPE_SPEC §7-E (Free). “Getting there”: [Google Flights] [Skyscanner] pre-filled with
-// home airport → destination, dates and passengers. “Getting around”: Transfer · Car rental · Bikes ·
+// one of their airports → destination, dates and passengers. “Getting around”: Transfer · Car rental · Bikes ·
 // Public transport, with tips and partner links. Pick-up tile with (Change) → sheet. [Continue] → RV.
 import { useState } from "react";
 import Link from "next/link";
@@ -20,6 +20,7 @@ import { pickupOf, tripsService, type TripWithDestination } from "@/services/tri
 import { useAction, useQuery } from "@/services/useQuery";
 import { FlowFrame } from "../_shared/FlowFrame";
 import { MemberTransport } from "../_shared/MemberOptions";
+import { DepartureAirport, useDeparture } from "../_shared/DepartureAirport";
 import { useReviewState, useRouteId } from "../_shared/hooks";
 import { FlowSkeleton } from "../HTHotels/HTHotels";
 
@@ -84,10 +85,11 @@ function Transport({ trip }: { trip: TripWithDestination }) {
   const [mode, setMode] = useState<Mode>("transfer");
   const [editing, setEditing] = useState(false);
   const me = user.status === "success" ? user.data : null;
+  const airports = me?.homeAirports ?? [];
+  const [home, setHome] = useDeparture(airports);
   const member = review === "member" || (review !== "free" && me && me.plan !== "free");
   if (member || trip.mode === "rovai") return <MemberTransport trip={trip} />;
 
-  const home = me?.homeAirport;
   const d = trip.destination;
   const passengers = trip.travelers.adults + trip.travelers.children;
   const around = tipsFor(mode, trip);
@@ -107,18 +109,19 @@ function Transport({ trip }: { trip: TripWithDestination }) {
                 · {formatRange(trip.startDate, trip.endDate)} · {passengers} {passengers === 1 ? "passenger" : "passengers"}
               </span>
             </p>
+            <DepartureAirport airports={airports} value={home} onChange={setHome} className="mt-4" />
             <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <PartnerLink href={googleFlights(trip, home)} label="Google Flights" />
               <PartnerLink href={skyscanner(trip, home)} label="Skyscanner" />
             </div>
             <p className="mt-3 text-sm text-ink-3">
               You&rsquo;ll book on their site. Flying from somewhere else?{" "}
-              <Link href="/profile/personal" className="text-olive-700 underline underline-offset-2">Change home airport</Link>
+              <Link href="/profile/personal" className="text-olive-700 underline underline-offset-2">Change your airports</Link>
             </p>
           </>
         ) : (
-          <Banner tone="info" title="Add your home airport" action={<ButtonLink href="/profile/personal" size="sm" variant="secondary">Add airport</ButtonLink>}>
-            We use it to fill in flight searches.
+          <Banner tone="info" title="Add your airports" action={<ButtonLink href="/profile/personal" size="sm" variant="secondary">Add airports</ButtonLink>}>
+            We use them to fill in flight searches.
           </Banner>
         )}
       </BentoTile>

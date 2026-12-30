@@ -78,7 +78,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function Personal({ user }: { user: User }) {
   const demo = useWorld((s) => s.demo);
   const [f, setF] = useState({ firstName: user.firstName, lastName: user.lastName, email: user.email, phone: user.phone ?? "" });
-  const [airport, setAirport] = useState(user.homeAirport);
+  const [airports, setAirports] = useState(user.homeAirports);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const save = useAction(usersService.update);
 
@@ -95,7 +95,7 @@ function Personal({ user }: { user: User }) {
       document.getElementById(`pi-${first}`)?.focus();
       return;
     }
-    const ok = await save.run({ firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), phone: f.phone.trim() || undefined, homeAirport: airport });
+    const ok = await save.run({ firstName: f.firstName.trim(), lastName: f.lastName.trim(), email: f.email.trim(), phone: f.phone.trim() || undefined, homeAirports: airports });
     if (ok) toast.success("Your information is saved.");
   };
 
@@ -111,9 +111,9 @@ function Personal({ user }: { user: User }) {
         <Input id="pi-phone" label="Phone" type="tel" autoComplete="tel" optional helper="Your advisor only calls about your trips." value={f.phone} error={errors.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
       </BentoTile>
       <BentoTile>
-        <TileHeader title="Home airport" />
-        <p className="-mt-2 mb-4 text-sm text-ink-3">We use it to pre-fill flight searches.</p>
-        <AirportPicker value={airport} onChange={setAirport} />
+        <TileHeader title="Your airports" />
+        <p className="-mt-2 mb-4 text-sm text-ink-3">Pick all the ones near you. We use them to pre-fill flight searches.</p>
+        <AirportPicker value={airports} onChange={setAirports} />
       </BentoTile>
       {save.error && <Banner tone="danger" role="alert">{save.error}</Banner>}
       <Button type="submit" loading={save.pending} className="w-full sm:w-auto">Save changes</Button>

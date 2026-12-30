@@ -48,7 +48,7 @@ export function H1Home() {
   const premium = user.status === "success" && user.data?.plan === "premium";
   const nowTime = useNowTime();
   const me = user.status === "success" ? user.data : null;
-  const homeCity = AIRPORTS.find((a) => a.code === me?.homeAirport)?.city ?? "home";
+  const homeCity = AIRPORTS.find((a) => a.code === me?.homeAirports[0])?.city ?? "home";
   // Traveling (S6): the trip under way on the demo date. Review states pin day 2 at 11:40, or departure morning.
   const forcedTravel = review === "traveling" || review === "check-in";
   const live = trips.status === "success" && !forceEmpty

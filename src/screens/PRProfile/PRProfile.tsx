@@ -19,7 +19,7 @@ import { useBrandName } from "@/store/brand";
 const PLAN_LABEL = { free: "Free", member: "Member", premium: "Premium" } as const;
 
 export const PROFILE_SECTIONS = [
-  { id: "personal", title: "Personal information", sub: "Name, email, phone, home airport", icon: UserRound },
+  { id: "personal", title: "Personal information", sub: "Name, email, phone, airports", icon: UserRound },
   { id: "companions", title: "Travel companions", sub: "The people you travel with", icon: HeartHandshake },
   { id: "billing", title: "Plan & billing", sub: "Your plan and invoices", icon: CreditCard },
   { id: "loyalty", title: "Loyalty programs", sub: "Airline and hotel numbers", icon: Star },

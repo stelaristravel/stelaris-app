@@ -49,14 +49,14 @@ export type Database = {
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"first_name": string,"home_airport": string | null,"id": string,"interests": (Database["public"]['Enums']["interest"])[],"last_name": string,"onboarding_completed_at": string | null,"pace": Database["public"]['Enums']["travel_pace"] | null,"phone": string | null,"travel_style": Database["public"]['Enums']["travel_style"] | null,"updated_at": string
+                    "created_at": string,"first_name": string,"home_airports": (string)[],"id": string,"interests": (Database["public"]['Enums']["interest"])[],"last_name": string,"onboarding_completed_at": string | null,"pace": Database["public"]['Enums']["travel_pace"] | null,"phone": string | null,"travel_style": Database["public"]['Enums']["travel_style"] | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"first_name"?: string,"home_airport"?: string | null,"id": string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"pace"?: Database["public"]['Enums']["travel_pace"] | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
+                    "created_at"?: string,"first_name"?: string,"home_airports"?: (string)[],"id": string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"pace"?: Database["public"]['Enums']["travel_pace"] | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"first_name"?: string,"home_airport"?: string | null,"id"?: string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"pace"?: Database["public"]['Enums']["travel_pace"] | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
+                    "created_at"?: string,"first_name"?: string,"home_airports"?: (string)[],"id"?: string,"interests"?: (Database["public"]['Enums']["interest"])[],"last_name"?: string,"onboarding_completed_at"?: string | null,"pace"?: Database["public"]['Enums']["travel_pace"] | null,"phone"?: string | null,"travel_style"?: Database["public"]['Enums']["travel_style"] | null,"updated_at"?: string
                   }
                   Relationships: [
                     

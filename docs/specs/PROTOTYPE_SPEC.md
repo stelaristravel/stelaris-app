@@ -83,7 +83,7 @@ The **Notifications** bell sits in the top header, with a clay dot when there ar
 
 ```ts
 type Plan = 'free' | 'member' | 'premium';
-type User = { id; firstName; lastName; email; avatarUrl?; homeAirport?: string; plan: Plan; interests: Interest[]; companions: Companion[]; loyalty: LoyaltyProgram[] };
+type User = { id; firstName; lastName; email; avatarUrl?; homeAirports: string[]; plan: Plan; interests: Interest[]; companions: Companion[]; loyalty: LoyaltyProgram[] };
 type Companion = { id; name; relation: 'partner'|'child'|'friend'|'family'|'colleague'; age?; ageOn? }; // age only under 18, as of ageOn
 type Interest = 'food'|'culture'|'nature'|'nightlife'|'wellness'|'adventure'|'shopping'|'history'|'art'|'beaches';
 type Destination = { id; city; country; countryCode; airportCode; heroPhoto; advisoryLevel: 1|2|3|4; coords: [x:number, y:number] /* 0–1 on the stylized map */ };
@@ -209,7 +209,7 @@ Notation: **[Primary]**, [Secondary], (ghost/link). “→” = where it goes / 
 **A4 · Onboarding (3 short steps)** `/onboarding/:step`, all skippable. Uses the stepper with the dashed route line.
 1. **“How full do you like your days?”:** pace in hours of activities a day. Relaxed (less than 4), Balanced (5–7) or Packed (8 or more). It’s the starting pace of each trip.
 2. **“Who do you usually travel with?”:** Solo / Partner / Family / Friends, plus optionally adding companions: name, relation and age. Anyone under 18 needs their age, whatever the relation; “18 or over” for the rest.
-3. **“Where do you usually fly from?”:** airport search by country, city, airport or code (mock list of main airports). It pre-fills the partner flight links.
+3. **“Which airports do you fly from?”:** pick up to 5. Airport search by country, city, airport or code (mock list of main airports). They pre-fill the partner flight links, which take one airport: the first, or another one chosen on the trip.
 
 - **Buttons:** **[Continue]** · (Skip) · last step **[Start planning]** → Home.
 
@@ -323,7 +323,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 
 **TR · Transport** `/trips/:id/transport`
 - **Section “Getting there”:**
-  - Free: [Google Flights] [Skyscanner], pre-filled with the home airport → destination, dates and passengers;
+  - Free: [Google Flights] [Skyscanner], pre-filled with one of their airports → destination, dates and passengers;
   - Member: flight option cards with Approve / Request changes.
 - **Section “Getting around”:**
   - category chips: Transfer · Car rental · Bikes · Public transport;
@@ -498,7 +498,7 @@ Header: back · “Plan a trip” · (Save draft). The stepper shows 4 steps joi
 **PR · Profile** `/profile`
 - **Header tile:** avatar, name, email, plan stamp, stats (Trips · Countries · Activities).
 - **List rows → subpages `/profile/:section`:**
-  - Personal information (name, email, phone, home airport);
+  - Personal information (name, email, phone, airports);
   - Travel companions (list + add/edit/remove);
   - Plan & billing (current plan, [Change plan] → P1, demo invoices, [Cancel membership] with a confirm dialog);
   - Loyalty programs (airline/hotel program + number; the advisor uses them);

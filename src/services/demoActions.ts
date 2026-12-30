@@ -34,7 +34,7 @@ export function demoJumpTripDay(which: TripJump): string | null {
   if (flight?.code) {
     const db = useDb.getState();
     const me = db.users.find((u) => u.id === db.sessionUserId);
-    const home = AIRPORTS.find((a) => a.code === me?.homeAirport) ?? AIRPORTS[0];
+    const home = AIRPORTS.find((a) => a.code === me?.homeAirports[0]) ?? AIRPORTS[0];
     const dest = destinationById(trip.destinationId);
     const docId = `doc-bp-${flight.code.toLowerCase()}`;
     const has = db.docs.some((d) => d.id === docId);

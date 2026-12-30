@@ -1,7 +1,7 @@
 -- Who can see and change what. Run with: npm run db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(32);
 
 -- Two travelers: one by email, one the way Google sends them.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -42,11 +42,13 @@ select results_eq('select first_name from public.profiles', array['Ana'], 'sees 
 select is_empty('select * from public.companions', 'does not see other people''s companions');
 select results_eq('select count(*)::int from public.memberships', array[1], 'sees only her membership');
 
-select lives_ok($$update public.profiles set home_airport = 'MIA', interests = '{food,art}', travel_style = 'family', pace = 'balanced', onboarding_completed_at = now()$$,
+select lives_ok($$update public.profiles set home_airports = '{MIA,FLL}', interests = '{food,art}', travel_style = 'family', pace = 'balanced', onboarding_completed_at = now()$$,
   'saves her onboarding answers');
 select is_empty($$update public.profiles set first_name = 'x' where id = '00000000-0000-0000-0000-00000000000b' returning id$$,
   'cannot edit another profile');
-select throws_ok($$update public.profiles set home_airport = 'miami'$$, '23514', null, 'rejects an invalid airport code');
+select throws_ok($$update public.profiles set home_airports = '{MIA,miami}'$$, '23514', null, 'rejects an invalid airport code');
+select throws_ok($$update public.profiles set home_airports = '{MIA,NULL}'$$, '23514', null, 'rejects an empty airport');
+select throws_ok($$update public.profiles set home_airports = '{MIA,FLL,PBI,RSW,TPA,MCO}'$$, '23514', null, 'keeps up to five airports');
 
 select lives_ok($$insert into public.companions (name, relation) values ('Sam', 'partner')$$, 'adds a companion');
 select throws_ok($$insert into public.companions (user_id, name, relation) values ('00000000-0000-0000-0000-00000000000b', 'x', 'friend')$$,

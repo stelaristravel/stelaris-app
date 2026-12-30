@@ -32,7 +32,8 @@ export type User = {
   email: string;
   phone?: string;
   avatarUrl?: string;
-  homeAirport?: string;
+  /** the ones near them, up to 5. Flight searches start with the first. */
+  homeAirports: string[];
   plan: Plan;
   interests: Interest[];
   travelStyle?: "solo" | "partner" | "family" | "friends";

@@ -34,7 +34,7 @@ Pantalla  →  service/ de la feature
 
 | Tabla | Guarda | El viajero puede |
 |---|---|---|
-| `profiles` | Nombre, teléfono, aeropuerto, estilo, ritmo, intereses, onboarding terminado | Ver y editar lo suyo |
+| `profiles` | Nombre, teléfono, aeropuertos cercanos, estilo, ritmo, intereses, onboarding terminado | Ver y editar lo suyo |
 | `companions` | Acompañantes, con la edad de los menores de 18 | Ver y editar lo suyo |
 | `memberships` | Plan y rol | Solo ver |
 | `consents` | Términos aceptados y fecha | Ver y agregar |
@@ -126,6 +126,8 @@ Cada fase es un PR, salvo la 5 y la 8, que son varios.
 - **Menores de edad:** todo acompañante menor de 18 lleva su edad, sea hijo, familiar o amigo. La base guarda
   la edad y el día en que se indicó, y con eso la app calcula la actual. Sin edad, es adulto. Son datos de
   menores: los textos legales definitivos deben mencionarlos.
+- **Aeropuertos:** hasta 5, en el orden en que se eligen. Los sitios de vuelos aceptan uno por búsqueda: se empieza
+  por el primero y en cada viaje se puede cambiar.
 - **Retomar:** mientras `onboarding_completed_at` esté vacío, la app lleva a `/onboarding/1` con lo ya
   respondido. Saltar los pasos también cuenta como terminarlo.
 - **Aún en el navegador:** programas de lealtad, unidades, avisos y destinos guardados.

@@ -56,13 +56,26 @@ function agesFromBirthYear(s: DbState): DbState {
   };
 }
 
+/** Version 2 kept a single home airport. */
+function severalAirports(s: DbState): DbState {
+  type Old = User & { homeAirport?: string };
+  return { ...s, users: s.users.map(({ homeAirport, ...u }: Old) => ({ ...u, homeAirports: u.homeAirports ?? (homeAirport ? [homeAirport] : []) })) };
+}
+
+function migrate(saved: DbState, version: number): DbState {
+  let s = saved;
+  if (version < 2) s = agesFromBirthYear(s);
+  if (version < 3) s = severalAirports(s);
+  return s;
+}
+
 export const DEMO_DB_KEY = "rovai-db";
 
 export const useDb = create<DbState>()(
   persist(() => EMPTY_DB, {
     name: DEMO_DB_KEY,
-    version: 2,
-    migrate: (saved, version) => (version < 2 ? agesFromBirthYear(saved as DbState) : saved) as DbState,
+    version: 3,
+    migrate: (saved, version) => migrate(saved as DbState, version),
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
     // Opening another database (store/world.ts) keeps nothing from the one before.
